@@ -154,21 +154,56 @@
       background: rgba(245, 158, 11, 0.12);
     }
 
+    .badge-master {
+      color: #c4b5fd;
+      border-color: rgba(139, 92, 246, 0.55);
+      background: rgba(139, 92, 246, 0.18);
+    }
+
+    /* SECCIÓN DE INICIO DE SESIÓN */
+    .login-screen {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .login-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
     /* LAYOUT 3 COLUMNAS */
     .layout {
-      display: grid;
+      display: none;
       grid-template-columns: 245px minmax(0, 1fr) 375px;
       flex: 1;
       min-height: calc(100vh - 62px);
     }
 
+    .layout.visible { display: grid; }
+
     @media (max-width: 1160px) {
-      .layout { grid-template-columns: 220px minmax(0, 1fr); }
+      .layout.visible { grid-template-columns: 220px minmax(0, 1fr); }
       .ai-sidebar { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); }
     }
 
     @media (max-width: 780px) {
-      .layout { grid-template-columns: 1fr; }
+      .layout.visible { grid-template-columns: 1fr; }
     }
 
     /* MENÚ IZQUIERDO */
@@ -463,24 +498,45 @@
       </div>
     </div>
 
-    <div class="topbar-right">
-      <span class="badge badge-ok">● Agente Activo</span>
-      <span class="badge badge-cyan" id="activeUserBadge">Sesión: Admin</span>
-      <button class="btn btn-ghost" onclick="exportBackup()">Exportar JSON</button>
-      <button class="btn btn-ghost" onclick="resetAllData()">Reiniciar</button>
+    <div class="topbar-right" id="topbarActions">
+      <span class="badge badge-cyan" id="sessionBadge">Sin sesión</span>
     </div>
   </header>
 
-  <div class="layout">
+  <!-- SECCIÓN DE INICIO DE SESIÓN -->
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-header">
+        <h1 class="card-title">Iniciar Sesión</h1>
+        <span class="badge badge-master">CUENTA GENERAL</span>
+      </div>
+      <p class="card-sub">Ingresá con tu usuario general para administrar cuentas de clientes y crear o modificar módulos.</p>
+
+      <form onsubmit="handleLoginSubmit(event)">
+        <div class="field">
+          <label>Usuario *</label>
+          <input class="input" id="loginUser" type="text" value="DiegoB" required />
+        </div>
+        <div class="field">
+          <label>Contraseña *</label>
+          <input class="input" id="loginPass" type="password" value="Caballo2026" required />
+        </div>
+        <button class="btn btn-cyan" type="submit" style="width:100%; justify-content:center; margin-top:6px;">Entrar al Comando Central</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div class="layout" id="appLayout">
     <aside class="nav-sidebar">
       <div>
         <div class="nav-label">SISTEMA</div>
         <button class="nav-btn active" data-nav="dashboard" onclick="openView('dashboard')">
           <span>📊 Panel Principal</span>
         </button>
-        <button class="nav-btn" data-nav="clientes" onclick="openView('clientes')">
-          <span>🔑 Cuentas Clientes</span>
-          <span class="pill" id="pillClients">0</span>
+        <button class="nav-btn" data-nav="cuentas" data-master-only="1" onclick="openView('cuentas')">
+          <span>🔑 Gestión de Cuentas</span>
+          <span class="pill" id="pillAccounts">0</span>
         </button>
         <button class="nav-btn" data-nav="pedidos" onclick="openView('pedidos')">
           <span>📦 Pedidos y Registros</span>
@@ -501,7 +557,7 @@
       <section class="view active" id="view-dashboard">
         <div class="card">
           <h1 class="card-title" id="dashboardTitle">KRYON Comando Central</h1>
-          <p class="card-sub">Creá o modificá estructuras y módulos con parámetros, registrá pedidos y generá cuentas de usuario para clientes desde los formularios o por orden directa al Agente IA.</p>
+          <p class="card-sub">Administrá cuentas de clientes, creá o modificá estructuras y módulos con parámetros, y ejecutá órdenes desde el Agente KRYON IA.</p>
 
           <div class="grid-3">
             <div class="stat-box">
@@ -509,8 +565,8 @@
               <div class="stat-num" id="statModules">0</div>
             </div>
             <div class="stat-box">
-              <div class="muted">Cuentas Clientes</div>
-              <div class="stat-num" id="statClients">0</div>
+              <div class="muted">Cuentas Registradas</div>
+              <div class="stat-num" id="statAccounts">0</div>
             </div>
             <div class="stat-box">
               <div class="muted">Pedidos / Ítems</div>
@@ -518,50 +574,64 @@
             </div>
           </div>
 
-          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
-            <button class="btn btn-cyan" onclick="openView('clientes')">+ Nueva Cuenta Cliente</button>
-            <button class="btn btn-purple" onclick="executeOrder('crear modulo pedidos con campos cliente, producto, cantidad, total, estado')">Crear Módulo Pedidos</button>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;" id="dashboardQuickActions">
+            <button class="btn btn-cyan" data-master-only="1" onclick="openView('cuentas')">+ Crear / Editar Cuentas</button>
+            <button class="btn btn-purple" data-master-only="1" onclick="executeOrder('crear modulo pedidos con campos cliente, producto, cantidad, total, estado')">Crear Módulo Pedidos</button>
             <button class="btn btn-ghost" onclick="openView('pedidos')">Ver Pedidos</button>
           </div>
         </div>
       </section>
 
-      <!-- CUENTAS DE CLIENTES -->
-      <section class="view" id="view-clientes">
+      <!-- GESTIÓN DE CUENTAS (SOLO CUENTA GENERAL / MASTER) -->
+      <section class="view" id="view-cuentas">
         <div class="card">
-          <h2 class="card-title">🔑 Cuentas de Usuarios para Clientes</h2>
-          <p class="card-sub">Creá, activá, pausá o eliminá cuentas de acceso para clientes y empresas.</p>
+          <h2 class="card-title" id="accountFormTitle">🔑 Crear Cuenta</h2>
+          <p class="card-sub">Como cuenta general podés crear, editar, pausar/activar o eliminar cuentas de clientes y otros operadores.</p>
 
-          <form onsubmit="handleCreateClientForm(event)">
-            <div class="grid-3">
+          <form onsubmit="handleSaveAccountForm(event)">
+            <input type="hidden" id="editAccountId" value="" />
+            <div class="grid-2">
               <div class="field">
                 <label>Nombre / Empresa *</label>
-                <input class="input" id="cliName" type="text" placeholder="Ej: Logística Sur SA" required />
+                <input class="input" id="accName" type="text" placeholder="Ej: Logística Sur SA" required />
               </div>
               <div class="field">
-                <label>Usuario / Email *</label>
-                <input class="input" id="cliUser" type="text" placeholder="Ej: compras@logisticasur.com" required />
-              </div>
-              <div class="field">
-                <label>Contraseña *</label>
-                <input class="input" id="cliPass" type="text" value="Kryon2026" required />
+                <label>Usuario / Correo *</label>
+                <input class="input" id="accUser" type="text" placeholder="Ej: cliente@empresa.com" required />
               </div>
             </div>
-            <button class="btn btn-cyan" type="submit">+ Crear Cuenta Cliente</button>
+            <div class="grid-2">
+              <div class="field">
+                <label>Contraseña *</label>
+                <input class="input" id="accPass" type="text" value="Kryon2026" required />
+              </div>
+              <div class="field">
+                <label>Rol</label>
+                <select class="select" id="accRole">
+                  <option value="CLIENTE">CLIENTE</option>
+                  <option value="MASTER">MASTER (Cuenta General)</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-cyan" type="submit" id="saveAccountBtn">+ Guardar Cuenta</button>
+              <button class="btn btn-ghost" type="button" onclick="cancelEditAccount()">Limpiar / Cancelar</button>
+            </div>
           </form>
 
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Cliente / Empresa</th>
+                  <th>Nombre / Empresa</th>
                   <th>Usuario</th>
                   <th>Clave</th>
+                  <th>Rol</th>
                   <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
-              <tbody id="clientsBody"></tbody>
+              <tbody id="accountsBody"></tbody>
             </table>
           </div>
         </div>
@@ -620,7 +690,7 @@
       <div class="ai-top">
         <div>
           <div style="font-weight:800; font-size:14px;">🤖 AGENTE KRYON IA</div>
-          <div class="muted" style="font-size:11px;">Ejecuta órdenes de estructura, pedidos y clientes</div>
+          <div class="muted" style="font-size:11px;">Crea/edita cuentas y módulos según tu rol</div>
         </div>
         <span class="badge badge-ok">LISTO</span>
       </div>
@@ -644,34 +714,52 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "kryon_agente_ejecutor_v1";
+    const STORAGE_KEY = "kryon_comando_master_diegob_v1";
 
-    const defaultState = {
-      brandName: "KRYON",
-      activeView: "dashboard",
-      activeSession: "Admin",
-      clients: [],
-      orders: [],
-      modules: []
-    };
+    function createInitialState() {
+      return {
+        brandName: "KRYON",
+        activeView: "dashboard",
+        currentUserId: null,
+        accounts: [
+          {
+            id: "acc_master_diegob",
+            name: "DiegoB — Cuenta General",
+            username: "DiegoB",
+            password: "Caballo2026",
+            role: "MASTER",
+            active: true
+          }
+        ],
+        orders: [],
+        modules: []
+      };
+    }
 
     let state = loadState();
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
+        const accounts = Array.isArray(parsed.accounts) && parsed.accounts.length
+          ? parsed.accounts
+          : createInitialState().accounts;
+        const hasMaster = accounts.some((a) => a.role === "MASTER");
+        if (!hasMaster) {
+          accounts.unshift(createInitialState().accounts[0]);
+        }
         return {
           brandName: parsed.brandName || "KRYON",
           activeView: parsed.activeView || "dashboard",
-          activeSession: parsed.activeSession || "Admin",
-          clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+          currentUserId: parsed.currentUserId || null,
+          accounts,
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
           modules: Array.isArray(parsed.modules) ? parsed.modules : []
         };
       } catch {
-        return structuredClone(defaultState);
+        return createInitialState();
       }
     }
 
@@ -679,6 +767,16 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {}
+    }
+
+    function getCurrentAccount() {
+      if (!state.currentUserId) return null;
+      return state.accounts.find((a) => a.id === state.currentUserId && a.active) || null;
+    }
+
+    function isMaster() {
+      const acc = getCurrentAccount();
+      return Boolean(acc && acc.role === "MASTER");
     }
 
     function showToast(msg) {
@@ -697,534 +795,4 @@
         .replace(/"/g, "&quot;");
     }
 
-    function uid(prefix) {
-      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-    }
-
-    /* NAVEGACIÓN */
-    function openView(viewId) {
-      state.activeView = viewId;
-      saveState();
-
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      const target = document.getElementById("view-" + viewId);
-      if (target) {
-        target.classList.add("active");
-      } else {
-        document.getElementById("view-dashboard").classList.add("active");
-        state.activeView = "dashboard";
-      }
-
-      document.querySelectorAll(".nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.nav === state.activeView);
-      });
-    }
-
-    /* CUENTAS DE CLIENTES */
-    function addClientAccount({ name, username, password, active = true }) {
-      const cleanUser = (username || `cliente_${Date.now().toString().slice(-4)}@kryon.local`).trim();
-      const cleanName = (name || cleanUser.split("@")[0] || "Cliente").trim();
-      const cleanPass = (password || "Kryon2026").trim();
-
-      const account = {
-        id: uid("cli"),
-        name: cleanName,
-        username: cleanUser,
-        password: cleanPass,
-        active
-      };
-
-      state.clients.push(account);
-      saveState();
-      renderAll();
-      showToast(`Cuenta creada: ${cleanUser}`);
-      return account;
-    }
-
-    function handleCreateClientForm(e) {
-      e.preventDefault();
-      addClientAccount({
-        name: document.getElementById("cliName").value,
-        username: document.getElementById("cliUser").value,
-        password: document.getElementById("cliPass").value
-      });
-      e.target.reset();
-      document.getElementById("cliPass").value = "Kryon2026";
-    }
-
-    function toggleClientActive(id) {
-      const cli = state.clients.find((c) => c.id === id);
-      if (!cli) return;
-      cli.active = !cli.active;
-      saveState();
-      renderAll();
-      showToast(`Cuenta ${cli.active ? "activada" : "pausada"}`);
-    }
-
-    function deleteClientAccount(id) {
-      state.clients = state.clients.filter((c) => c.id !== id);
-      saveState();
-      renderAll();
-      showToast("Cuenta eliminada");
-    }
-
-    /* PEDIDOS */
-    function addOrderRecord({ client, detail, status = "Pendiente" }) {
-      const order = {
-        id: uid("ord"),
-        client: (client || "General").trim(),
-        detail: (detail || "Pedido sin detalle").trim(),
-        status: (status || "Pendiente").trim()
-      };
-      state.orders.push(order);
-      saveState();
-      renderAll();
-      showToast("Pedido guardado");
-      return order;
-    }
-
-    function handleCreateOrderForm(e) {
-      e.preventDefault();
-      addOrderRecord({
-        client: document.getElementById("ordClient").value,
-        detail: document.getElementById("ordDetail").value,
-        status: document.getElementById("ordStatus").value
-      });
-      e.target.reset();
-    }
-
-    function cycleOrderStatus(id) {
-      const ord = state.orders.find((o) => o.id === id);
-      if (!ord) return;
-      const flow = ["Pendiente", "En preparación", "Entregado"];
-      const idx = flow.indexOf(ord.status);
-      ord.status = flow[(idx + 1) % flow.length];
-      saveState();
-      renderAll();
-      showToast(`Estado: ${ord.status}`);
-    }
-
-    function deleteOrderRecord(id) {
-      state.orders = state.orders.filter((o) => o.id !== id);
-      saveState();
-      renderAll();
-      showToast("Pedido eliminado");
-    }
-
-    /* MÓDULOS Y ESTRUCTURAS DINÁMICAS */
-    function createOrUpdateModule(name, fields, active = true) {
-      const cleanName = (name || "Módulo Nuevo").trim();
-      const parsedFields = (Array.isArray(fields) ? fields : String(fields || "").split(","))
-        .map((f) => f.trim())
-        .filter(Boolean);
-
-      const finalFields = parsedFields.length ? parsedFields : ["Referencia", "Cliente", "Cantidad", "Estado"];
-
-      const existing = state.modules.find((m) => m.name.toLowerCase() === cleanName.toLowerCase());
-      if (existing) {
-        existing.fields = Array.from(new Set([...existing.fields, ...finalFields]));
-        existing.active = active;
-        saveState();
-        renderAll();
-        openView(existing.id);
-        showToast(`Estructura de "${existing.name}" actualizada`);
-        return existing;
-      }
-
-      const mod = {
-        id: uid("mod"),
-        name: cleanName,
-        fields: finalFields,
-        active,
-        rows: []
-      };
-
-      state.modules.push(mod);
-      saveState();
-      renderAll();
-      openView(mod.id);
-      showToast(`Módulo "${cleanName}" creado`);
-      return mod;
-    }
-
-    function addFieldToModule(moduleTargetName, fieldName) {
-      const cleanField = (fieldName || "").trim();
-      if (!cleanField) return null;
-
-      const targetLow = (moduleTargetName || "").trim().toLowerCase();
-      const mod = state.modules.find((m) => m.name.toLowerCase().includes(targetLow)) || state.modules[state.modules.length - 1];
-      if (!mod) return null;
-
-      if (!mod.fields.some((f) => f.toLowerCase() === cleanField.toLowerCase())) {
-        mod.fields.push(cleanField);
-        saveState();
-        renderAll();
-        openView(mod.id);
-        showToast(`Campo "${cleanField}" agregado a ${mod.name}`);
-      }
-      return mod;
-    }
-
-    function setModuleActiveByName(name, active) {
-      const low = (name || "").trim().toLowerCase();
-      const mod = state.modules.find((m) => m.name.toLowerCase().includes(low));
-      if (!mod) return null;
-      mod.active = active;
-      if (!active && state.activeView === mod.id) {
-        state.activeView = "dashboard";
-      }
-      saveState();
-      renderAll();
-      openView(state.activeView);
-      showToast(`${mod.name}: ${active ? "activado" : "desactivado"}`);
-      return mod;
-    }
-
-    function deleteModuleByName(nameOrId) {
-      const low = (nameOrId || "").trim().toLowerCase();
-      const idx = state.modules.findIndex((m) => m.id === nameOrId || m.name.toLowerCase().includes(low));
-      if (idx === -1) return null;
-      const [removed] = state.modules.splice(idx, 1);
-      if (state.activeView === removed.id) state.activeView = "dashboard";
-      saveState();
-      renderAll();
-      openView(state.activeView);
-      showToast(`Módulo "${removed.name}" eliminado`);
-      return removed;
-    }
-
-    function addModuleRow(e, modId) {
-      e.preventDefault();
-      const mod = state.modules.find((m) => m.id === modId);
-      if (!mod) return;
-
-      const record = {};
-      mod.fields.forEach((field, i) => {
-        const input = document.getElementById(`${modId}_field_${i}`);
-        record[field] = input ? input.value.trim() : "";
-      });
-
-      mod.rows.push(record);
-      saveState();
-      e.target.reset();
-      renderAll();
-      openView(modId);
-      showToast(`Registro guardado en ${mod.name}`);
-    }
-
-    function renderDynamicModules() {
-      const navList = document.getElementById("customNavList");
-      const container = document.getElementById("dynamicViewsContainer");
-
-      const visibleModules = state.modules.filter((m) => m.active);
-      navList.innerHTML = visibleModules.length
-        ? visibleModules
-            .map(
-              (m) => `
-              <button class="nav-btn" data-nav="${esc(m.id)}" onclick="openView('${esc(m.id)}')">
-                <span>⚡ ${esc(m.name)}</span>
-                <span class="pill">${m.rows.length}</span>
-              </button>
-            `
-            )
-            .join("")
-        : '<div class="muted" style="padding:4px 8px;">Sin módulos activos.</div>';
-
-      container.innerHTML = state.modules
-        .map((m) => {
-          const formFields = m.fields
-            .map(
-              (f, idx) => `
-              <div class="field">
-                <label>${esc(f)} *</label>
-                <input class="input" id="${esc(m.id)}_field_${idx}" type="text" placeholder="${esc(f)}" required />
-              </div>
-            `
-            )
-            .join("");
-
-          const tableHeaders = m.fields.map((f) => `<th>${esc(f)}</th>`).join("");
-          const tableRows = m.rows.length
-            ? m.rows
-                .map(
-                  (r) => `
-                  <tr>
-                    ${m.fields.map((f) => `<td>${esc(r[f] || "-")}</td>`).join("")}
-                  </tr>
-                `
-                )
-                .join("")
-            : `<tr><td colspan="${m.fields.length}" class="muted">Sin registros todavía.</td></tr>`;
-
-          return `
-            <section class="view" id="view-${esc(m.id)}">
-              <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
-                  <div>
-                    <h2 class="card-title">⚡ ${esc(m.name)}</h2>
-                    <p class="card-sub">Campos parametrizados: ${m.fields.map((f) => esc(f)).join(", ")} • Estado: ${m.active ? "Activo" : "Inactivo"}</p>
-                  </div>
-                  <div style="display:flex; gap:6px;">
-                    <button class="btn btn-amber" onclick="setModuleActiveByName('${esc(m.name)}', ${!m.active})">${m.active ? "Desactivar" : "Activar"}</button>
-                    <button class="btn btn-red" onclick="deleteModuleByName('${esc(m.id)}')">Eliminar</button>
-                  </div>
-                </div>
-
-                <form onsubmit="addModuleRow(event, '${esc(m.id)}')">
-                  <div class="grid-2">${formFields}</div>
-                  <button class="btn btn-cyan" type="submit">+ Guardar Registro</button>
-                </form>
-
-                <div class="table-wrap">
-                  <table>
-                    <thead><tr>${tableHeaders}</tr></thead>
-                    <tbody>${tableRows}</tbody>
-                  </table>
-                </div>
-              </div>
-            </section>
-          `;
-        })
-        .join("");
-    }
-
-    /* RENDER GLOBAL */
-    function renderAll() {
-      document.getElementById("headerBrandName").textContent = state.brandName || "KRYON";
-      document.getElementById("dashboardTitle").textContent = `${state.brandName || "KRYON"} Comando Central`;
-      document.title = `${state.brandName || "KRYON"} — Comando Central`;
-      document.getElementById("activeUserBadge").textContent = `Sesión: ${state.activeSession || "Admin"}`;
-
-      const modRowsCount = state.modules.reduce((acc, m) => acc + m.rows.length, 0);
-      document.getElementById("statModules").textContent = state.modules.length;
-      document.getElementById("statClients").textContent = state.clients.length;
-      document.getElementById("statOrders").textContent = state.orders.length + modRowsCount;
-
-      document.getElementById("pillClients").textContent = state.clients.length;
-      document.getElementById("pillOrders").textContent = state.orders.length;
-
-      const clientsBody = document.getElementById("clientsBody");
-      clientsBody.innerHTML = state.clients.length
-        ? state.clients
-            .map(
-              (c) => `
-              <tr>
-                <td><strong>${esc(c.name)}</strong></td>
-                <td>${esc(c.username)}</td>
-                <td><code>${esc(c.password)}</code></td>
-                <td><span class="badge ${c.active ? "badge-ok" : "badge-warn"}">${c.active ? "ACTIVA" : "PAUSADA"}</span></td>
-                <td style="display:flex; gap:5px; flex-wrap:wrap;">
-                  <button class="btn btn-amber" onclick="toggleClientActive('${esc(c.id)}')">${c.active ? "Pausar" : "Activar"}</button>
-                  <button class="btn btn-red" onclick="deleteClientAccount('${esc(c.id)}')">Borrar</button>
-                </td>
-              </tr>
-            `
-            )
-            .join("")
-        : '<tr><td colspan="5" class="muted">No hay cuentas de clientes creadas.</td></tr>';
-
-      const ordersBody = document.getElementById("ordersBody");
-      ordersBody.innerHTML = state.orders.length
-        ? state.orders
-            .map(
-              (o) => `
-              <tr>
-                <td><strong>${esc(o.client)}</strong></td>
-                <td>${esc(o.detail)}</td>
-                <td><span class="badge badge-cyan">${esc(o.status)}</span></td>
-                <td style="display:flex; gap:5px; flex-wrap:wrap;">
-                  <button class="btn btn-amber" onclick="cycleOrderStatus('${esc(o.id)}')">Cambiar estado</button>
-                  <button class="btn btn-red" onclick="deleteOrderRecord('${esc(o.id)}')">Borrar</button>
-                </td>
-              </tr>
-            `
-            )
-            .join("")
-        : '<tr><td colspan="4" class="muted">No hay pedidos registrados.</td></tr>';
-
-      renderDynamicModules();
-      openView(state.activeView || "dashboard");
-    }
-
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `kryon-estado-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("JSON exportado");
-    }
-
-    function resetAllData() {
-      state = structuredClone(defaultState);
-      saveState();
-      renderAll();
-      showToast("Sistema reiniciado");
-    }
-
-    /* MOTOR EJECUTOR DE ÓRDENES DEL AGENTE IA */
-    function appendChat(text, role = "bot") {
-      const log = document.getElementById("aiLog");
-      const div = document.createElement("div");
-      div.className = `bubble bubble-${role}`;
-      div.textContent = text;
-      log.appendChild(div);
-      log.scrollTop = log.scrollHeight;
-    }
-
-    function setAiInput(text) {
-      const inp = document.getElementById("aiInput");
-      inp.value = text;
-      inp.focus();
-    }
-
-    function executeOrder(rawCommand) {
-      const cmd = String(rawCommand || "").trim();
-      if (!cmd) return;
-      appendChat(cmd, "user");
-      const low = cmd.toLowerCase();
-
-      // 1. Renombrar sistema
-      const brandMatch = cmd.match(/(?:renombrar sistema a|cambiar nombre a|poner titulo)\s+(.+)/i);
-      if (brandMatch) {
-        state.brandName = brandMatch[1].trim();
-        saveState();
-        renderAll();
-        appendChat(`Ejecutado: el nombre del sistema ahora es "${state.brandName}".`, "bot");
-        return;
-      }
-
-      // 2. Crear / registrar pedido
-      if ((low.includes("pedido") || low.includes("orden")) && !low.includes("modulo") && !low.includes("módulo")) {
-        const cliMatch = cmd.match(/(?:cliente|para)\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ._-]+?)(?:\s+(?:detalle|por|pedido|estado)|$)/i);
-        const detMatch = cmd.match(/(?:detalle|por|pedido)\s+(.+?)(?:\s+estado\s+[^\s]+|$)/i);
-        const stMatch = cmd.match(/estado\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _-]+)/i);
-
-        const ord = addOrderRecord({
-          client: cliMatch ? cliMatch[1].trim() : "Cliente General",
-          detail: detMatch ? detMatch[1].trim() : cmd,
-          status: stMatch ? stMatch[1].trim() : "Pendiente"
-        });
-        openView("pedidos");
-        appendChat(`Ejecutado: pedido guardado para "${ord.client}" (${ord.detail}) — Estado: ${ord.status}.`, "bot");
-        return;
-      }
-
-      // 3. Crear cuenta de cliente
-      if (low.includes("cuenta") || low.includes("usuario") || (low.includes("cliente") && (low.includes("@") || low.includes("clave") || low.includes("crear")))) {
-        const emailMatch = cmd.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-        const userMatch = cmd.match(/usuario\s+([^\s]+)/i);
-        const passMatch = cmd.match(/(?:clave|contrase[ñn]a|pass)\s+([^\s]+)/i);
-        const nameMatch = cmd.match(/(?:cuenta\s+cliente|cliente|para)\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ._-]+?)(?:\s+(?:usuario|email|correo|clave|pass)|$)/i);
-
-        const username = emailMatch
-          ? emailMatch[0]
-          : userMatch
-          ? userMatch[1].trim()
-          : `cliente_${Date.now().toString().slice(-4)}@kryon.local`;
-
-        const rawName = nameMatch ? nameMatch[1].trim() : "";
-        const name = rawName && !rawName.includes("@") ? rawName : username.split("@")[0];
-        const password = passMatch ? passMatch[1].trim() : "Kryon2026";
-
-        const acc = addClientAccount({ name, username, password, active: true });
-        openView("clientes");
-        appendChat(
-          `Ejecutado: cuenta de cliente creada.\n• Nombre: ${acc.name}\n• Usuario: ${acc.username}\n• Clave: ${acc.password}`,
-          "bot"
-        );
-        return;
-      }
-
-      // 4. Agregar campo a un módulo existente
-      const addFieldMatch = cmd.match(/(?:agregar|sumar|anadir|añadir)\s+campo\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _/-]+?)\s+(?:a|en|al\s+modulo\s+de?|al\s+módulo\s+de?)\s+(.+)/i);
-      if (addFieldMatch) {
-        const fieldName = addFieldMatch[1].trim();
-        const modTarget = addFieldMatch[2].trim();
-        const updated = addFieldToModule(modTarget, fieldName);
-        if (updated) {
-          appendChat(`Ejecutado: agregué el campo "${fieldName}" al módulo "${updated.name}".`, "bot");
-        } else {
-          appendChat(`No encontré un módulo llamado "${modTarget}" para agregar el campo "${fieldName}".`, "bot");
-        }
-        return;
-      }
-
-      // 5. Desactivar o activar módulo
-      if (low.includes("desactivar") || low.includes("activar")) {
-        const active = !low.includes("desactivar");
-        const modName = cmd.replace(/^(desactivar|activar)\s+(el\s+)?(modulo|módulo|estructura)?\s*(de\s+)?/i, "").trim();
-        const mod = setModuleActiveByName(modName, active);
-        if (mod) {
-          appendChat(`Ejecutado: módulo "${mod.name}" ${active ? "activado" : "desactivado"}.`, "bot");
-          return;
-        }
-      }
-
-      // 6. Eliminar módulo
-      if (low.includes("eliminar") || low.includes("borrar")) {
-        const modName = cmd.replace(/^(eliminar|borrar)\s+(el\s+)?(modulo|módulo|estructura)?\s*(de\s+)?/i, "").trim();
-        const removed = deleteModuleByName(modName);
-        if (removed) {
-          appendChat(`Ejecutado: eliminé el módulo "${removed.name}".`, "bot");
-          return;
-        }
-      }
-
-      // 7. Crear / parametrizar módulo o estructura con campos
-      if (low.includes("modulo") || low.includes("módulo") || low.includes("estructura") || low.includes("campo") || low.includes("crear")) {
-        const fieldsMatch = cmd.match(/(?:con\s+campos?|campos?:?|parametros?:?|parámetros:?)\s+(.+)/i);
-        const fields = fieldsMatch
-          ? fieldsMatch[1].split(",").map((s) => s.trim()).filter(Boolean)
-          : ["Cliente", "Referencia", "Cantidad", "Estado"];
-
-        let modName = cmd
-          .replace(/^(crear|crea|generar|genera|armar|armá|modificar|parametrizar)\s+(un\s+|una\s+)?(nuevo\s+|nueva\s+)?(modulo|módulo|estructura)\s*(de\s+)?/i, "")
-          .replace(/(?:con\s+campos?|campos?:?|parametros?:?|parámetros?:?).*/i, "")
-          .trim();
-
-        if (!modName || modName.length < 2) {
-          modName = `Módulo ${state.modules.length + 1}`;
-        }
-        modName = modName.charAt(0).toUpperCase() + modName.slice(1);
-
-        const mod = createOrUpdateModule(modName, fields, true);
-        appendChat(
-          `Ejecutado: módulo "${mod.name}" listo en el menú lateral.\nCampos: ${mod.fields.join(", ")}.`,
-          "bot"
-        );
-        return;
-      }
-
-      // 8. Ayuda de comandos
-      appendChat(
-        [
-          "Órdenes que ejecuto al instante:",
-          "• crear modulo [nombre] con campos [c1, c2, c3]",
-          "• agregar campo [campo] a [nombre modulo]",
-          "• crear cuenta cliente [Nombre] usuario [correo] clave [pass]",
-          "• pedido cliente [Nombre] detalle [Texto] estado [Pendiente/Entregado]",
-          "• renombrar sistema a [Nuevo Nombre]"
-        ].join("\n"),
-        "bot"
-      );
-    }
-
-    function handleAiFormSubmit(e) {
-      e.preventDefault();
-      const inp = document.getElementById("aiInput");
-      const text = inp.value.trim();
-      if (!text) return;
-      inp.value = "";
-      executeOrder(text);
-    }
-
-    appendChat(
-      "Agente KRYON IA listo para ejecutar órdenes.\nIndicame qué módulo o estructura crear/modificar, qué pedido cargar o qué cuenta de cliente dar de alta."
-    );
-    renderAll();
-  </script>
-</body>
-</html>
+    function
