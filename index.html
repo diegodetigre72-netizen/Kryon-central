@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRYON — Comando Central</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1525;
+      --panel-2: #141e33;
+      --panel-3: #1b2842;
+      --border: #233252;
+      --text: #e8eef8;
+      --muted: #8fa3c4;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    button, select, input[type="file"], .mod-btn, .chip {
+      cursor: pointer;
+    }
+
+    .topbar {
+      min-height: 54px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .logo-mark {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .pill-blue { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .pill-amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .topbar-right input {
+      width: 115px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+    }
+    .usuario-badge {
+      background: var(--panel-2);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #a5f3fc;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { filter: brightness(1.15); }
+    .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #052e16; }
+    .btn-cyan { background: var(--cyan); border-color: var(--cyan); color: #04131a; }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-red { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.38); color: #fca5a5; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 235px 1fr 315px;
+      min-height: calc(100vh - 54px);
+    }
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 215px 1fr; }
+      .right-rail { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); }
+    }
+    @media (max-width: 760px) {
+      .workspace { grid-template-columns: 1fr; }
+      .left-rail { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    .left-rail {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .rail-group-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 6px 8px;
+    }
+    .mod-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .mod-btn:hover { background: var(--panel-2); }
+    .mod-btn.active {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+    .rail-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .rail-note {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .center-area {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cmd-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cmd-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .cmd-output {
+      font-size: 0.8rem;
+      color: #67e8f9;
+      background: var(--panel-2);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    .mod-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mod-header h1 { margin: 0; font-size: 1.25rem; }
+    .mod-header p { margin: 3px 0 0; color: var(--muted); font-size: 0.85rem; }
+
+    .panel-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .panel-box h2 {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+    }
+
+    .grid-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    textarea { min-height: 58px; resize: vertical; }
+    .editor-area {
+      min-height: 170px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.73rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .status-text { font-size: 0.82rem; color: #34d399; }
+    .status-err { font-size: 0.82rem; color: #fca5a5; }
+
+    .right-rail {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ai-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-card {
+      background: var(--panel-2);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 0.82rem;
+      color: #dbeafe;
+      margin-top: 10px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .chip:hover { color: var(--text); border-color: var(--cyan); }
+    .ai-ask { display: flex; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-mark">◇ KRYON</div>
+      <span class="pill pill-green">MOTOR ACTIVO</span>
+      <span id="badgeNube" class="pill pill-amber">NUBE PENDIENTE</span>
+      <span class="usuario-badge" id="resumenUsuarioTop">👤 Usuario sin completar Nombre, Apellido y Rol</span>
+    </div>
+    <div class="topbar-right">
+      <input type="text" id="usuarioTop" value="admin" placeholder="Usuario" />
+      <input type="password" id="claveTop" value="••••••••" placeholder="Clave" />
+      <button type="button" class="btn btn-purple btn-sm" data-accion="validar-sesion">Validar Sesión</button>
+      <button type="button" class="btn btn-cyan btn-sm" data-accion="ir-usuario">👤 Nombre / Rol</button>
+      <span class="status-text" id="estadoSesion">● Sesión Activa</span>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- Columna Izquierda -->
+    <aside class="left-rail">
+      <div>
+        <div class="rail-group-title">Módulos Estudio</div>
+        <button type="button" class="mod-btn active" data-mod="boveda">☁️ Bóveda Nube & Clientes</button>
+        <button type="button" class="mod-btn" data-mod="usuario">👤 Mi Usuario (Nombre/Rol)</button>
+        <button type="button" class="mod-btn" data-mod="generador">📝 Generador Universal</button>
+        <button type="button" class="mod-btn" data-mod="publica">🏛️ Gestión Pública</button>
+        <button type="button" class="mod-btn" data-mod="privada">🏢 Gestión Privada</button>
+        <button type="button" class="mod-btn" data-mod="datos">📊 Análisis de Datos</button>
+
+        <div class="rail-group-title" style="margin-top:12px;">Fábrica de Clientes</div>
+        <button type="button" class="mod-btn" data-mod="creacion">🏭 Creación (Enlatados)</button>
+      </div>
+
+      <div class="rail-footer">
+        <button type="button" class="btn btn-purple" data-accion="sincronizar">☁️ Sincronizar Servidor</button>
+        <button type="button" class="btn btn-green" data-accion="descargar-html">💾 Descargar HTML Mutado</button>
+        <div class="rail-note">
+          Clic directo en 1 toque sin F12. Completá tu <strong>Nombre, Apellido y Rol</strong> en <strong>Mi Usuario</strong>.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Columna Central -->
+    <main class="center-area">
+      <!-- Barra de Comandos Directos en 1 Clic -->
+      <div class="cmd-bar">
+        <div class="cmd-buttons">
+          <span style="font-size:0.76rem; color:var(--muted); font-weight:700;">COMANDOS 1 CLIC:</span>
+          <button type="button" class="btn btn-cyan btn-sm" data-accion="cmd-diagnostico">⚡ Diagnóstico Nube/PC</button>
+          <button type="button" class="btn btn-blue btn-sm" data-accion="cmd-respaldo">📦 Respaldar JSON</button>
+          <button type="button" class="btn btn-sm" data-accion="cmd-propio">📁 Ir a Mi Doc</button>
+          <button type="button" class="btn btn-sm" data-accion="ir-usuario">👤 Editar Nombre y Rol</button>
+          <button type="button" class="btn btn-sm" data-accion="ir-generador">📝 Ir a Generador</button>
+        </div>
+        <div class="cmd-output" id="cmdSalida">Listo para ejecutar con 1 clic.</div>
+      </div>
+
+      <!-- Vista Usuario: Nombre, Apellido y Rol -->
+      <section id="vista-usuario" class="panel-box" style="display:none;">
+        <div class="mod-header" style="margin-bottom:12px;">
+          <div>
+            <h1>👤 Perfil de Usuario — Nombre, Apellido y Rol</h1>
+            <p>Completá y guardá tu nombre, apellido y rol para que figuren en el sistema, en la cabecera y en los diagnósticos.</p>
+          </div>
+          <button type="button" class="btn btn-sm" data-accion="ir-boveda">← Volver a Bóveda</button>
+        </div>
+
+        <form id="formUsuario" class="grid-cols">
+          <div>
+            <label for="usrNombre">Nombre *</label>
+            <input type="text" id="usrNombre" placeholder="Ej: Tu nombre" required />
+          </div>
+          <div>
+            <label for="usrApellido">Apellido *</label>
+            <input type="text" id="usrApellido" placeholder="Ej: Tu apellido" required />
+          </div>
+          <div>
+            <label for="usrRol">Rol *</label>
+            <select id="usrRol">
+              <option value="Administrador">Administrador</option>
+              <option value="Director / Socio">Director / Socio</option>
+              <option value="Operador / Gestión">Operador / Gestión</option>
+              <option value="Administración / Contable">Administración / Contable</option>
+              <option value="Analista / Datos">Analista / Datos</option>
+              <option value="Otro rol">Otro rol</option>
+            </select>
+          </div>
+          <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:4px;">
+            <button type="submit" class="btn btn-green">💾 Guardar Nombre, Apellido y Rol</button>
+            <span id="msgUsuario" class="status-text"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- Vista 1: Bóveda Nube & Clientes -->
+      <section id="vista-boveda" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="mod-header">
+          <div>
+            <h1>☁️ Bóveda Documental en la Nube & Clientes</h1>
+            <p>Resguardo documental por cliente y de tu propia documentación: legajos, recibos de sueldo, facturas, escaneos, PDF, Word y Excel.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" data-accion="filtro-todos">Todos</button>
+            <button type="button" class="btn btn-sm" data-accion="filtro-propio">Mi Documentación</button>
+            <button type="button" class="btn btn-cyan btn-sm" data-accion="ir-generador">+ Generar Documento</button>
+          </div>
+        </div>
+
+        <div class="grid-cols" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:14px;">
+          <div class="panel-box">
+            <h2>👤 Clientes y Carpetas</h2>
+            <form id="formCliente" class="grid-cols" style="grid-template-columns: 1fr 1fr; gap:8px;">
+              <div>
+                <label for="cliNombre">Nombre o Razón Social *</label>
+                <input type="text" id="cliNombre" placeholder="Ej: Cliente / Empresa" required />
+              </div>
+              <div>
+                <label for="cliRubro">Rubro / Área</label>
+                <input type="text" id="cliRubro" placeholder="Ej: Servicios, Industria" />
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label for="cliContacto">Contacto</label>
+                <input type="text" id="cliContacto" placeholder="Teléfono o correo" />
+              </div>
+              <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:10px;">
+                <button type="submit" class="btn btn-cyan btn-sm">+ Crear Cliente</button>
+                <span id="msgCliente" class="status-text"></span>
+              </div>
+            </form>
+
+            <div style="margin-top:12px;">
+              <label for="selectorClienteFiltro">Filtrar por cliente</label>
+              <select id="selectorClienteFiltro">
+                <option value="">-- Todos los clientes --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h2>📤 Subir Archivo Existente a la Nube</h2>
+            <form id="formSubida">
+              <div class="grid-cols">
+                <div>
+                  <label for="docAmbito">Espacio destino</label>
+                  <select id="docAmbito" name="ambito">
+                    <option value="propio">Mi Documentación</option>
+                    <option value="cliente">Cliente</option>
+                  </select>
+                </div>
+                <div id="wrapClienteSelect" style="display:none;">
+                  <label for="docCliente">Cliente</label>
+                  <select id="docCliente" name="cliente_id"></select>
+                </div>
+                <div>
+                  <label for="docCategoria">Tipo de documento</label>
+                  <select id="docCategoria" name="categoria">
+                    <option value="legajo">Legajo</option>
+                    <option value="recibo_sueldo">Recibo de sueldo</option>
+                    <option value="factura">Factura</option>
+                    <option value="escaneo">Escaneo</option>
+                    <option value="pdf">PDF</option>
+                    <option value="word">Word (.doc / .docx)</option>
+                    <option value="excel">Excel (.xls / .xlsx)</option>
+                    <option value="otro">Otra documentación</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="docTitulo">Título / Referencia</label>
+                  <input type="text" id="docTitulo" name="titulo" placeholder="Ej: Legajo / Factura / Recibo" />
+                </div>
+                <div>
+                  <label for="docPeriodo">Período / Fecha</label>
+                  <input type="text" id="docPeriodo" name="periodo" placeholder="Ej: 12/2026" />
+                </div>
+                <div>
+                  <label for="docArchivo">Archivo</label>
+                  <input type="file" id="docArchivo" name="archivo" required />
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <label for="docObs">Observaciones</label>
+                <textarea id="docObs" name="observaciones" placeholder="Notas o aclaraciones..."></textarea>
+              </div>
+              <div style="margin-top:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-green btn-sm">Guardar en Nube</button>
+                <span id="msgSubida" class="status-text"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <h2 style="margin:0;" id="tituloTablaDocs">Documentos Resguardados</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="filtroCategoria" style="width:auto; min-width:160px;">
+                <option value="todas">Todas las categorías</option>
+                <option value="legajo">Legajo</option>
+                <option value="recibo_sueldo">Recibo de sueldo</option>
+                <option value="factura">Factura</option>
+                <option value="escaneo">Escaneo</option>
+                <option value="pdf">PDF</option>
+                <option value="word">Word</option>
+                <option value="excel">Excel</option>
+                <option value="otro">Otra documentación</option>
+              </select>
+              <input type="search" id="filtroBusqueda" placeholder="Buscar..." style="width:200px;" />
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Documento</th>
+                  <th>Cliente / Espacio</th>
+                  <th>Categoría</th>
+                  <th>Período</th>
+                  <th>Archivo</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaDocs">
+                <tr><td colspan="6" style="color:var(--muted);">Cargando bóveda...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vista 2: Generador Universal -->
+      <section id="vista-generador" style="display:none; flex-direction:column; gap:16px;">
+        <div class="mod-header">
+          <div>
+            <h1>📝 Generador Universal de Documentos</h1>
+            <p>Creá archivos y guardalos directo en la nube o descargalos con un clic.</p>
+          </div>
+          <button type="button" class="btn btn-sm" data-accion="ir-boveda">← Volver a Bóveda</button>
+        </div>
+
+        <div class="panel-box">
+          <h2>Configuración del Documento a Generar</h2>
+          <div class="grid-cols">
+            <div>
+              <label for="genAmbito">Destino en bóveda</label>
+              <select id="genAmbito">
+                <option value="propio">Mi Documentación</option>
+                <option value="cliente">Cliente</option>
+              </select>
+            </div>
+            <div id="wrapGenCliente" style="display:none;">
+              <label for="genCliente">Cliente</label>
+              <select id="genCliente"></select>
+            </div>
+            <div>
+              <label for="genFormato">Formato de salida</label>
+              <select id="genFormato">
+                <option value="doc">Documento Word (.doc)</option>
+                <option value="xls">Planilla Excel (.xls)</option>
+                <option value="csv">Planilla CSV (.csv)</option>
+                <option value="txt">Texto / Informe (.txt)</option>
+                <option value="pdf_print">PDF / Vista Imprimible</option>
+                <option value="json">Datos JSON (.json)</option>
+              </select>
+            </div>
+            <div>
+              <label for="genCategoria">Categoría en bóveda</label>
+              <select id="genCategoria">
+                <option value="legajo">Legajo</option>
+                <option value="recibo_sueldo">Recibo de sueldo</option>
+                <option value="factura">Factura</option>
+                <option value="pdf">PDF</option>
+                <option value="word">Word</option>
+                <option value="excel">Excel</option>
+                <option value="otro">Otra documentación</option>
+              </select>
+            </div>
+            <div>
+              <label for="genTitulo">Título / Nombre base</label>
+              <input type="text" id="genTitulo" placeholder="Ej: Informe / Legajo / Planilla" />
+            </div>
+            <div>
+              <label for="genPeriodo">Período / Fecha</label>
+              <input type="text" id="genPeriodo" placeholder="Ej: 12/2026" />
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label for="genPlantilla">Plantilla rápida (opcional)</label>
+            <select id="genPlantilla">
+              <option value="">-- Elegir base inicial --</option>
+              <option value="informe">Informe / Acta / Nota</option>
+              <option value="legajo">Ficha de Legajo</option>
+              <option value="recibo">Liquidación / Recibo</option>
+              <option value="planilla">Tabla / Planilla de Items</option>
+            </select>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label for="genContenido">Contenido del documento</label>
+            <textarea id="genContenido" class="editor-area" placeholder="Escribí acá el contenido completo que querés generar..."></textarea>
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-cyan" data-accion="gen-descargar">⬇ Generar y Descargar</button>
+            <button type="button" class="btn btn-green" data-accion="gen-nube">☁️ Generar y Guardar en Nube</button>
+            <span id="msgGenerador" class="status-text"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vista 3: Otros módulos -->
+      <section id="vista-alterna" class="panel-box" style="display:none;">
+        <h1 id="altTitulo" style="margin:0 0 6px; font-size:1.2rem;">Módulo</h1>
+        <p id="altDesc" style="margin:0 0 14px; color:var(--muted);"></p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-cyan btn-sm" data-accion="ir-boveda">Ir a Bóveda Nube & Clientes</button>
+          <button type="button" class="btn btn-blue btn-sm" data-accion="ir-generador">Ir a Generador Universal</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Columna Derecha: Agente KRYON IA -->
+    <aside class="right-rail">
+      <div>
+        <div class="ai-top">
+          <strong>🤖 AGENTE KRYON IA</strong>
+          <span class="pill pill-blue">COMANDO CENTRAL</span>
+        </div>
+        <div class="ai-card" id="aiRespuesta">
+          <strong>¡Listo en 1 clic!</strong>
+          <p style="margin:6px 0 0;">
+            Completá tu <strong>Nombre, Apellido y Rol</strong> en <strong>Mi Usuario</strong> o ejecutá los <strong>COMANDOS 1 CLIC</strong> directamente.
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <div class="chips">
+          <button type="button" class="chip" data-prompt="¿Cómo cargo mi nombre, apellido y rol?">Nombre y Rol</button>
+          <button type="button" class="chip" data-prompt="¿Cómo ejecuto comandos con 1 clic?">Comandos 1 clic</button>
+          <button type="button" class="chip" data-prompt="¿Cómo guardo un documento en la nube?">Guardar en nube</button>
+        </div>
+        <div class="ai-ask">
+          <input type="text" id="aiInput" placeholder="Pedile a la IA..." />
+          <button type="button" class="btn btn-cyan btn-sm" data-accion="ai-enviar">Enviar</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const esLocalFile = window.location.protocol === 'file:';
+    const estado = {
+      ambito: 'todos',
+      clienteId: '',
+      clientes: [],
+      usuario: {
+        username: 'admin',
+        nombre: '',
+        apellido: '',
+        rol: 'Administrador'
+      }
+    };
+
+    const labelsCat = {
+      legajo: 'Legajo',
+      recibo_sueldo: 'Recibo de sueldo',
+      factura: 'Factura',
+      escaneo: 'Escaneo',
+      pdf: 'PDF',
+      word: 'Word',
+      excel: 'Excel',
+      otro: 'Otra documentación'
+    };
+
+    const plantillasTexto = {
+      informe:
+        'INFORME / ACTA\nFecha: ' + new Date().toLocaleDateString('es-AR') + '\nReferencia:\nDetalle:\nObservaciones:',
+      legajo:
+        'FICHA DE LEGAJO\nNombre y Apellido:\nDNI / CUIT:\nPuesto / Área:\nFecha de Ingreso:\nDocumentación adjunta:',
+      recibo:
+        'COMPROBANTE / LIQUIDACIÓN\nPeríodo:\nBeneficiario / Concepto:\nImporte Bruto:\nDeducciones:\nNeto:',
+      planilla:
+        'Concepto;Cantidad;Monto;Estado\nItem 1;1;0;Pendiente\nItem 2;1;0;Pendiente'
+    };
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function fmtBytes(b) {
+      if (!b) return '0 B';
+      const k = 1024;
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(b) / Math.log(k));
+      return `${parseFloat((b / Math.pow(k, i)).toFixed(1))} ${units[i]}`;
+    }
+
+    function refrescarBadgeUsuario() {
+      const { username, nombre, apellido, rol } = estado.usuario;
+      const badge = document.getElementById('resumenUsuarioTop');
+      const fullName = `${nombre || ''} ${apellido || ''}`.trim();
+      if (fullName || rol) {
+        badge.textContent = `👤 ${fullName || username} — ${rol || 'Sin rol'}`;
+      } else {
+        badge.textContent = `👤 ${username} (Completá Nombre, Apellido y Rol)`;
+      }
+      document.getElementById('usrNombre').value = nombre || '';
+      document.getElementById('usrApellido').value = apellido || '';
+      document.getElementById('usrRol').value = rol || 'Administrador';
+    }
+
+    async function cargarPerfilUsuario() {
+      const username = (document.getElementById('usuarioTop').value || 'admin').trim() || 'admin';
+      try {
+        const localGuardado = localStorage.getItem('kryon_perfil_' + username);
+        if (localGuardado) {
+          estado.usuario = { ...estado.usuario, ...JSON.parse(localGuardado) };
+          refrescarBadgeUsuario();
+        }
+      } catch {}
+
+      if (!esLocalFile) {
+        try {
+          const res = await fetch('/api/usuario?username=' + encodeURIComponent(username));
+          if (res.ok) {
+            const data = await res.json();
+            estado.usuario = { ...estado.usuario, ...data };
+            refrescarBadgeUsuario();
+          }
+        } catch {}
+      }
+    }
+
+    function mostrarVista(vista) {
+      document.querySelectorAll('.mod-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mod === vista);
+      });
+      document.getElementById('vista-boveda').style.display = vista === 'boveda' ? 'flex' : 'none';
+      document.getElementById('vista-generador').style.display = vista === 'generador' ? 'flex' : 'none';
+      document.getElementById('vista-usuario').style.display = vista === 'usuario' ? 'block' : 'none';
+
+      const alterna = document.getElementById('vista-alterna');
+      if (!['boveda', 'generador', 'usuario'].includes(vista)) {
+        alterna.style.display = 'block';
+        const btn = document.querySelector(`.mod-btn[data-mod="${vista}"]`);
+        document.getElementById('altTitulo').textContent = btn ? btn.textContent.trim() : 'Módulo';
+        document.getElementById('altDesc').textContent =
+          'Módulo del Comando Central KRYON. Podés volver a la Bóveda, a Mi Usuario o al Generador Universal con un clic.';
+      } else {
+        alterna.style.display = 'none';
+      }
+      if (vista === 'boveda') cargarDocumentos();
+      if (vista === 'usuario') cargarPerfilUsuario();
+    }
+
+    async function ejecutarComandoServidor(comando) {
+      const out = document.getElementById('cmdSalida');
+      if (esLocalFile) {
+        out.textContent = 'Abrí http://localhost:3000/KRYON.html (con Arrancar_KRYON.bat) para ejecutar comandos en el servidor.';
+        return;
+      }
+      out.textContent = 'Ejecutando...';
+      try {
+        const res = await fetch('/api/comandos/ejecutar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ comando })
+        });
+        const data = await res.json();
+        out.textContent = data.resumen || data.error || 'Listo';
+      } catch {
+        out.textContent = 'Error de conexión con el servidor.';
+      }
+    }
+
+    // Delegacion global en document para garantizar 1 click en cualquier boton
+    document.addEventListener('click', async (e) => {
+      const modBtn = e.target.closest('.mod-btn');
+      if (modBtn && modBtn.dataset.mod) {
+        mostrarVista(modBtn.dataset.mod);
+        return;
+      }
+
+      const chip = e.target.closest('.chip');
+      if (chip && chip.dataset.prompt) {
+        responderIA(chip.dataset.prompt);
+        return;
+      }
+
+      const actionBtn = e.target.closest('[data-accion]');
+      if (!actionBtn) return;
+
+      const acc = actionBtn.dataset.accion;
+      if (acc === 'ir-boveda') return mostrarVista('boveda');
+      if (acc === 'ir-generador') return mostrarVista('generador');
+      if (acc === 'ir-usuario') return mostrarVista('usuario');
+
+      if (acc === 'validar-sesion') {
+        const u = (document.getElementById('usuarioTop').value || 'admin').trim() || 'admin';
+        await cargarPerfilUsuario();
+        const fullName = `${estado.usuario.nombre || ''} ${estado.usuario.apellido || ''}`.trim();
+        document.getElementById('estadoSesion').textContent =
+          `● Sesión Activa (${fullName || u} · ${estado.usuario.rol || 'Operador'})`;
+        return;
+      }
+
+      if (acc === 'sincronizar') {
+        await verificarNube();
+        await cargarPerfilUsuario();
+        await cargarClientes();
+        await cargarDocumentos();
+        document.getElementById('cmdSalida').textContent = 'Sincronizado con el servidor, usuario y nube.';
+        return;
+      }
+
+      if (acc === 'descargar-html') {
+        const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'KRYON_Comando_Central.html';
+        a.click();
+        URL.revokeObjectURL(url);
+        return;
+      }
+
+      if (acc === 'cmd-diagnostico') return ejecutarComandoServidor('diagnostico');
+      if (acc === 'cmd-respaldo') return ejecutarComandoServidor('respaldo_json');
+
+      if (acc === 'cmd-propio' || acc === 'filtro-propio') {
+        mostrarVista('boveda');
+        estado.ambito = 'propio';
+        estado.clienteId = '';
+        document.getElementById('selectorClienteFiltro').value = '';
+        document.getElementById('docAmbito').value = 'propio';
+        document.getElementById('wrapClienteSelect').style.display = 'none';
+        cargarDocumentos();
+        document.getElementById('cmdSalida').textContent = 'Vista cambiada a: Mi Documentación';
+        return;
+      }
+
+      if (acc === 'filtro-todos') {
+        estado.ambito = 'todos';
+        estado.clienteId = '';
+        document.getElementById('selectorClienteFiltro').value = '';
+        cargarDocumentos();
+        return;
+      }
+
+      if (acc === 'gen-descargar') return generarYDescargar();
+      if (acc === 'gen-nube') return generarYGuardarNube();
+
+      if (acc === 'ai-enviar') {
+        const inp = document.getElementById('aiInput');
+        if (!inp.value.trim()) return;
+        responderIA(inp.value.trim());
+        inp.value = '';
+      }
+    });
+
+    document.getElementById('formUsuario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = (document.getElementById('usuarioTop').value || 'admin').trim() || 'admin';
+      const nombre = document.getElementById('usrNombre').value.trim();
+      const apellido = document.getElementById('usrApellido').value.trim();
+      const rol = document.getElementById('usrRol').value;
+
+      const perfil = { username, nombre, apellido, rol };
+      estado.usuario = { ...estado.usuario, ...perfil };
+      try {
+        localStorage.setItem('kryon_perfil_' + username, JSON.stringify(perfil));
+      } catch {}
+      refrescarBadgeUsuario();
+
+      const msg = document.getElementById('msgUsuario');
+      msg.className = 'status-text';
+      msg.textContent = 'Guardado localmente.';
+
+      if (!esLocalFile) {
+        try {
+          const res = await fetch('/api/usuario', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(perfil)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            estado.usuario = { ...estado.usuario, ...data };
+            refrescarBadgeUsuario();
+            msg.textContent = `Guardado: ${nombre} ${apellido} (${rol})`;
+          }
+        } catch {}
+      }
+    });
+
+    async function verificarNube() {
+      const badge = document.getElementById('badgeNube');
+      if (esLocalFile) {
+        badge.textContent = 'MODO LOCAL (FILE://)';
+        badge.className = 'pill pill-amber';
+        return;
+      }
+      try {
+        const res = await fetch('/api/nube/estado');
+        const data = await res.json();
+        if (data.conectado) {
+          badge.textContent = 'NUBE CONECTADA';
+          badge.className = 'pill pill-green';
+        } else {
+          badge.textContent = 'NUBE SIN .ENV';
+          badge.className = 'pill pill-amber';
+        }
+      } catch {
+        badge.textContent = 'SERVIDOR APAGADO';
+        badge.className = 'pill pill-amber';
+      }
+    }
+
+    async function cargarClientes() {
+      if (esLocalFile) return;
+      const res = await fetch('/api/clientes');
+      if (!res.ok) return;
+      estado.clientes = await res.json();
+
+      const opts = estado.clientes
+        .map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`)
+        .join('');
+
+      document.getElementById('docCliente').innerHTML = opts;
+      document.getElementById('genCliente').innerHTML = opts;
+      document.getElementById('selectorClienteFiltro').innerHTML =
+        '<option value="">-- Todos los clientes --</option>' + opts;
+
+      if (estado.clienteId) {
+        document.getElementById('selectorClienteFiltro').value = estado.clienteId;
+      }
+    }
+
+    function actualizarTituloTabla() {
+      const el = document.getElementById('tituloTablaDocs');
+      if (estado.ambito === 'propio') {
+        el.textContent = 'Documentos Resguardados — Mi Documentación';
+      } else if (estado.ambito === 'cliente' && estado.clienteId) {
+        const cli = estado.clientes.find((c) => c.id === estado.clienteId);
+        el.textContent = cli ? `Documentos de Cliente: ${cli.nombre}` : 'Documentos de Cliente';
+      } else {
+        el.textContent = 'Documentos Resguardados — Todos';
+      }
+    }
+
+    async function cargarDocumentos() {
+      actualizarTituloTabla();
+      const tbody = document.getElementById('tablaDocs');
+      if (esLocalFile) {
+        tbody.innerHTML =
+          '<tr><td colspan="6" style="color:var(--muted);">Ejecutá <code>Arrancar_KRYON.bat</code> o <code>npm start</code> y entrá a <code>http://localhost:3000/KRYON.html</code> para operar con la nube.</td></tr>';
+        return;
+      }
+
+      const params = new URLSearchParams();
+      if (estado.ambito === 'propio') params.set('ambito', 'propio');
+      if (estado.ambito === 'cliente' && estado.clienteId) {
+        params.set('ambito', 'cliente');
+        params.set('cliente_id', estado.clienteId);
+      }
+      const cat = document.getElementById('filtroCategoria').value;
+      const q = document.getElementById('filtroBusqueda').value.trim();
+      if (cat && cat !== 'todas') params.set('categoria', cat);
+      if (q) params.set('q', q);
+
+      const res = await fetch('/api/documentos?' + params.toString());
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        tbody.innerHTML = `<tr><td colspan="6" class="status-err">${esc(err.error || 'Revisá la conexión con Supabase.')}</td></tr>`;
+        return;
+      }
+
+      const docs = await res.json();
+      if (!docs.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No hay documentos cargados en este filtro.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = docs
+        .map(
+          (d) => `
+          <tr>
+            <td>
+              <strong>${esc(d.titulo)}</strong>
+              ${d.observaciones ? `<div style="font-size:0.75rem; color:var(--muted);">${esc(d.observaciones)}</div>` : ''}
+            </td>
+            <td>${esc(d.entidad_nombre)}</td>
+            <td><span class="tag">${esc(labelsCat[d.categoria] || d.categoria)}</span></td>
+            <td>${esc(d.periodo || '-')}</td>
+            <td>
+              <div>${esc(d.nombre_archivo)}</div>
+              <small style="color:var(--muted);">${fmtBytes(d.tamano_bytes)}</small>
+            </td>
+            <td>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" onclick="descargarDoc('${esc(d.id)}')">Descargar</button>
+                <button type="button" class="btn btn-red btn-sm" onclick="eliminarDoc('${esc(d.id)}')">Borrar</button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    async function descargarDoc(id) {
+      const res = await fetch(`/api/documentos/${encodeURIComponent(id)}/descarga`);
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        alert(data.error || 'No se pudo generar la descarga.');
+        return;
+      }
+      window.open(data.url, '_blank', 'noopener,noreferrer');
+    }
+
+    async function eliminarDoc(id) {
+      if (!confirm('¿Eliminar este documento de la nube?')) return;
+      const res = await fetch(`/api/documentos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || 'No se pudo eliminar.');
+        return;
+      }
+      cargarDocumentos();
+    }
+
+    document.getElementById('selectorClienteFiltro').addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (!val) {
+        estado.ambito = 'todos';
+        estado.clienteId = '';
+      } else {
+        estado.ambito = 'cliente';
+        estado.clienteId = val;
+        document.getElementById('docAmbito').value = 'cliente';
+        document.getElementById('wrapClienteSelect').style.display = 'block';
+        document.getElementById('docCliente').value = val;
+      }
+      cargarDocumentos();
+    });
+
+    document.getElementById('docAmbito').addEventListener('change', (e) => {
+      document.getElementById('wrapClienteSelect').style.display =
+        e.target.value === 'cliente' ? 'block' : 'none';
+    });
+
+    document.getElementById('genAmbito').addEventListener('change', (e) => {
+      document.getElementById('wrapGenCliente').style.display =
+        e.target.value === 'cliente' ? 'block' : 'none';
+    });
+
+    document.getElementById('genPlantilla').addEventListener('change', (e) => {
+      const tpl = plantillasTexto[e.target.value];
+      if (tpl) {
+        document.getElementById('genContenido').value = tpl;
+      }
+    });
+
+    function construirArchivoGenerado() {
+      const formato = document.getElementById('genFormato').value;
+      const titulo = document.getElementById('genTitulo').value.trim() || 'Documento_KRYON';
+      const periodo = document.getElementById('genPeriodo').value.trim();
+      const cuerpo = document.getElementById('genContenido').value || '';
+      const autor = `${estado.usuario.nombre || ''} ${estado.usuario.apellido || ''}`.trim();
+      const rolAutor = estado.usuario.rol || '';
+      const firma = autor ? `\nResponsable: ${autor}${rolAutor ? ` (${rolAutor})` : ''}` : '';
+      const baseSlug = titulo.replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_|_$/g, '') || 'Documento_KRYON';
+
+      if (formato === 'doc') {
+        const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(titulo)}</title></head><body><h1>${esc(titulo)}</h1>${periodo ? `<p><strong>Período:</strong> ${esc(periodo)}</p>` : ''}${autor ? `<p><strong>Responsable:</strong> ${esc(autor)}${rolAutor ? ` (${esc(rolAutor)})` : ''}</p>` : ''}<pre style="font-family:Calibri,Arial,sans-serif;white-space:pre-wrap;">${esc(cuerpo)}</pre></body></html>`;
+        return { nombreArchivo: `${baseSlug}.doc`, mimeType: 'application/msword', textoCrudo: htmlDoc, esImprimible: false };
+      }
+
+      if (formato === 'xls') {
+        const filas = cuerpo
+          .split(/\r?\n/)
+          .filter((l) => l.trim().length > 0)
+          .map((linea) => {
+            const sep = linea.includes(';') ? ';' : linea.includes('\t') ? '\t' : ',';
+            const celdas = linea.split(sep).map((c) => `<td>${esc(c.trim())}</td>`).join('');
+            return `<tr>${celdas}</tr>`;
+          })
+          .join('');
+        const htmlXls = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><table border="1">${filas}</table></body></html>`;
+        return { nombreArchivo: `${baseSlug}.xls`, mimeType: 'application/vnd.ms-excel', textoCrudo: htmlXls, esImprimible: false };
+      }
+
+      if (formato === 'csv') {
+        const csvLineas = cuerpo
+          .split(/\r?\n/)
+          .filter((l) => l.trim().length > 0)
+          .map((linea) => {
+            const sep = linea.includes(';') ? ';' : linea.includes('|') ? '|' : ',';
+            return linea.split(sep).map((c) => `"${String(c.trim()).replace(/"/g, '""')}"`).join(',');
+          })
+          .join('\r\n');
+        return { nombreArchivo: `${baseSlug}.csv`, mimeType: 'text/csv;charset=utf-8', textoCrudo: '\uFEFF' + csvLineas, esImprimible: false };
+      }
+
+      if (formato === 'json') {
+        const payloadJson = JSON.stringify(
+          { titulo, periodo, responsable: autor, rol: rolAutor, generado_en: new Date().toISOString(), contenido: cuerpo },
+          null,
+          2
+        );
+        return { nombreArchivo: `${baseSlug}.json`, mimeType: 'application/json;charset=utf-8', textoCrudo: payloadJson, esImprimible: false };
+      }
+
+      if (formato === 'pdf_print') {
+        const htmlPrint = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#111;}h1{margin-top:0;}pre{white-space:pre-wrap;font-family:inherit;line-height:1.5;}</style></head><body><h1>${esc(titulo)}</h1>${periodo ? `<p><strong>Período:</strong> ${esc(periodo)}</p>` : ''}${autor ? `<p><strong>Responsable:</strong> ${esc(autor)}${rolAutor ? ` (${esc(rolAutor)})` : ''}</p>` : ''}<hr/><pre>${esc(cuerpo)}</pre></body></html>`;
+        return { nombreArchivo: `${baseSlug}_imprimible.html`, mimeType: 'text/html;charset=utf-8', textoCrudo: htmlPrint, esImprimible: true };
+      }
+
+      const txtPlano = `${titulo}${periodo ? ` (${periodo})` : ''}${firma}\n${'='.repeat(40)}\n\n${cuerpo}`;
+      return { nombreArchivo: `${baseSlug}.txt`, mimeType: 'text/plain;charset=utf-8', textoCrudo: txtPlano, esImprimible: false };
+    }
+
+    function textoABase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function generarYDescargar() {
+      const msg = document.getElementById('msgGenerador');
+      const arch = construirArchivoGenerado();
+      const blob = new Blob([arch.textoCrudo], { type: arch.mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = arch.nombreArchivo;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      if (arch.esImprimible) {
+        const w = window.open('', '_blank');
+        if (w) {
+          w.document.write(arch.textoCrudo);
+          w.document.close();
+          w.focus();
+          w.print();
+        }
+      }
+      msg.className = 'status-text';
+      msg.textContent = `Generado y descargado: ${arch.nombreArchivo}`;
+    }
+
+    async function generarYGuardarNube() {
+      const msg = document.getElementById('msgGenerador');
+      if (esLocalFile) {
+        msg.className = 'status-err';
+        msg.textContent = 'Iniciá el servidor (Arrancar_KRYON.bat o npm start) para guardar en la nube.';
+        return;
+      }
+
+      const arch = construirArchivoGenerado();
+      const ambito = document.getElementById('genAmbito').value;
+      const clienteId = document.getElementById('genCliente').value;
+      const categoria = document.getElementById('genCategoria').value;
+      const titulo = document.getElementById('genTitulo').value.trim() || arch.nombreArchivo;
+      const periodo = document.getElementById('genPeriodo').value.trim();
+
+      msg.className = 'status-text';
+      msg.textContent = 'Guardando en la nube...';
+
+      const res = await fetch('/api/documentos/generado', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ambito,
+          cliente_id: clienteId,
+          categoria,
+          titulo,
+          periodo,
+          nombre_archivo: arch.nombreArchivo,
+          mime_type: arch.mimeType,
+          contenido_base64: textoABase64Utf8(arch.textoCrudo)
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.className = 'status-err';
+        msg.textContent = data.error || 'Error guardando en nube.';
+        return;
+      }
+      msg.className = 'status-text';
+      msg.textContent = `Resguardado en nube: ${data.titulo} (${data.entidad_nombre})`;
+      cargarDocumentos();
+    }
+
+    document.getElementById('formCliente').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (esLocalFile) {
+        alert('Iniciá el servidor con Arrancar_KRYON.bat o npm start y entrá a http://localhost:3000/KRYON.html');
+        return;
+      }
+      const msg = document.getElementById('msgCliente');
+      msg.className = 'status-text';
+      msg.textContent = 'Guardando...';
+
+      const res = await fetch('/api/clientes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: document.getElementById('cliNombre').value.trim(),
+          rubro: document.getElementById('cliRubro').value.trim(),
+          contacto: document.getElementById('cliContacto').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.className = 'status-err';
+        msg.textContent = data.error || 'Error';
+        return;
+      }
+      e.target.reset();
+      msg.textContent = `Creado: ${data.nombre}`;
+      await cargarClientes();
+    });
+
+    document.getElementById('formSubida').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (esLocalFile) {
+        alert('Iniciá el servidor con Arrancar_KRYON.bat o npm start y entrá a http://localhost:3000/KRYON.html');
+        return;
+      }
+      const msg = document.getElementById('msgSubida');
+      const fileInput = document.getElementById('docArchivo');
+      if (!fileInput.files.length) {
+        msg.className = 'status-err';
+        msg.textContent = 'Elegí un archivo';
+        return;
+      }
+      msg.className = 'status-text';
+      msg.textContent = 'Subiendo a la nube...';
+
+      const res = await fetch('/api/documentos', {
+        method: 'POST',
+        body: new FormData(e.target)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.className = 'status-err';
+        msg.textContent = data.error || 'Error al subir';
+        return;
+      }
+      msg.textContent = `Guardado: ${data.titulo}`;
+      fileInput.value = '';
+      document.getElementById('docTitulo').value = '';
+      document.getElementById('docPeriodo').value = '';
+      document.getElementById('docObs').value = '';
+      cargarDocumentos();
+    });
+
+    document.getElementById('filtroCategoria').addEventListener('change', cargarDocumentos);
+    document.getElementById('filtroBusqueda').addEventListener('input', () => {
+      clearTimeout(window._t);
+      window._t = setTimeout(cargarDocumentos, 200);
+    });
+
+    function responderIA(texto) {
+      const box = document.getElementById('aiRespuesta');
+      const t = texto.toLowerCase();
+      let r = 'Podés cargar tu <strong>Nombre, Apellido y Rol</strong> en <strong>Mi Usuario</strong> o usar los botones de <strong>COMANDOS 1 CLIC</strong>.';
+      if (t.includes('nombre') || t.includes('apellido') || t.includes('rol')) {
+        r = 'Hacé clic en <strong>👤 Nombre / Rol</strong> arriba o en <strong>👤 Mi Usuario (Nombre/Rol)</strong> a la izquierda para guardar tu nombre, apellido y rol.';
+      } else if (t.includes('clic') || t.includes('comando')) {
+        r = 'La delegación global de clics responde en 1 toque sin depender de F12.';
+      }
+      box.innerHTML = `<strong>Agente KRYON IA:</strong><p style="margin:6px 0 0;">${r}</p>`;
+    }
+
+    (async function init() {
+      await cargarPerfilUsuario();
+      await verificarNube();
+      await cargarClientes();
+      await cargarDocumentos();
+    })();
+  </script>
+</body>
+</html>
