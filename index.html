@@ -4,29 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KRYON — Comando Central</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-main: #070b14;
-      --bg-panel: #0d1424;
-      --bg-card: #121c31;
-      --bg-input: #09101d;
-      --border: #1e2d4a;
-      --border-strong: #2c436e;
-      --text: #e6edf7;
-      --muted: #8fa1bf;
-      --accent: #19c2d8;
-      --accent-2: #6d5dfc;
-      --ok: #16a34a;
-      --warn: #d97706;
-      --danger: #dc2626;
-      --radius: 12px;
+      --bg-panel: #0d1526;
+      --bg-card: #142038;
+      --bg-input: #080d18;
+      --border: #233556;
+      --text: #eef4ff;
+      --muted: #93a7c9;
+      --accent: #22d3ee;
+      --accent-2: #8b5cf6;
+      --accent-glow: rgba(34, 211, 238, 0.35);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg-main);
       color: var(--text);
       min-height: 100vh;
@@ -34,255 +35,225 @@
       flex-direction: column;
     }
 
-    /* TOPBAR */
+    /* TOPBAR + LOGO FUTURISTA */
     .topbar {
+      background: linear-gradient(90deg, #070b14 0%, #111c36 55%, #081020 100%);
+      border-bottom: 2px solid var(--accent);
+      box-shadow: 0 4px 20px var(--accent-glow);
+      padding: 10px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 16px;
-      background: #090f1c;
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
     }
 
-    .topbar-left, .topbar-right {
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .kryon-emblem {
+      width: 38px;
+      height: 38px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .kryon-emblem .ring-outer {
+      position: absolute;
+      inset: 2px;
+      border: 2px solid var(--accent);
+      border-radius: 9px;
+      transform: rotate(45deg);
+      box-shadow: 0 0 12px var(--accent-glow);
+      animation: kryonPulse 2.4s ease-in-out infinite;
+    }
+
+    .kryon-emblem .ring-inner {
+      position: absolute;
+      inset: 9px;
+      border: 2px solid var(--accent-2);
+      border-top-color: #ffffff;
+      border-radius: 6px;
+      animation: kryonSpin 5s linear infinite;
+    }
+
+    .kryon-emblem .core-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px #ffffff;
+      z-index: 2;
+    }
+
+    @keyframes kryonPulse {
+      0%, 100% { transform: rotate(45deg) scale(1); opacity: 1; }
+      50% { transform: rotate(45deg) scale(1.06); opacity: 0.75; }
+    }
+
+    @keyframes kryonSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .brand-name {
+      font-family: "Orbitron", "Segoe UI", sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+      text-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .topbar-right {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      font-size: 15px;
-      margin-right: 6px;
     }
 
     .badge {
-      padding: 5px 10px;
-      border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
       background: var(--bg-card);
-      color: var(--text);
     }
 
     .badge-ok {
-      background: rgba(22, 163, 74, 0.16);
-      border-color: rgba(22, 163, 74, 0.5);
-      color: #4ade80;
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .badge-cyan {
+      color: var(--accent);
+      border-color: rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.12);
     }
 
     .badge-warn {
-      background: rgba(217, 119, 6, 0.16);
-      border-color: rgba(217, 119, 6, 0.5);
       color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
     }
 
-    .input, .select, .textarea {
-      background: var(--bg-input);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .topbar .input {
-      padding: 6px 9px;
-      font-size: 12px;
-      width: 130px;
-    }
-
-    .btn {
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text);
-      background: var(--bg-card);
-      transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
-    }
-
-    .btn:hover { opacity: 0.94; }
-    .btn:active { transform: scale(0.98); }
-
-    .btn-sm { padding: 6px 10px; font-size: 11px; }
-    .btn-cyan { background: var(--accent); color: #041018; }
-    .btn-purple { background: var(--accent-2); color: #fff; }
-    .btn-green { background: var(--ok); color: #fff; }
-    .btn-amber { background: var(--warn); color: #fff; }
-    .btn-red { background: var(--danger); color: #fff; }
-    .btn-outline {
-      background: transparent;
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-
-    /* LAYOUT PRINCIPAL: 3 COLUMNAS */
-    .workspace {
+    /* LAYOUT 3 COLUMNAS */
+    .layout {
       display: grid;
-      grid-template-columns: 245px minmax(0, 1fr) 355px;
-      gap: 14px;
-      padding: 14px;
+      grid-template-columns: 245px minmax(0, 1fr) 375px;
       flex: 1;
-      align-items: start;
+      min-height: calc(100vh - 62px);
     }
 
-    @media (max-width: 1180px) {
-      .workspace {
-        grid-template-columns: 220px minmax(0, 1fr);
-      }
-      .right-drawer {
-        grid-column: 1 / -1;
-      }
+    @media (max-width: 1160px) {
+      .layout { grid-template-columns: 220px minmax(0, 1fr); }
+      .ai-sidebar { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); }
     }
 
-    @media (max-width: 820px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; }
     }
 
-    /* SIDEBAR IZQUIERDA */
-    .sidebar {
+    /* MENÚ IZQUIERDO */
+    .nav-sidebar {
       background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
+      border-right: 1px solid var(--border);
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .nav-group-title {
+    .nav-label {
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 1px;
       color: var(--muted);
       margin-bottom: 6px;
-      padding: 0 6px;
+      padding-left: 6px;
     }
 
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .nav-item {
+    .nav-btn {
       width: 100%;
-      text-align: left;
       background: transparent;
       border: 1px solid transparent;
       color: var(--text);
-      padding: 9px 10px;
+      padding: 9px 11px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
+      text-align: left;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      margin-bottom: 4px;
+      transition: all 0.15s ease;
     }
 
-    .nav-item:hover {
+    .nav-btn:hover {
       background: var(--bg-card);
       border-color: var(--border);
     }
 
-    .nav-item.active {
-      background: rgba(25, 194, 216, 0.14);
-      border-color: rgba(25, 194, 216, 0.45);
-      color: #7eeeff;
+    .nav-btn.active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.5);
+      color: var(--accent);
     }
 
-    .pill-count {
-      font-size: 10px;
+    .pill {
+      font-size: 11px;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      padding: 2px 6px;
+      padding: 1px 7px;
       border-radius: 999px;
       color: var(--muted);
     }
 
-    /* PANEL CENTRAL */
-    .main-panel {
+    /* ÁREA CENTRAL */
+    .main-content {
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .card {
       background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 12px;
       padding: 16px;
+      margin-bottom: 14px;
     }
 
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .card-sub {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .quick-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .status-strip {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .card-title { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
 
     .grid-2 {
       display: grid;
@@ -290,8 +261,28 @@
       gap: 14px;
     }
 
-    @media (max-width: 900px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--accent);
+      margin-top: 4px;
     }
 
     .field {
@@ -307,6 +298,42 @@
       color: var(--muted);
     }
 
+    .input, .select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.06s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-cyan { background: var(--accent); color: #05111a; }
+    .btn-purple { background: var(--accent-2); color: #ffffff; }
+    .btn-green { background: var(--ok); color: #ffffff; }
+    .btn-amber { background: var(--warn); color: #081018; padding: 5px 9px; font-size: 11px; }
+    .btn-red { background: var(--danger); color: #ffffff; padding: 5px 9px; font-size: 11px; }
+    .btn-ghost { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -314,670 +341,318 @@
       margin-top: 10px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    th, td {
-      padding: 9px 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    th {
-      background: var(--bg-card);
-      color: var(--muted);
-      font-weight: 800;
-      text-transform: uppercase;
-      font-size: 10px;
-      letter-spacing: 0.05em;
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--bg-card); color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; }
     tr:last-child td { border-bottom: none; }
 
-    .tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-    }
-
-    .tag-ok { color: #4ade80; border-color: rgba(74, 222, 128, 0.4); }
-    .tag-off { color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
-
-    /* PANEL DERECHO: AGENTE KRYON IA */
-    .right-drawer {
+    /* PANEL DERECHO: AGENTE IA */
+    .ai-sidebar {
       background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-left: 1px solid var(--border);
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .ai-header {
+    .ai-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-
-    .ai-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
     }
 
     .ai-log {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px;
-      min-height: 210px;
-      max-height: 360px;
+      padding: 12px;
+      min-height: 250px;
+      max-height: 430px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 9px;
-      font-size: 12px;
     }
 
-    .msg {
-      padding: 8px 10px;
-      border-radius: 8px;
+    .bubble {
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12px;
       line-height: 1.45;
       white-space: pre-line;
     }
 
-    .msg-user {
-      background: rgba(109, 93, 252, 0.2);
-      border: 1px solid rgba(109, 93, 252, 0.45);
-      align-self: flex-end;
-      max-width: 92%;
-    }
-
-    .msg-ai {
+    .bubble-bot {
       background: var(--bg-input);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       color: var(--text);
     }
 
-    .chips {
+    .bubble-user {
+      background: rgba(34, 211, 238, 0.18);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #ffffff;
+      align-self: flex-end;
+      max-width: 90%;
+      font-weight: 600;
+    }
+
+    .quick-prompts {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
 
-    .chip {
+    .prompt-chip {
       font-size: 11px;
       padding: 5px 8px;
       border-radius: 999px;
       background: var(--bg-card);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       color: var(--muted);
       cursor: pointer;
     }
 
-    .chip:hover {
-      color: var(--text);
+    .prompt-chip:hover {
+      color: var(--accent);
       border-color: var(--accent);
     }
 
-    .ai-compose {
+    .ai-form {
       display: flex;
       gap: 8px;
     }
 
-    .ai-compose .input {
-      flex: 1;
-    }
-
-    .view-section { display: none; }
-    .view-section.active { display: block; }
+    .muted { color: var(--muted); font-size: 12px; }
 
     .toast {
       position: fixed;
       bottom: 16px;
       right: 16px;
-      background: #102038;
+      background: #0d2238;
       border: 1px solid var(--accent);
-      color: var(--text);
+      color: #ffffff;
       padding: 10px 14px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 700;
-      z-index: 99;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
       opacity: 0;
       transform: translateY(8px);
+      transition: all 0.2s ease;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 99;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .muted { color: var(--muted); font-size: 12px; }
-    code.inline {
-      background: var(--bg-input);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 11px;
-      color: #7eeeff;
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
-  <!-- BARRA SUPERIOR -->
   <header class="topbar">
-    <div class="topbar-left">
-      <div class="brand">◆ <span id="appBrandTitle">KRYON</span></div>
-      <span class="badge badge-ok" id="motorBadge">MOTOR ACTIVO</span>
-      <span class="badge badge-warn" id="cloudBadge">NUBE: VERIFICANDO</span>
-      <button class="btn btn-sm btn-outline" id="topUserSummary" onclick="switchView('usuario')">
-        DIEGO BARRIENTOS — Director / Socio
-      </button>
+    <div class="logo-wrap">
+      <div class="kryon-emblem" aria-hidden="true">
+        <div class="ring-outer"></div>
+        <div class="ring-inner"></div>
+        <div class="core-dot"></div>
+      </div>
+      <div>
+        <div class="brand-name" id="headerBrandName">KRYON</div>
+        <div class="brand-tag">Comando Central &amp; Agente IA</div>
+      </div>
     </div>
 
     <div class="topbar-right">
-      <input class="input" id="loginUserInput" type="text" placeholder="Usuario" value="admin" />
-      <input class="input" id="loginPassInput" type="password" placeholder="Clave" value="1234" />
-      <button class="btn btn-sm btn-purple" onclick="validarSesion()">Validar Sesión</button>
-      <button class="btn btn-sm btn-cyan" onclick="switchView('usuario')">Nombre / Rol</button>
-      <span class="badge badge-ok" id="sessionStatusBadge">● Sesión Activa</span>
+      <span class="badge badge-ok">● Agente Activo</span>
+      <span class="badge badge-cyan" id="activeUserBadge">Sesión: Admin</span>
+      <button class="btn btn-ghost" onclick="exportBackup()">Exportar JSON</button>
+      <button class="btn btn-ghost" onclick="resetAllData()">Reiniciar</button>
     </div>
   </header>
 
-  <!-- CONTENEDOR PRINCIPAL -->
-  <div class="workspace">
-    <!-- MENÚ IZQUIERDO -->
-    <aside class="sidebar">
+  <div class="layout">
+    <aside class="nav-sidebar">
       <div>
-        <div class="nav-group-title">MÓDULOS ESTUDIO</div>
-        <div class="nav-list" id="coreNavList">
-          <button class="nav-item active" data-view="boveda" onclick="switchView('boveda')">
-            <span>☁ Bóveda Nube &amp; Clientes</span>
-            <span class="pill-count" id="countClientesPill">0</span>
-          </button>
-          <button class="nav-item" data-view="cuentas" onclick="switchView('cuentas')">
-            <span>🔑 Cuentas Clientes</span>
-            <span class="pill-count" id="countCuentasPill">0</span>
-          </button>
-          <button class="nav-item" data-view="estructuras" onclick="switchView('estructuras')">
-            <span>🧩 Estructuras y Modificadores</span>
-            <span class="pill-count" id="countModulosPill">0</span>
-          </button>
-          <button class="nav-item" data-view="usuario" onclick="switchView('usuario')">
-            <span>👤 Mi Usuario (Nombre/Rol)</span>
-          </button>
-          <button class="nav-item" data-view="generador" onclick="switchView('generador')">
-            <span>📝 Generador Universal</span>
-          </button>
+        <div class="nav-label">SISTEMA</div>
+        <button class="nav-btn active" data-nav="dashboard" onclick="openView('dashboard')">
+          <span>📊 Panel Principal</span>
+        </button>
+        <button class="nav-btn" data-nav="clientes" onclick="openView('clientes')">
+          <span>🔑 Cuentas Clientes</span>
+          <span class="pill" id="pillClients">0</span>
+        </button>
+        <button class="nav-btn" data-nav="pedidos" onclick="openView('pedidos')">
+          <span>📦 Pedidos y Registros</span>
+          <span class="pill" id="pillOrders">0</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="nav-label">MÓDULOS Y ESTRUCTURAS</div>
+        <div id="customNavList">
+          <div class="muted" style="padding:4px 8px;">Sin módulos creados aún.</div>
         </div>
-      </div>
-
-      <div>
-        <div class="nav-group-title">MÓDULOS DINÁMICOS IA</div>
-        <div class="nav-list" id="dynamicNavList"></div>
-      </div>
-
-      <div>
-        <div class="nav-group-title">FÁBRICA DE CLIENTES</div>
-        <div class="nav-list">
-          <button class="nav-item" data-view="enlatados" onclick="switchView('enlatados')">
-            <span>🏭 Creación (Enlatados)</span>
-          </button>
-        </div>
-      </div>
-
-      <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
-        <button class="btn btn-purple" onclick="sincronizarServidor()">☁ Sincronizar Servidor</button>
-        <button class="btn btn-green" onclick="descargarHtmlMutado()">💾 Descargar HTML Mutado</button>
-        <button class="btn btn-sm btn-outline" onclick="exportarConfigJson()">⬇ Exportar JSON Sistema</button>
       </div>
     </aside>
 
-    <!-- ÁREA CENTRAL -->
-    <main class="main-panel">
-      <!-- COMANDOS 1 CLIC -->
-      <section class="card">
-        <div class="quick-bar">
-          <button class="btn btn-cyan" onclick="ejecutarDiagnostico()">⚡ Diagnóstico Nube/PC</button>
-          <button class="btn btn-purple" onclick="respaldarJson()">📦 Respaldar JSON</button>
-          <button class="btn btn-outline" onclick="switchView('cuentas')">🔑 Nueva Cuenta Cliente</button>
-          <button class="btn btn-outline" onclick="switchView('estructuras')">🧩 Modificar Estructura</button>
-          <button class="btn btn-outline" onclick="switchView('usuario')">✏ Editar Nombre y Rol</button>
-        </div>
-        <div class="status-strip">
-          <span id="oneClickStatus">Listo para ejecutar con 1 clic.</span>
-          <span id="activeAccountBanner">Cuenta activa: <strong>admin</strong> (Administrador)</span>
-        </div>
-      </section>
+    <main class="main-content">
+      <!-- PANEL PRINCIPAL -->
+      <section class="view active" id="view-dashboard">
+        <div class="card">
+          <h1 class="card-title" id="dashboardTitle">KRYON Comando Central</h1>
+          <p class="card-sub">Creá o modificá estructuras y módulos con parámetros, registrá pedidos y generá cuentas de usuario para clientes desde los formularios o por orden directa al Agente IA.</p>
 
-      <!-- VISTA 1: BÓVEDA NUBE & CLIENTES -->
-      <section class="card view-section active" id="view-boveda">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">☁ Bóveda Documental en la Nube &amp; Clientes</h2>
-            <p class="card-sub">Administrá clientes, carpetas dinámicas y archivos vinculados al sistema.</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-outline" onclick="renderDocumentos('todos')">Todos</button>
-            <button class="btn btn-sm btn-outline" onclick="renderDocumentos('propio')">Mi Documentación</button>
-            <button class="btn btn-sm btn-cyan" onclick="switchView('generador')">+ Generar Documento</button>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <!-- CLIENTES -->
-          <div class="card" style="background: var(--bg-card);">
-            <h3 style="margin:0 0 10px; font-size:14px;">👤 Clientes y Carpetas</h3>
-            <form id="formCliente" onsubmit="crearCliente(event)">
-              <div class="field">
-                <label>Nombre o Razón Social *</label>
-                <input class="input" id="cliNombre" type="text" placeholder="Ej: Cliente / Empresa" required />
-              </div>
-              <div class="grid-2" style="gap:8px;">
-                <div class="field">
-                  <label>Rubro / Área</label>
-                  <input class="input" id="cliRubro" type="text" placeholder="Ej: Servicios, Industria" />
-                </div>
-                <div class="field">
-                  <label>Contacto</label>
-                  <input class="input" id="cliContacto" type="text" placeholder="Teléfono o correo" />
-                </div>
-              </div>
-              <div id="cliExtraFields"></div>
-              <button class="btn btn-cyan" type="submit">+ Crear Cliente</button>
-            </form>
-
-            <div class="field" style="margin-top:12px; margin-bottom:6px;">
-              <label>Filtrar por cliente</label>
-              <select class="select" id="filtroClienteSelect" onchange="renderDocumentos()">
-                <option value="">-- Todos los clientes --</option>
-              </select>
+          <div class="grid-3">
+            <div class="stat-box">
+              <div class="muted">Módulos / Estructuras</div>
+              <div class="stat-num" id="statModules">0</div>
             </div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Cliente</th>
-                    <th>Rubro</th>
-                    <th>Contacto</th>
-                    <th>Acción</th>
-                  </tr>
-                </thead>
-                <tbody id="tablaClientesBody"></tbody>
-              </table>
+            <div class="stat-box">
+              <div class="muted">Cuentas Clientes</div>
+              <div class="stat-num" id="statClients">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="muted">Pedidos / Ítems</div>
+              <div class="stat-num" id="statOrders">0</div>
             </div>
           </div>
 
-          <!-- SUBIR ARCHIVO -->
-          <div class="card" style="background: var(--bg-card);">
-            <h3 style="margin:0 0 10px; font-size:14px;">📤 Subir Archivo / Registro a la Bóveda</h3>
-            <form id="formDocumento" onsubmit="registrarDocumento(event)">
-              <div class="field">
-                <label>Espacio destino</label>
-                <select class="select" id="docDestino">
-                  <option value="Mi Documentación">Mi Documentación</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Tipo de documento</label>
-                <select class="select" id="docTipo">
-                  <option value="Legajo">Legajo</option>
-                  <option value="Contrato">Contrato</option>
-                  <option value="Factura">Factura</option>
-                  <option value="Recibo de sueldo">Recibo de sueldo</option>
-                  <option value="Informe">Informe</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Título / Referencia *</label>
-                <input class="input" id="docTitulo" type="text" placeholder="Ej: Legajo / Factura / Recibo" required />
-              </div>
-              <div class="field">
-                <label>Período / Fecha</label>
-                <input class="input" id="docPeriodo" type="text" placeholder="Ej: 12/2026" />
-              </div>
-              <div class="field">
-                <label>Archivo (opcional)</label>
-                <input class="input" id="docArchivo" type="file" />
-              </div>
-              <button class="btn btn-green" type="submit">Guardar en Bóveda</button>
-            </form>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Título</th>
-                    <th>Destino</th>
-                    <th>Tipo</th>
-                    <th>Archivo</th>
-                  </tr>
-                </thead>
-                <tbody id="tablaDocumentosBody"></tbody>
-              </table>
-            </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+            <button class="btn btn-cyan" onclick="openView('clientes')">+ Nueva Cuenta Cliente</button>
+            <button class="btn btn-purple" onclick="executeOrder('crear modulo pedidos con campos cliente, producto, cantidad, total, estado')">Crear Módulo Pedidos</button>
+            <button class="btn btn-ghost" onclick="openView('pedidos')">Ver Pedidos</button>
           </div>
         </div>
       </section>
 
-      <!-- VISTA 2: CUENTAS DE USUARIOS PARA CLIENTES -->
-      <section class="card view-section" id="view-cuentas">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">🔑 Cuentas de Usuarios para Clientes</h2>
-            <p class="card-sub">Creá accesos para clientes, asignales empresa/carpeta, activá o pausá cuentas y probá su ingreso.</p>
-          </div>
-        </div>
+      <!-- CUENTAS DE CLIENTES -->
+      <section class="view" id="view-clientes">
+        <div class="card">
+          <h2 class="card-title">🔑 Cuentas de Usuarios para Clientes</h2>
+          <p class="card-sub">Creá, activá, pausá o eliminá cuentas de acceso para clientes y empresas.</p>
 
-        <div class="grid-2">
-          <form class="card" style="background: var(--bg-card);" onsubmit="crearCuentaCliente(event)">
-            <h3 style="margin:0 0 10px; font-size:14px;">+ Alta de Cuenta Cliente</h3>
-            <div class="field">
-              <label>Nombre completo del usuario *</label>
-              <input class="input" id="ctaNombre" type="text" placeholder="Ej: María Gómez" required />
-            </div>
-            <div class="grid-2" style="gap:8px;">
+          <form onsubmit="handleCreateClientForm(event)">
+            <div class="grid-3">
               <div class="field">
-                <label>Usuario / Email de acceso *</label>
-                <input class="input" id="ctaUsuario" type="text" placeholder="Ej: maria.gomez@cliente.com" required />
+                <label>Nombre / Empresa *</label>
+                <input class="input" id="cliName" type="text" placeholder="Ej: Logística Sur SA" required />
               </div>
               <div class="field">
-                <label>Contraseña / Token *</label>
-                <input class="input" id="ctaClave" type="text" placeholder="Ej: Kryon2026!" required />
+                <label>Usuario / Email *</label>
+                <input class="input" id="cliUser" type="text" placeholder="Ej: compras@logisticasur.com" required />
+              </div>
+              <div class="field">
+                <label>Contraseña *</label>
+                <input class="input" id="cliPass" type="text" value="Kryon2026" required />
               </div>
             </div>
-            <div class="grid-2" style="gap:8px;">
-              <div class="field">
-                <label>Rol asignado</label>
-                <select class="select" id="ctaRol">
-                  <option value="Cliente">Cliente</option>
-                  <option value="Cliente Operador">Cliente Operador</option>
-                  <option value="Auditor Externo">Auditor Externo</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Cliente / Carpeta vinculada</label>
-                <select class="select" id="ctaClienteVinculado">
-                  <option value="General">General</option>
-                </select>
-              </div>
-            </div>
-            <button class="btn btn-cyan" type="submit">+ Crear Cuenta de Cliente</button>
+            <button class="btn btn-cyan" type="submit">+ Crear Cuenta Cliente</button>
           </form>
 
-          <div class="card" style="background: var(--bg-card);">
-            <h3 style="margin:0 0 8px; font-size:14px;">⚡ Alta Rápida desde la IA</h3>
-            <p class="muted" style="margin-top:0;">
-              También podés pedirle al <strong>Agente KRYON IA</strong> en el panel derecho algo como:
-            </p>
-            <p><code class="inline">crear cuenta cliente Lucas Fernandez usuario lucas@empresa.com clave 4567 cliente Empresa Norte</code></p>
-            <p class="muted">
-              Al crear o modificar una cuenta, podés usar el botón <strong>Entrar</strong> en la tabla para probar cómo ve la sesión ese usuario.
-            </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente / Empresa</th>
+                  <th>Usuario</th>
+                  <th>Clave</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="clientsBody"></tbody>
+            </table>
           </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Nombre</th>
-                <th>Usuario</th>
-                <th>Clave</th>
-                <th>Rol</th>
-                <th>Cliente</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="tablaCuentasBody"></tbody>
-          </table>
         </div>
       </section>
 
-      <!-- VISTA 3: ESTRUCTURAS Y MODIFICADORES DEL SISTEMA -->
-      <section class="card view-section" id="view-estructuras">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">🧩 Estructuras y Modificadores del Sistema</h2>
-            <p class="card-sub">Creá módulos nuevos, agregá campos a formularios o activá/desactivá estructuras con parámetros precisos.</p>
-          </div>
-        </div>
+      <!-- PEDIDOS Y REGISTROS -->
+      <section class="view" id="view-pedidos">
+        <div class="card">
+          <h2 class="card-title">📦 Pedidos y Registros</h2>
+          <p class="card-sub">Cargá pedidos o registros rápidos y administrá su estado.</p>
 
-        <div class="grid-2">
-          <form class="card" style="background: var(--bg-card);" onsubmit="crearModuloEstructura(event)">
-            <h3 style="margin:0 0 10px; font-size:14px;">+ Crear Nuevo Módulo / Estructura</h3>
-            <div class="field">
-              <label>Nombre del módulo *</label>
-              <input class="input" id="modNombre" type="text" placeholder="Ej: Facturación y Cobros" required />
+          <form onsubmit="handleCreateOrderForm(event)">
+            <div class="grid-3">
+              <div class="field">
+                <label>Cliente *</label>
+                <input class="input" id="ordClient" type="text" placeholder="Ej: Logística Sur SA" required />
+              </div>
+              <div class="field">
+                <label>Detalle / Pedido *</label>
+                <input class="input" id="ordDetail" type="text" placeholder="Ej: 50 unidades kit seguridad" required />
+              </div>
+              <div class="field">
+                <label>Estado</label>
+                <select class="select" id="ordStatus">
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="En preparación">En preparación</option>
+                  <option value="Entregado">Entregado</option>
+                </select>
+              </div>
             </div>
-            <div class="field">
-              <label>Campos del módulo (separados por coma)</label>
-              <input class="input" id="modCampos" type="text" placeholder="Ej: Número, Fecha, Monto, Estado" value="Referencia, Fecha, Observaciones" />
-            </div>
-            <div class="field">
-              <label>Visible para rol</label>
-              <select class="select" id="modAcceso">
-                <option value="Todos">Todos (Admin y Clientes)</option>
-                <option value="Admin">Solo Administrador / Staff</option>
-                <option value="Cliente">Solo Clientes</option>
-              </select>
-            </div>
-            <button class="btn btn-purple" type="submit">+ Agregar Módulo al Menú</button>
+            <button class="btn btn-green" type="submit">+ Guardar Pedido</button>
           </form>
 
-          <form class="card" style="background: var(--bg-card);" onsubmit="agregarCampoCliente(event)">
-            <h3 style="margin:0 0 10px; font-size:14px;">➕ Modificar Estructura de Clientes</h3>
-            <p class="muted" style="margin-top:0;">
-              Agregá campos personalizados al formulario de <strong>Clientes y Carpetas</strong> sin tocar código a mano.
-            </p>
-            <div class="field">
-              <label>Nombre del campo nuevo *</label>
-              <input class="input" id="nuevoCampoCliente" type="text" placeholder="Ej: CUIT / DNI o Sucursal" required />
-            </div>
-            <button class="btn btn-cyan" type="submit">Agregar Campo a Clientes</button>
-
-            <div style="margin-top:14px;">
-              <div class="muted" style="margin-bottom:6px;"><strong>Campos extra activos en Clientes:</strong></div>
-              <div id="listaCamposExtra" class="chips"></div>
-            </div>
-          </form>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Módulo</th>
-                <th>Campos</th>
-                <th>Acceso</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="tablaModulosBody"></tbody>
-          </table>
-        </div>
-
-        <div id="dynamicModuleWorkspace" style="margin-top:14px;"></div>
-      </section>
-
-      <!-- VISTA 4: PERFIL DE USUARIO -->
-      <section class="card view-section" id="view-usuario">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">👤 Perfil de Usuario — Nombre, Apellido y Rol</h2>
-            <p class="card-sub">Completá y guardá tu nombre, apellido y rol para que figuren en el sistema y en la cabecera.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Detalle / Pedido</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
           </div>
-          <button class="btn btn-sm btn-outline" onclick="switchView('boveda')">← Volver a Bóveda</button>
-        </div>
-
-        <form onsubmit="guardarPerfil(event)">
-          <div class="grid-2">
-            <div class="field">
-              <label>Nombre *</label>
-              <input class="input" id="perfilNombre" type="text" value="DIEGO" required />
-            </div>
-            <div class="field">
-              <label>Apellido *</label>
-              <input class="input" id="perfilApellido" type="text" value="BARRIENTOS" required />
-            </div>
-          </div>
-          <div class="field">
-            <label>Rol *</label>
-            <select class="select" id="perfilRol">
-              <option value="Director / Socio" selected>Director / Socio</option>
-              <option value="Administrador">Administrador</option>
-              <option value="Operador">Operador</option>
-              <option value="Cliente">Cliente</option>
-            </select>
-          </div>
-          <button class="btn btn-green" type="submit">💾 Guardar Nombre, Apellido y Rol</button>
-        </form>
-      </section>
-
-      <!-- VISTA 5: GENERADOR UNIVERSAL -->
-      <section class="card view-section" id="view-generador">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">📝 Generador Universal de Documentos y Reglas</h2>
-            <p class="card-sub">Generá borradores estructurados y envialos directo a la Bóveda.</p>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>Título del documento</label>
-            <input class="input" id="genTitulo" type="text" placeholder="Ej: Acta / Propuesta / Legajo" />
-          </div>
-          <div class="field">
-            <label>Destino / Cliente</label>
-            <input class="input" id="genDestino" type="text" placeholder="Ej: Mi Documentación o Nombre Cliente" />
-          </div>
-        </div>
-        <div class="field">
-          <label>Contenido o parámetros</label>
-          <textarea class="textarea" id="genCuerpo" rows="5" placeholder="Escribí los puntos, cláusulas o datos que querés generar..."></textarea>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-cyan" onclick="generarYGuardarDocumento()">Generar y Guardar en Bóveda</button>
         </div>
       </section>
 
-      <!-- VISTA 6: FÁBRICA DE CLIENTES (ENLATADOS) -->
-      <section class="card view-section" id="view-enlatados">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">🏭 Creación (Enlatados)</h2>
-            <p class="card-sub">Armá paquetes listos con módulo + cuenta cliente inicial en un clic.</p>
-          </div>
-        </div>
-        <form onsubmit="crearEnlatado(event)">
-          <div class="grid-2">
-            <div class="field">
-              <label>Nombre del paquete / cliente *</label>
-              <input class="input" id="enlCliente" type="text" placeholder="Ej: Seguridad Sur SRL" required />
-            </div>
-            <div class="field">
-              <label>Módulo incluido *</label>
-              <input class="input" id="enlModulo" type="text" placeholder="Ej: Partes y Guardias" required />
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="field">
-              <label>Usuario cliente inicial</label>
-              <input class="input" id="enlUsuario" type="text" placeholder="Ej: acceso@seguridadsur.com" />
-            </div>
-            <div class="field">
-              <label>Campos del módulo (separados por coma)</label>
-              <input class="input" id="enlCampos" type="text" value="Fecha, Turno, Responsable, Estado" />
-            </div>
-          </div>
-          <button class="btn btn-purple" type="submit">🚀 Generar Enlatado (Módulo + Cliente + Cuenta)</button>
-        </form>
-      </section>
+      <!-- CONTENEDOR PARA MÓDULOS DINÁMICOS -->
+      <div id="dynamicViewsContainer"></div>
     </main>
 
-    <!-- PANEL DERECHO: AGENTE KRYON IA -->
-    <aside class="right-drawer">
-      <div class="ai-header">
-        <h3 class="ai-title">🤖 AGENTE KRYON IA</h3>
-        <span class="badge badge-ok">MODO ESTRUCTURA + CUENTAS</span>
+    <!-- PANEL DERECHO: AGENTE IA -->
+    <aside class="ai-sidebar">
+      <div class="ai-top">
+        <div>
+          <div style="font-weight:800; font-size:14px;">🤖 AGENTE KRYON IA</div>
+          <div class="muted" style="font-size:11px;">Ejecuta órdenes de estructura, pedidos y clientes</div>
+        </div>
+        <span class="badge badge-ok">LISTO</span>
       </div>
 
       <div class="ai-log" id="aiLog"></div>
 
-      <div class="chips">
-        <button class="chip" type="button" onclick="usarEjemploIA('crear modulo presupuestos con campos numero, cliente, total, estado')">+ Módulo con campos</button>
-        <button class="chip" type="button" onclick="usarEjemploIA('crear cuenta cliente Carlos Perez usuario carlos@demo.com clave 1234 cliente Demo')">+ Cuenta cliente</button>
-        <button class="chip" type="button" onclick="usarEjemploIA('agregar campo cuit a clientes')">+ Campo a clientes</button>
-        <button class="chip" type="button" onclick="usarEjemploIA('renombrar sistema a KRYON PRO')">Renombrar sistema</button>
+      <div class="quick-prompts">
+        <button class="prompt-chip" type="button" onclick="setAiInput('crear modulo entregas con campos cliente, direccion, fecha, estado')">+ Módulo Entregas</button>
+        <button class="prompt-chip" type="button" onclick="setAiInput('crear cuenta cliente Mariana Lopez usuario mariana@cliente.com clave 4321')">+ Cuenta Cliente</button>
+        <button class="prompt-chip" type="button" onclick="setAiInput('agregar campo telefono a entregas')">+ Campo a Módulo</button>
+        <button class="prompt-chip" type="button" onclick="setAiInput('comandos')">Comandos</button>
       </div>
 
-      <form class="ai-compose" onsubmit="enviarComandoIA(event)">
-        <input class="input" id="aiInput" type="text" placeholder="Pedile a la IA crear módulos, campos o cuentas..." autocomplete="off" />
-        <button class="btn btn-cyan" type="submit">Enviar</button>
+      <form class="ai-form" onsubmit="handleAiFormSubmit(event)">
+        <input class="input" id="aiInput" type="text" placeholder="Escribí una orden para que la IA ejecute..." autocomplete="off" />
+        <button class="btn btn-cyan" type="submit">Ejecutar</button>
       </form>
     </aside>
   </div>
 
-  <div class="toast" id="toastBox"></div>
+  <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "kryon_comando_central_v2";
+    const STORAGE_KEY = "kryon_agente_ejecutor_v1";
 
     const defaultState = {
-      brandTitle: "KRYON",
-      profile: {
-        nombre: "DIEGO",
-        apellido: "BARRIENTOS",
-        rol: "Director / Socio"
-      },
-      session: {
-        usuario: "admin",
-        rol: "Administrador",
-        activa: true
-      },
-      clientes: [],
-      documentos: [],
-      cuentasClientes: [
-        {
-          id: "cta_demo_1",
-          nombre: "Cuenta Demo Cliente",
-          usuario: "cliente@kryon.local",
-          clave: "1234",
-          rol: "Cliente",
-          cliente: "General",
-          activa: true
-        }
-      ],
-      camposExtraCliente: [],
-      modulosDinamicos: [
-        {
-          id: "mod_cobranzas",
-          nombre: "Cobranzas y Vencimientos",
-          campos: ["Comprobante", "Vencimiento", "Monto", "Estado"],
-          acceso: "Todos",
-          activo: true,
-          registros: []
-        }
-      ],
-      activeView: "boveda",
-      activeDynamicModuleId: null
+      brandName: "KRYON",
+      activeView: "dashboard",
+      activeSession: "Admin",
+      clients: [],
+      orders: [],
+      modules: []
     };
 
     let state = loadState();
@@ -988,15 +663,12 @@
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
         return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          profile: { ...defaultState.profile, ...(parsed.profile || {}) },
-          session: { ...defaultState.session, ...(parsed.session || {}) },
-          clientes: Array.isArray(parsed.clientes) ? parsed.clientes : [],
-          documentos: Array.isArray(parsed.documentos) ? parsed.documentos : [],
-          cuentasClientes: Array.isArray(parsed.cuentasClientes) ? parsed.cuentasClientes : defaultState.cuentasClientes,
-          camposExtraCliente: Array.isArray(parsed.camposExtraCliente) ? parsed.camposExtraCliente : [],
-          modulosDinamicos: Array.isArray(parsed.modulosDinamicos) ? parsed.modulosDinamicos : defaultState.modulosDinamicos
+          brandName: parsed.brandName || "KRYON",
+          activeView: parsed.activeView || "dashboard",
+          activeSession: parsed.activeSession || "Admin",
+          clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          modules: Array.isArray(parsed.modules) ? parsed.modules : []
         };
       } catch {
         return structuredClone(defaultState);
@@ -1006,883 +678,556 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn("No se pudo guardar en localStorage:", e);
-      }
+      } catch {}
     }
 
     function showToast(msg) {
-      const box = document.getElementById("toastBox");
+      const box = document.getElementById("toast");
       box.textContent = msg;
       box.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => box.classList.remove("show"), 2600);
+      window.__toastTimer = setTimeout(() => box.classList.remove("show"), 2500);
     }
 
-    function setOneClickStatus(msg) {
-      document.getElementById("oneClickStatus").textContent = msg;
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
+    function esc(v) {
+      return String(v ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    function slugId(prefix = "id") {
+    function uid(prefix) {
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
     }
 
     /* NAVEGACIÓN */
-    function switchView(viewName, dynamicModId = null) {
-      state.activeView = viewName;
-      if (dynamicModId) state.activeDynamicModuleId = dynamicModId;
+    function openView(viewId) {
+      state.activeView = viewId;
       saveState();
 
-      document.querySelectorAll(".view-section").forEach((el) => el.classList.remove("active"));
-      const target = document.getElementById(`view-${viewName}`);
-      if (target) target.classList.add("active");
-
-      document.querySelectorAll(".nav-item").forEach((btn) => {
-        const isMatch =
-          btn.dataset.view === viewName &&
-          (!dynamicModId || btn.dataset.modId === dynamicModId);
-        btn.classList.toggle("active", Boolean(isMatch));
-      });
-
-      if (viewName === "dynamic" && (dynamicModId || state.activeDynamicModuleId)) {
-        renderDynamicModuleView(dynamicModId || state.activeDynamicModuleId);
-      }
-    }
-
-    /* RENDER GENERAL */
-    function renderAll() {
-      document.getElementById("appBrandTitle").textContent = state.brandTitle || "KRYON";
-      document.title = `${state.brandTitle || "KRYON"} — Comando Central`;
-
-      const { nombre, apellido, rol } = state.profile;
-      const fullName = `${nombre} ${apellido}`.trim() || "Usuario";
-      document.getElementById("topUserSummary").textContent = `${fullName} — ${rol}`;
-      document.getElementById("perfilNombre").value = state.profile.nombre;
-      document.getElementById("perfilApellido").value = state.profile.apellido;
-      document.getElementById("perfilRol").value = state.profile.rol;
-
-      const sessBadge = document.getElementById("sessionStatusBadge");
-      sessBadge.textContent = state.session.activa ? "● Sesión Activa" : "○ Sesión Pausada";
-      sessBadge.className = `badge ${state.session.activa ? "badge-ok" : "badge-warn"}`;
-
-      document.getElementById("activeAccountBanner").innerHTML =
-        `Cuenta activa: <strong>${escapeHtml(state.session.usuario)}</strong> (${escapeHtml(state.session.rol)})`;
-
-      document.getElementById("countClientesPill").textContent = state.clientes.length;
-      document.getElementById("countCuentasPill").textContent = state.cuentasClientes.length;
-      document.getElementById("countModulosPill").textContent = state.modulosDinamicos.filter((m) => m.activo).length;
-
-      renderCamposExtraCliente();
-      renderClientes();
-      renderDocumentos();
-      renderCuentasClientes();
-      renderModulosDinamicos();
-      switchView(state.activeView || "boveda", state.activeDynamicModuleId);
-    }
-
-    /* SESIÓN Y PERFIL */
-    function validarSesion() {
-      const usr = document.getElementById("loginUserInput").value.trim() || "admin";
-      const matchClient = state.cuentasClientes.find(
-        (c) => c.activa && c.usuario.toLowerCase() === usr.toLowerCase()
-      );
-      if (matchClient) {
-        state.session = { usuario: matchClient.usuario, rol: matchClient.rol, activa: true };
-        setOneClickStatus(`Sesión validada para cuenta cliente: ${matchClient.usuario}`);
-        showToast(`Sesión iniciada: ${matchClient.usuario}`);
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      const target = document.getElementById("view-" + viewId);
+      if (target) {
+        target.classList.add("active");
       } else {
-        state.session = { usuario: usr, rol: "Administrador", activa: true };
-        setOneClickStatus(`Sesión validada como ${usr}`);
-        showToast(`Sesión validada (${usr})`);
+        document.getElementById("view-dashboard").classList.add("active");
+        state.activeView = "dashboard";
       }
-      saveState();
-      renderAll();
+
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.nav === state.activeView);
+      });
     }
 
-    function guardarPerfil(e) {
-      e.preventDefault();
-      state.profile = {
-        nombre: document.getElementById("perfilNombre").value.trim(),
-        apellido: document.getElementById("perfilApellido").value.trim(),
-        rol: document.getElementById("perfilRol").value
+    /* CUENTAS DE CLIENTES */
+    function addClientAccount({ name, username, password, active = true }) {
+      const cleanUser = (username || `cliente_${Date.now().toString().slice(-4)}@kryon.local`).trim();
+      const cleanName = (name || cleanUser.split("@")[0] || "Cliente").trim();
+      const cleanPass = (password || "Kryon2026").trim();
+
+      const account = {
+        id: uid("cli"),
+        name: cleanName,
+        username: cleanUser,
+        password: cleanPass,
+        active
       };
+
+      state.clients.push(account);
       saveState();
       renderAll();
-      showToast("Perfil guardado");
-      setOneClickStatus(`Perfil actualizado: ${state.profile.nombre} ${state.profile.apellido} (${state.profile.rol})`);
+      showToast(`Cuenta creada: ${cleanUser}`);
+      return account;
     }
 
-    /* CLIENTES Y DOCUMENTOS */
-    function renderCamposExtraCliente() {
-      const container = document.getElementById("cliExtraFields");
-      const chips = document.getElementById("listaCamposExtra");
-      container.innerHTML = "";
-      chips.innerHTML = "";
-
-      if (!state.camposExtraCliente.length) {
-        chips.innerHTML = '<span class="muted">Sin campos extra agregados.</span>';
-        return;
-      }
-
-      state.camposExtraCliente.forEach((campo, idx) => {
-        const div = document.createElement("div");
-        div.className = "field";
-        div.innerHTML = `
-          <label>${escapeHtml(campo)}</label>
-          <input class="input cli-extra-input" data-campo="${escapeHtml(campo)}" type="text" placeholder="Ingresar ${escapeHtml(campo)}" />
-        `;
-        container.appendChild(div);
-
-        const chip = document.createElement("span");
-        chip.className = "chip";
-        chip.textContent = `${campo} ×`;
-        chip.title = "Quitar campo";
-        chip.onclick = () => {
-          state.camposExtraCliente.splice(idx, 1);
-          saveState();
-          renderAll();
-        };
-        chips.appendChild(chip);
-      });
-    }
-
-    function agregarCampoCliente(e) {
+    function handleCreateClientForm(e) {
       e.preventDefault();
-      const input = document.getElementById("nuevoCampoCliente");
-      const val = input.value.trim();
-      if (!val) return;
-      if (!state.camposExtraCliente.includes(val)) {
-        state.camposExtraCliente.push(val);
-        saveState();
-        renderAll();
-        showToast(`Campo "${val}" agregado a Clientes`);
-      }
-      input.value = "";
-    }
-
-    function crearCliente(e) {
-      e.preventDefault();
-      const nombre = document.getElementById("cliNombre").value.trim();
-      if (!nombre) return;
-
-      const extra = {};
-      document.querySelectorAll(".cli-extra-input").forEach((inp) => {
-        extra[inp.dataset.campo] = inp.value.trim();
+      addClientAccount({
+        name: document.getElementById("cliName").value,
+        username: document.getElementById("cliUser").value,
+        password: document.getElementById("cliPass").value
       });
-
-      state.clientes.push({
-        id: slugId("cli"),
-        nombre,
-        rubro: document.getElementById("cliRubro").value.trim() || "General",
-        contacto: document.getElementById("cliContacto").value.trim() || "-",
-        extra
-      });
-
-      saveState();
       e.target.reset();
-      renderAll();
-      showToast(`Cliente "${nombre}" creado`);
-      setOneClickStatus(`Cliente "${nombre}" registrado.`);
+      document.getElementById("cliPass").value = "Kryon2026";
     }
 
-    function eliminarCliente(id) {
-      state.clientes = state.clientes.filter((c) => c.id !== id);
+    function toggleClientActive(id) {
+      const cli = state.clients.find((c) => c.id === id);
+      if (!cli) return;
+      cli.active = !cli.active;
       saveState();
       renderAll();
-      showToast("Cliente eliminado");
+      showToast(`Cuenta ${cli.active ? "activada" : "pausada"}`);
     }
 
-    function renderClientes() {
-      const tbody = document.getElementById("tablaClientesBody");
-      const filtro = document.getElementById("filtroClienteSelect");
-      const destino = document.getElementById("docDestino");
-      const ctaVinculo = document.getElementById("ctaClienteVinculado");
-
-      const currentFiltro = filtro.value;
-      filtro.innerHTML = '<option value="">-- Todos los clientes --</option>';
-      destino.innerHTML = '<option value="Mi Documentación">Mi Documentación</option>';
-      ctaVinculo.innerHTML = '<option value="General">General</option>';
-
-      state.clientes.forEach((c) => {
-        filtro.innerHTML += `<option value="${escapeHtml(c.nombre)}">${escapeHtml(c.nombre)}</option>`;
-        destino.innerHTML += `<option value="${escapeHtml(c.nombre)}">${escapeHtml(c.nombre)}</option>`;
-        ctaVinculo.innerHTML += `<option value="${escapeHtml(c.nombre)}">${escapeHtml(c.nombre)}</option>`;
-      });
-      filtro.value = currentFiltro;
-
-      if (!state.clientes.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="muted">Todavía no hay clientes cargados.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = state.clientes
-        .map((c) => {
-          const extraTxt = Object.entries(c.extra || {})
-            .filter(([, v]) => v)
-            .map(([k, v]) => ` • ${escapeHtml(k)}: ${escapeHtml(v)}`)
-            .join("");
-          return `
-            <tr>
-              <td><strong>${escapeHtml(c.nombre)}</strong>${extraTxt ? `<div class="muted">${extraTxt}</div>` : ""}</td>
-              <td>${escapeHtml(c.rubro)}</td>
-              <td>${escapeHtml(c.contacto)}</td>
-              <td><button class="btn btn-sm btn-red" onclick="eliminarCliente('${c.id}')">Borrar</button></td>
-            </tr>
-          `;
-        })
-        .join("");
-    }
-
-    function registrarDocumento(e) {
-      e.preventDefault();
-      const titulo = document.getElementById("docTitulo").value.trim();
-      if (!titulo) return;
-      const fileInput = document.getElementById("docArchivo");
-      const fileName = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "Registro sin adjunto";
-
-      state.documentos.push({
-        id: slugId("doc"),
-        destino: document.getElementById("docDestino").value,
-        tipo: document.getElementById("docTipo").value,
-        titulo,
-        periodo: document.getElementById("docPeriodo").value.trim() || "-",
-        archivo: fileName
-      });
-
-      saveState();
-      e.target.reset();
-      renderAll();
-      showToast(`Documento "${titulo}" guardado`);
-    }
-
-    function generarYGuardarDocumento() {
-      const titulo = document.getElementById("genTitulo").value.trim() || "Documento Generado";
-      const destino = document.getElementById("genDestino").value.trim() || "Mi Documentación";
-      const cuerpo = document.getElementById("genCuerpo").value.trim();
-
-      state.documentos.push({
-        id: slugId("doc"),
-        destino,
-        tipo: "Generado",
-        titulo,
-        periodo: new Date().toLocaleDateString("es-AR"),
-        archivo: cuerpo ? `${cuerpo.slice(0, 40)}...` : "Borrador IA/Sistema"
-      });
-
-      saveState();
-      renderAll();
-      switchView("boveda");
-      showToast(`"${titulo}" enviado a la Bóveda`);
-    }
-
-    function renderDocumentos(mode = "filtro") {
-      const tbody = document.getElementById("tablaDocumentosBody");
-      const filtroVal = document.getElementById("filtroClienteSelect").value;
-
-      let list = [...state.documentos];
-      if (mode === "propio") {
-        list = list.filter((d) => d.destino === "Mi Documentación");
-      } else if (filtroVal) {
-        list = list.filter((d) => d.destino === filtroVal);
-      }
-
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="muted">No hay documentos para mostrar.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = list
-        .map(
-          (d) => `
-          <tr>
-            <td><strong>${escapeHtml(d.titulo)}</strong><div class="muted">${escapeHtml(d.periodo)}</div></td>
-            <td>${escapeHtml(d.destino)}</td>
-            <td><span class="tag">${escapeHtml(d.tipo)}</span></td>
-            <td class="muted">${escapeHtml(d.archivo)}</td>
-          </tr>
-        `
-        )
-        .join("");
-    }
-
-    /* CUENTAS DE USUARIOS PARA CLIENTES */
-    function crearCuentaCliente(e) {
-      e.preventDefault();
-      const nombre = document.getElementById("ctaNombre").value.trim();
-      const usuario = document.getElementById("ctaUsuario").value.trim();
-      const clave = document.getElementById("ctaClave").value.trim();
-      const rol = document.getElementById("ctaRol").value;
-      const cliente = document.getElementById("ctaClienteVinculado").value;
-
-      if (!nombre || !usuario || !clave) return;
-
-      state.cuentasClientes.push({
-        id: slugId("cta"),
-        nombre,
-        usuario,
-        clave,
-        rol,
-        cliente,
-        activa: true
-      });
-
-      saveState();
-      e.target.reset();
-      renderAll();
-      showToast(`Cuenta creada para ${usuario}`);
-      setOneClickStatus(`Nueva cuenta cliente creada: ${usuario} (${cliente})`);
-    }
-
-    function toggleCuentaCliente(id) {
-      const cta = state.cuentasClientes.find((c) => c.id === id);
-      if (!cta) return;
-      cta.activa = !cta.activa;
-      saveState();
-      renderAll();
-      showToast(`Cuenta ${cta.activa ? "activada" : "pausada"}`);
-    }
-
-    function probarIngresoCuenta(id) {
-      const cta = state.cuentasClientes.find((c) => c.id === id);
-      if (!cta) return;
-      if (!cta.activa) {
-        showToast("Esta cuenta está pausada; activala primero");
-        return;
-      }
-      state.session = { usuario: cta.usuario, rol: `${cta.rol} (${cta.cliente})`, activa: true };
-      document.getElementById("loginUserInput").value = cta.usuario;
-      saveState();
-      renderAll();
-      showToast(`Ingresaste como ${cta.usuario}`);
-    }
-
-    function eliminarCuentaCliente(id) {
-      state.cuentasClientes = state.cuentasClientes.filter((c) => c.id !== id);
+    function deleteClientAccount(id) {
+      state.clients = state.clients.filter((c) => c.id !== id);
       saveState();
       renderAll();
       showToast("Cuenta eliminada");
     }
 
-    function renderCuentasClientes() {
-      const tbody = document.getElementById("tablaCuentasBody");
-      if (!state.cuentasClientes.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="muted">Todavía no creaste cuentas de clientes.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = state.cuentasClientes
-        .map(
-          (c) => `
-          <tr>
-            <td><strong>${escapeHtml(c.nombre)}</strong></td>
-            <td>${escapeHtml(c.usuario)}</td>
-            <td><code class="inline">${escapeHtml(c.clave)}</code></td>
-            <td>${escapeHtml(c.rol)}</td>
-            <td>${escapeHtml(c.cliente)}</td>
-            <td><span class="tag ${c.activa ? "tag-ok" : "tag-off"}">${c.activa ? "Activa" : "Pausada"}</span></td>
-            <td style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button class="btn btn-sm btn-cyan" onclick="probarIngresoCuenta('${c.id}')">Entrar</button>
-              <button class="btn btn-sm btn-amber" onclick="toggleCuentaCliente('${c.id}')">${c.activa ? "Pausar" : "Activar"}</button>
-              <button class="btn btn-sm btn-red" onclick="eliminarCuentaCliente('${c.id}')">Borrar</button>
-            </td>
-          </tr>
-        `
-        )
-        .join("");
+    /* PEDIDOS */
+    function addOrderRecord({ client, detail, status = "Pendiente" }) {
+      const order = {
+        id: uid("ord"),
+        client: (client || "General").trim(),
+        detail: (detail || "Pedido sin detalle").trim(),
+        status: (status || "Pendiente").trim()
+      };
+      state.orders.push(order);
+      saveState();
+      renderAll();
+      showToast("Pedido guardado");
+      return order;
     }
 
-    /* ESTRUCTURAS Y MÓDULOS DINÁMICOS */
-    function crearModuloEstructura(e) {
+    function handleCreateOrderForm(e) {
       e.preventDefault();
-      const nombre = document.getElementById("modNombre").value.trim();
-      const rawCampos = document.getElementById("modCampos").value.trim();
-      const acceso = document.getElementById("modAcceso").value;
-      if (!nombre) return;
+      addOrderRecord({
+        client: document.getElementById("ordClient").value,
+        detail: document.getElementById("ordDetail").value,
+        status: document.getElementById("ordStatus").value
+      });
+      e.target.reset();
+    }
 
-      const campos = rawCampos
-        ? rawCampos.split(",").map((s) => s.trim()).filter(Boolean)
-        : ["Referencia", "Fecha", "Estado"];
+    function cycleOrderStatus(id) {
+      const ord = state.orders.find((o) => o.id === id);
+      if (!ord) return;
+      const flow = ["Pendiente", "En preparación", "Entregado"];
+      const idx = flow.indexOf(ord.status);
+      ord.status = flow[(idx + 1) % flow.length];
+      saveState();
+      renderAll();
+      showToast(`Estado: ${ord.status}`);
+    }
+
+    function deleteOrderRecord(id) {
+      state.orders = state.orders.filter((o) => o.id !== id);
+      saveState();
+      renderAll();
+      showToast("Pedido eliminado");
+    }
+
+    /* MÓDULOS Y ESTRUCTURAS DINÁMICAS */
+    function createOrUpdateModule(name, fields, active = true) {
+      const cleanName = (name || "Módulo Nuevo").trim();
+      const parsedFields = (Array.isArray(fields) ? fields : String(fields || "").split(","))
+        .map((f) => f.trim())
+        .filter(Boolean);
+
+      const finalFields = parsedFields.length ? parsedFields : ["Referencia", "Cliente", "Cantidad", "Estado"];
+
+      const existing = state.modules.find((m) => m.name.toLowerCase() === cleanName.toLowerCase());
+      if (existing) {
+        existing.fields = Array.from(new Set([...existing.fields, ...finalFields]));
+        existing.active = active;
+        saveState();
+        renderAll();
+        openView(existing.id);
+        showToast(`Estructura de "${existing.name}" actualizada`);
+        return existing;
+      }
 
       const mod = {
-        id: slugId("mod"),
-        nombre,
-        campos,
-        acceso,
-        activo: true,
-        registros: []
+        id: uid("mod"),
+        name: cleanName,
+        fields: finalFields,
+        active,
+        rows: []
       };
 
-      state.modulosDinamicos.push(mod);
+      state.modules.push(mod);
       saveState();
-      e.target.reset();
-      document.getElementById("modCampos").value = "Referencia, Fecha, Observaciones";
       renderAll();
-      showToast(`Módulo "${nombre}" creado`);
-      setOneClickStatus(`Estructura creada: módulo "${nombre}" con ${campos.length} campos.`);
+      openView(mod.id);
+      showToast(`Módulo "${cleanName}" creado`);
       return mod;
     }
 
-    function toggleModulo(id) {
-      const mod = state.modulosDinamicos.find((m) => m.id === id);
-      if (!mod) return;
-      mod.activo = !mod.activo;
-      saveState();
-      renderAll();
-      showToast(`Módulo ${mod.activo ? "activado" : "desactivado"}`);
-    }
+    function addFieldToModule(moduleTargetName, fieldName) {
+      const cleanField = (fieldName || "").trim();
+      if (!cleanField) return null;
 
-    function eliminarModulo(id) {
-      state.modulosDinamicos = state.modulosDinamicos.filter((m) => m.id !== id);
-      if (state.activeDynamicModuleId === id) {
-        state.activeDynamicModuleId = null;
-        state.activeView = "estructuras";
-      }
-      saveState();
-      renderAll();
-      showToast("Módulo eliminado");
-    }
+      const targetLow = (moduleTargetName || "").trim().toLowerCase();
+      const mod = state.modules.find((m) => m.name.toLowerCase().includes(targetLow)) || state.modules[state.modules.length - 1];
+      if (!mod) return null;
 
-    function agregarCampoAModulo(modId, campoNombre) {
-      const mod = state.modulosDinamicos.find((m) => m.id === modId);
-      if (!mod || !campoNombre) return;
-      if (!mod.campos.includes(campoNombre)) {
-        mod.campos.push(campoNombre);
+      if (!mod.fields.some((f) => f.toLowerCase() === cleanField.toLowerCase())) {
+        mod.fields.push(cleanField);
         saveState();
         renderAll();
-        showToast(`Campo "${campoNombre}" añadido a ${mod.nombre}`);
+        openView(mod.id);
+        showToast(`Campo "${cleanField}" agregado a ${mod.name}`);
       }
+      return mod;
     }
 
-    function agregarRegistroDinamico(e, modId) {
-      e.preventDefault();
-      const mod = state.modulosDinamicos.find((m) => m.id === modId);
-      if (!mod) return;
-      const form = e.target;
-      const item = {};
-      mod.campos.forEach((campo) => {
-        const inp = form.querySelector(`[data-dyn-campo="${CSS.escape(campo)}"]`);
-        item[campo] = inp ? inp.value.trim() : "";
-      });
-      mod.registros.push({ id: slugId("reg"), data: item, creado: new Date().toLocaleString("es-AR") });
+    function setModuleActiveByName(name, active) {
+      const low = (name || "").trim().toLowerCase();
+      const mod = state.modules.find((m) => m.name.toLowerCase().includes(low));
+      if (!mod) return null;
+      mod.active = active;
+      if (!active && state.activeView === mod.id) {
+        state.activeView = "dashboard";
+      }
       saveState();
-      form.reset();
-      renderDynamicModuleView(modId);
-      showToast(`Registro guardado en ${mod.nombre}`);
+      renderAll();
+      openView(state.activeView);
+      showToast(`${mod.name}: ${active ? "activado" : "desactivado"}`);
+      return mod;
     }
 
-    function renderDynamicModuleView(modId) {
-      const mod = state.modulosDinamicos.find((m) => m.id === modId);
-      const container = document.getElementById("view-dynamic");
+    function deleteModuleByName(nameOrId) {
+      const low = (nameOrId || "").trim().toLowerCase();
+      const idx = state.modules.findIndex((m) => m.id === nameOrId || m.name.toLowerCase().includes(low));
+      if (idx === -1) return null;
+      const [removed] = state.modules.splice(idx, 1);
+      if (state.activeView === removed.id) state.activeView = "dashboard";
+      saveState();
+      renderAll();
+      openView(state.activeView);
+      showToast(`Módulo "${removed.name}" eliminado`);
+      return removed;
+    }
+
+    function addModuleRow(e, modId) {
+      e.preventDefault();
+      const mod = state.modules.find((m) => m.id === modId);
       if (!mod) return;
 
-      const inputsHtml = mod.campos
-        .map(
-          (campo) => `
-          <div class="field">
-            <label>${escapeHtml(campo)}</label>
-            <input class="input" data-dyn-campo="${escapeHtml(campo)}" type="text" placeholder="Completar ${escapeHtml(campo)}" required />
-          </div>
-        `
-        )
-        .join("");
+      const record = {};
+      mod.fields.forEach((field, i) => {
+        const input = document.getElementById(`${modId}_field_${i}`);
+        record[field] = input ? input.value.trim() : "";
+      });
 
-      const rowsHtml = mod.registros.length
-        ? mod.registros
+      mod.rows.push(record);
+      saveState();
+      e.target.reset();
+      renderAll();
+      openView(modId);
+      showToast(`Registro guardado en ${mod.name}`);
+    }
+
+    function renderDynamicModules() {
+      const navList = document.getElementById("customNavList");
+      const container = document.getElementById("dynamicViewsContainer");
+
+      const visibleModules = state.modules.filter((m) => m.active);
+      navList.innerHTML = visibleModules.length
+        ? visibleModules
             .map(
-              (r) => `
+              (m) => `
+              <button class="nav-btn" data-nav="${esc(m.id)}" onclick="openView('${esc(m.id)}')">
+                <span>⚡ ${esc(m.name)}</span>
+                <span class="pill">${m.rows.length}</span>
+              </button>
+            `
+            )
+            .join("")
+        : '<div class="muted" style="padding:4px 8px;">Sin módulos activos.</div>';
+
+      container.innerHTML = state.modules
+        .map((m) => {
+          const formFields = m.fields
+            .map(
+              (f, idx) => `
+              <div class="field">
+                <label>${esc(f)} *</label>
+                <input class="input" id="${esc(m.id)}_field_${idx}" type="text" placeholder="${esc(f)}" required />
+              </div>
+            `
+            )
+            .join("");
+
+          const tableHeaders = m.fields.map((f) => `<th>${esc(f)}</th>`).join("");
+          const tableRows = m.rows.length
+            ? m.rows
+                .map(
+                  (r) => `
+                  <tr>
+                    ${m.fields.map((f) => `<td>${esc(r[f] || "-")}</td>`).join("")}
+                  </tr>
+                `
+                )
+                .join("")
+            : `<tr><td colspan="${m.fields.length}" class="muted">Sin registros todavía.</td></tr>`;
+
+          return `
+            <section class="view" id="view-${esc(m.id)}">
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                  <div>
+                    <h2 class="card-title">⚡ ${esc(m.name)}</h2>
+                    <p class="card-sub">Campos parametrizados: ${m.fields.map((f) => esc(f)).join(", ")} • Estado: ${m.active ? "Activo" : "Inactivo"}</p>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button class="btn btn-amber" onclick="setModuleActiveByName('${esc(m.name)}', ${!m.active})">${m.active ? "Desactivar" : "Activar"}</button>
+                    <button class="btn btn-red" onclick="deleteModuleByName('${esc(m.id)}')">Eliminar</button>
+                  </div>
+                </div>
+
+                <form onsubmit="addModuleRow(event, '${esc(m.id)}')">
+                  <div class="grid-2">${formFields}</div>
+                  <button class="btn btn-cyan" type="submit">+ Guardar Registro</button>
+                </form>
+
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr>${tableHeaders}</tr></thead>
+                    <tbody>${tableRows}</tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          `;
+        })
+        .join("");
+    }
+
+    /* RENDER GLOBAL */
+    function renderAll() {
+      document.getElementById("headerBrandName").textContent = state.brandName || "KRYON";
+      document.getElementById("dashboardTitle").textContent = `${state.brandName || "KRYON"} Comando Central`;
+      document.title = `${state.brandName || "KRYON"} — Comando Central`;
+      document.getElementById("activeUserBadge").textContent = `Sesión: ${state.activeSession || "Admin"}`;
+
+      const modRowsCount = state.modules.reduce((acc, m) => acc + m.rows.length, 0);
+      document.getElementById("statModules").textContent = state.modules.length;
+      document.getElementById("statClients").textContent = state.clients.length;
+      document.getElementById("statOrders").textContent = state.orders.length + modRowsCount;
+
+      document.getElementById("pillClients").textContent = state.clients.length;
+      document.getElementById("pillOrders").textContent = state.orders.length;
+
+      const clientsBody = document.getElementById("clientsBody");
+      clientsBody.innerHTML = state.clients.length
+        ? state.clients
+            .map(
+              (c) => `
               <tr>
-                ${mod.campos.map((c) => `<td>${escapeHtml(r.data?.[c] || "-")}</td>`).join("")}
-                <td class="muted">${escapeHtml(r.creado)}</td>
+                <td><strong>${esc(c.name)}</strong></td>
+                <td>${esc(c.username)}</td>
+                <td><code>${esc(c.password)}</code></td>
+                <td><span class="badge ${c.active ? "badge-ok" : "badge-warn"}">${c.active ? "ACTIVA" : "PAUSADA"}</span></td>
+                <td style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <button class="btn btn-amber" onclick="toggleClientActive('${esc(c.id)}')">${c.active ? "Pausar" : "Activar"}</button>
+                  <button class="btn btn-red" onclick="deleteClientAccount('${esc(c.id)}')">Borrar</button>
+                </td>
               </tr>
             `
             )
             .join("")
-        : `<tr><td colspan="${mod.campos.length + 1}" class="muted">Sin registros cargados todavía.</td></tr>`;
+        : '<tr><td colspan="5" class="muted">No hay cuentas de clientes creadas.</td></tr>';
 
-      container.innerHTML = `
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">⚡ ${escapeHtml(mod.nombre)}</h2>
-            <p class="card-sub">Módulo dinámico generado por estructura • Acceso: ${escapeHtml(mod.acceso)}</p>
-          </div>
-          <button class="btn btn-sm btn-outline" onclick="switchView('estructuras')">← Ver Estructuras</button>
-        </div>
-
-        <form onsubmit="agregarRegistroDinamico(event, '${mod.id}')">
-          <div class="grid-2">${inputsHtml}</div>
-          <button class="btn btn-cyan" type="submit">+ Guardar Registro</button>
-        </form>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
+      const ordersBody = document.getElementById("ordersBody");
+      ordersBody.innerHTML = state.orders.length
+        ? state.orders
+            .map(
+              (o) => `
               <tr>
-                ${mod.campos.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}
-                <th>Fecha</th>
+                <td><strong>${esc(o.client)}</strong></td>
+                <td>${esc(o.detail)}</td>
+                <td><span class="badge badge-cyan">${esc(o.status)}</span></td>
+                <td style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <button class="btn btn-amber" onclick="cycleOrderStatus('${esc(o.id)}')">Cambiar estado</button>
+                  <button class="btn btn-red" onclick="deleteOrderRecord('${esc(o.id)}')">Borrar</button>
+                </td>
               </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-      `;
+            `
+            )
+            .join("")
+        : '<tr><td colspan="4" class="muted">No hay pedidos registrados.</td></tr>';
+
+      renderDynamicModules();
+      openView(state.activeView || "dashboard");
     }
 
-    function renderModulosDinamicos() {
-      const dynNav = document.getElementById("dynamicNavList");
-      const tbody = document.getElementById("tablaModulosBody");
-
-      // Asegurar sección dinámica en DOM
-      let dynSection = document.getElementById("view-dynamic");
-      if (!dynSection) {
-        dynSection = document.createElement("section");
-        dynSection.className = "card view-section";
-        dynSection.id = "view-dynamic";
-        document.querySelector("main.main-panel").appendChild(dynSection);
-      }
-
-      const activeMods = state.modulosDinamicos.filter((m) => m.activo);
-      if (!activeMods.length) {
-        dynNav.innerHTML = '<div class="muted" style="padding:4px 8px;">Sin módulos activos.</div>';
-      } else {
-        dynNav.innerHTML = activeMods
-          .map(
-            (m) => `
-            <button class="nav-item" data-view="dynamic" data-mod-id="${m.id}" onclick="switchView('dynamic', '${m.id}')">
-              <span>⚡ ${escapeHtml(m.nombre)}</span>
-              <span class="pill-count">${m.registros.length}</span>
-            </button>
-          `
-          )
-          .join("");
-      }
-
-      if (!state.modulosDinamicos.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="muted">No hay módulos creados.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = state.modulosDinamicos
-        .map(
-          (m) => `
-          <tr>
-            <td><strong>${escapeHtml(m.nombre)}</strong></td>
-            <td>${m.campos.map((c) => `<span class="tag">${escapeHtml(c)}</span>`).join(" ")}</td>
-            <td>${escapeHtml(m.acceso)}</td>
-            <td><span class="tag ${m.activo ? "tag-ok" : "tag-off"}">${m.activo ? "Activo" : "Inactivo"}</span></td>
-            <td style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button class="btn btn-sm btn-cyan" onclick="switchView('dynamic', '${m.id}')">Abrir</button>
-              <button class="btn btn-sm btn-amber" onclick="toggleModulo('${m.id}')">${m.activo ? "Desactivar" : "Activar"}</button>
-              <button class="btn btn-sm btn-red" onclick="eliminarModulo('${m.id}')">Borrar</button>
-            </td>
-          </tr>
-        `
-        )
-        .join("");
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kryon-estado-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON exportado");
     }
 
-    /* ENLATADOS */
-    function crearEnlatado(e) {
-      e.preventDefault();
-      const cliente = document.getElementById("enlCliente").value.trim();
-      const modulo = document.getElementById("enlModulo").value.trim();
-      const usuario = document.getElementById("enlUsuario").value.trim() || `${cliente.toLowerCase().replace(/[^a-z0-9]+/g, ".")}@cliente.local`;
-      const campos = document.getElementById("enlCampos").value.split(",").map((s) => s.trim()).filter(Boolean);
-
-      if (!cliente || !modulo) return;
-
-      if (!state.clientes.some((c) => c.nombre.toLowerCase() === cliente.toLowerCase())) {
-        state.clientes.push({
-          id: slugId("cli"),
-          nombre: cliente,
-          rubro: "Enlatado KRYON",
-          contacto: usuario,
-          extra: {}
-        });
-      }
-
-      state.cuentasClientes.push({
-        id: slugId("cta"),
-        nombre: `Acceso ${cliente}`,
-        usuario,
-        clave: `KRYON-${Math.floor(1000 + Math.random() * 9000)}`,
-        rol: "Cliente",
-        cliente,
-        activa: true
-      });
-
-      const mod = {
-        id: slugId("mod"),
-        nombre: `${modulo} (${cliente})`,
-        campos: campos.length ? campos : ["Referencia", "Fecha", "Estado"],
-        acceso: "Todos",
-        activo: true,
-        registros: []
-      };
-      state.modulosDinamicos.push(mod);
-
+    function resetAllData() {
+      state = structuredClone(defaultState);
       saveState();
-      e.target.reset();
       renderAll();
-      switchView("dynamic", mod.id);
-      showToast(`Enlatado creado para ${cliente}`);
+      showToast("Sistema reiniciado");
     }
 
-    /* DIAGNÓSTICO, RESPALDO, SINCRONIZACIÓN Y DESCARGA HTML */
-    async function ejecutarDiagnostico() {
-      const cloudBadge = document.getElementById("cloudBadge");
-      cloudBadge.textContent = "NUBE: COMPROBANDO...";
-      cloudBadge.className = "badge badge-warn";
-
-      let backendOk = false;
-      for (const route of ["/api/health", "/api/estado", "/api/clientes"]) {
-        try {
-          const res = await fetch(route, { cache: "no-store" });
-          if (res.ok) {
-            backendOk = true;
-            break;
-          }
-        } catch {
-          // sigue probando
-        }
-      }
-
-      if (backendOk) {
-        cloudBadge.textContent = "SERVIDOR / NUBE: OK";
-        cloudBadge.className = "badge badge-ok";
-        setOneClickStatus("Diagnóstico OK: servidor activo y almacenamiento local sincronizado.");
-        showToast("Conexión con servidor verificada");
-      } else {
-        cloudBadge.textContent = "MODO LOCAL + RENDER";
-        cloudBadge.className = "badge badge-warn";
-        setOneClickStatus("Diagnóstico: app operativa en navegador; sin endpoint /api/health activo en server.js.");
-        showToast("App operativa en modo local");
-      }
-    }
-
-    function respaldarJson() {
-      const payload = {
-        exportadoEn: new Date().toISOString(),
-        ...state
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `kryon-respaldo-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Respaldo JSON descargado");
-    }
-
-    function exportarConfigJson() {
-      respaldarJson();
-    }
-
-    async function sincronizarServidor() {
-      saveState();
-      try {
-        const res = await fetch("/api/estado", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
-        });
-        if (res.ok) {
-          showToast("Estado sincronizado con el servidor");
-          setOneClickStatus("Sincronización enviada al servidor con éxito.");
-          return;
-        }
-      } catch {
-        // fallback local
-      }
-      showToast("Cambios guardados en almacenamiento local");
-      setOneClickStatus("Cambios guardados localmente (agregá ruta POST /api/estado en server.js para persistir en BD).");
-    }
-
-    function descargarHtmlMutado() {
-      const clone = document.documentElement.cloneNode(true);
-      const scriptEl = clone.querySelector("script");
-      if (scriptEl) {
-        const injected = `const defaultState = ${JSON.stringify(state, null, 2)};`;
-        scriptEl.textContent = scriptEl.textContent.replace(
-          /const defaultState = \{[\s\S]*?\n    \};/,
-          injected
-        );
-      }
-      const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
-      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "index.html";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("index.html mutado descargado");
-    }
-
-    /* AGENTE KRYON IA: INTÉRPRETE DE ESTRUCTURAS, CUENTAS Y MODIFICACIONES */
-    function appendAIMsg(text, sender = "ai") {
+    /* MOTOR EJECUTOR DE ÓRDENES DEL AGENTE IA */
+    function appendChat(text, role = "bot") {
       const log = document.getElementById("aiLog");
       const div = document.createElement("div");
-      div.className = `msg ${sender === "user" ? "msg-user" : "msg-ai"}`;
+      div.className = `bubble bubble-${role}`;
       div.textContent = text;
       log.appendChild(div);
       log.scrollTop = log.scrollHeight;
     }
 
-    function usarEjemploIA(texto) {
+    function setAiInput(text) {
       const inp = document.getElementById("aiInput");
-      inp.value = texto;
+      inp.value = text;
       inp.focus();
     }
 
-    function procesarInstruccionIA(rawText) {
-      const text = rawText.trim();
-      const low = text.toLowerCase();
+    function executeOrder(rawCommand) {
+      const cmd = String(rawCommand || "").trim();
+      if (!cmd) return;
+      appendChat(cmd, "user");
+      const low = cmd.toLowerCase();
 
-      // 1. Renombrar sistema / marca
-      const matchMarca = text.match(/(?:renombrar sistema a|cambiar nombre del sistema a|titulo del sistema)\s+(.+)/i);
-      if (matchMarca) {
-        const nuevoTitulo = matchMarca[1].trim();
-        state.brandTitle = nuevoTitulo;
+      // 1. Renombrar sistema
+      const brandMatch = cmd.match(/(?:renombrar sistema a|cambiar nombre a|poner titulo)\s+(.+)/i);
+      if (brandMatch) {
+        state.brandName = brandMatch[1].trim();
         saveState();
         renderAll();
-        return `Listo: actualicé el nombre del sistema a "${nuevoTitulo}".`;
+        appendChat(`Ejecutado: el nombre del sistema ahora es "${state.brandName}".`, "bot");
+        return;
       }
 
-      // 2. Crear cuenta de usuario para cliente
-      // Ej: crear cuenta cliente Juan Perez usuario juan@empresa.com clave 1234 cliente Empresa X
-      if (low.includes("cuenta") && (low.includes("cliente") || low.includes("usuario"))) {
-        const usrMatch = text.match(/usuario\s+([^\s]+)/i);
-        const passMatch = text.match(/(?:clave|contrase[ñn]a|pass)\s+([^\s]+)/i);
-        const cliMatch = text.match(/cliente\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ._-]+?)(?:\s+usuario|\s+clave|$)/i);
-        const nomMatch = text.match(/(?:cuenta\s+cliente|para)\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ._-]+?)(?:\s+usuario|\s+clave|\s+cliente|$)/i);
+      // 2. Crear / registrar pedido
+      if ((low.includes("pedido") || low.includes("orden")) && !low.includes("modulo") && !low.includes("módulo")) {
+        const cliMatch = cmd.match(/(?:cliente|para)\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ._-]+?)(?:\s+(?:detalle|por|pedido|estado)|$)/i);
+        const detMatch = cmd.match(/(?:detalle|por|pedido)\s+(.+?)(?:\s+estado\s+[^\s]+|$)/i);
+        const stMatch = cmd.match(/estado\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _-]+)/i);
 
-        const usuario = usrMatch ? usrMatch[1].trim() : `cliente_${Date.now().toString().slice(-4)}@kryon.local`;
-        const clave = passMatch ? passMatch[1].trim() : "1234";
-        const clienteVinculado = cliMatch ? cliMatch[1].trim() : "General";
-        const nombreCuenta = nomMatch ? nomMatch[1].trim() : usuario;
-
-        if (clienteVinculado !== "General" && !state.clientes.some((c) => c.nombre.toLowerCase() === clienteVinculado.toLowerCase())) {
-          state.clientes.push({
-            id: slugId("cli"),
-            nombre: clienteVinculado,
-            rubro: "Creado por IA",
-            contacto: usuario,
-            extra: {}
-          });
-        }
-
-        state.cuentasClientes.push({
-          id: slugId("cta"),
-          nombre: nombreCuenta,
-          usuario,
-          clave,
-          rol: "Cliente",
-          cliente: clienteVinculado,
-          activa: true
+        const ord = addOrderRecord({
+          client: cliMatch ? cliMatch[1].trim() : "Cliente General",
+          detail: detMatch ? detMatch[1].trim() : cmd,
+          status: stMatch ? stMatch[1].trim() : "Pendiente"
         });
-
-        saveState();
-        renderAll();
-        switchView("cuentas");
-        return `Cuenta de cliente creada:\n• Nombre: ${nombreCuenta}\n• Usuario: ${usuario}\n• Clave: ${clave}\n• Cliente: ${clienteVinculado}\nYa figura en la pestaña "Cuentas Clientes".`;
+        openView("pedidos");
+        appendChat(`Ejecutado: pedido guardado para "${ord.client}" (${ord.detail}) — Estado: ${ord.status}.`, "bot");
+        return;
       }
 
-      // 3. Agregar campo a clientes o a un módulo existente
-      const matchCampoCliente = text.match(/agregar campo\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _/-]+?)\s+a\s+clientes?/i);
-      if (matchCampoCliente) {
-        const campo = matchCampoCliente[1].trim();
-        if (!state.camposExtraCliente.includes(campo)) {
-          state.camposExtraCliente.push(campo);
-          saveState();
-          renderAll();
+      // 3. Crear cuenta de cliente
+      if (low.includes("cuenta") || low.includes("usuario") || (low.includes("cliente") && (low.includes("@") || low.includes("clave") || low.includes("crear")))) {
+        const emailMatch = cmd.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+        const userMatch = cmd.match(/usuario\s+([^\s]+)/i);
+        const passMatch = cmd.match(/(?:clave|contrase[ñn]a|pass)\s+([^\s]+)/i);
+        const nameMatch = cmd.match(/(?:cuenta\s+cliente|cliente|para)\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ._-]+?)(?:\s+(?:usuario|email|correo|clave|pass)|$)/i);
+
+        const username = emailMatch
+          ? emailMatch[0]
+          : userMatch
+          ? userMatch[1].trim()
+          : `cliente_${Date.now().toString().slice(-4)}@kryon.local`;
+
+        const rawName = nameMatch ? nameMatch[1].trim() : "";
+        const name = rawName && !rawName.includes("@") ? rawName : username.split("@")[0];
+        const password = passMatch ? passMatch[1].trim() : "Kryon2026";
+
+        const acc = addClientAccount({ name, username, password, active: true });
+        openView("clientes");
+        appendChat(
+          `Ejecutado: cuenta de cliente creada.\n• Nombre: ${acc.name}\n• Usuario: ${acc.username}\n• Clave: ${acc.password}`,
+          "bot"
+        );
+        return;
+      }
+
+      // 4. Agregar campo a un módulo existente
+      const addFieldMatch = cmd.match(/(?:agregar|sumar|anadir|añadir)\s+campo\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _/-]+?)\s+(?:a|en|al\s+modulo\s+de?|al\s+módulo\s+de?)\s+(.+)/i);
+      if (addFieldMatch) {
+        const fieldName = addFieldMatch[1].trim();
+        const modTarget = addFieldMatch[2].trim();
+        const updated = addFieldToModule(modTarget, fieldName);
+        if (updated) {
+          appendChat(`Ejecutado: agregué el campo "${fieldName}" al módulo "${updated.name}".`, "bot");
+        } else {
+          appendChat(`No encontré un módulo llamado "${modTarget}" para agregar el campo "${fieldName}".`, "bot");
         }
-        switchView("boveda");
-        return `Estructura modificada: agregué el campo "${campo}" al formulario de Clientes y Carpetas.`;
+        return;
       }
 
-      const matchCampoModulo = text.match(/agregar campo\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _/-]+?)\s+(?:al modulo|a)\s+(.+)/i);
-      if (matchCampoModulo) {
-        const campo = matchCampoModulo[1].trim();
-        const modName = matchCampoModulo[2].trim().toLowerCase();
-        const mod = state.modulosDinamicos.find((m) => m.nombre.toLowerCase().includes(modName));
+      // 5. Desactivar o activar módulo
+      if (low.includes("desactivar") || low.includes("activar")) {
+        const active = !low.includes("desactivar");
+        const modName = cmd.replace(/^(desactivar|activar)\s+(el\s+)?(modulo|módulo|estructura)?\s*(de\s+)?/i, "").trim();
+        const mod = setModuleActiveByName(modName, active);
         if (mod) {
-          agregarCampoAModulo(mod.id, campo);
-          return `Agregué el campo "${campo}" al módulo "${mod.nombre}".`;
+          appendChat(`Ejecutado: módulo "${mod.name}" ${active ? "activado" : "desactivado"}.`, "bot");
+          return;
         }
       }
 
-      // 4. Crear módulo con parámetros / campos
-      // Ej: crear modulo presupuestos con campos numero, cliente, total, estado
-      if (low.includes("modulo") || low.includes("módulo") || low.includes("estructura")) {
-        const camposMatch = text.match(/(?:con campos|campos:?)\s+(.+)/i);
-        const campos = camposMatch
-          ? camposMatch[1].split(",").map((s) => s.trim()).filter(Boolean)
-          : ["Referencia", "Fecha", "Responsable", "Estado"];
+      // 6. Eliminar módulo
+      if (low.includes("eliminar") || low.includes("borrar")) {
+        const modName = cmd.replace(/^(eliminar|borrar)\s+(el\s+)?(modulo|módulo|estructura)?\s*(de\s+)?/i, "").trim();
+        const removed = deleteModuleByName(modName);
+        if (removed) {
+          appendChat(`Ejecutado: eliminé el módulo "${removed.name}".`, "bot");
+          return;
+        }
+      }
 
-        let nombreMod = text
-          .replace(/^(crear|generar|agregar|armar)\s+(un\s+)?(nuevo\s+)?(modulo|módulo|estructura)\s*(de\s+)?/i, "")
-          .replace(/(?:con campos|campos:?).*/i, "")
-          .replace(/\b(con los parametros|parametros|parámetros)\b.*/i, "")
+      // 7. Crear / parametrizar módulo o estructura con campos
+      if (low.includes("modulo") || low.includes("módulo") || low.includes("estructura") || low.includes("campo") || low.includes("crear")) {
+        const fieldsMatch = cmd.match(/(?:con\s+campos?|campos?:?|parametros?:?|parámetros:?)\s+(.+)/i);
+        const fields = fieldsMatch
+          ? fieldsMatch[1].split(",").map((s) => s.trim()).filter(Boolean)
+          : ["Cliente", "Referencia", "Cantidad", "Estado"];
+
+        let modName = cmd
+          .replace(/^(crear|crea|generar|genera|armar|armá|modificar|parametrizar)\s+(un\s+|una\s+)?(nuevo\s+|nueva\s+)?(modulo|módulo|estructura)\s*(de\s+)?/i, "")
+          .replace(/(?:con\s+campos?|campos?:?|parametros?:?|parámetros?:?).*/i, "")
           .trim();
 
-        if (!nombreMod || nombreMod.length < 2) {
-          nombreMod = `Módulo ${state.modulosDinamicos.length + 1}`;
+        if (!modName || modName.length < 2) {
+          modName = `Módulo ${state.modules.length + 1}`;
         }
-        nombreMod = nombreMod.charAt(0).toUpperCase() + nombreMod.slice(1);
+        modName = modName.charAt(0).toUpperCase() + modName.slice(1);
 
-        const mod = {
-          id: slugId("mod"),
-          nombre: nombreMod,
-          campos,
-          acceso: low.includes("solo admin") ? "Admin" : low.includes("cliente") ? "Cliente" : "Todos",
-          activo: true,
-          registros: []
-        };
-
-        state.modulosDinamicos.push(mod);
-        saveState();
-        renderAll();
-        switchView("dynamic", mod.id);
-        return `Módulo "${nombreMod}" creado y activado en el menú izquierdo.\nCampos configurados: ${campos.join(", ")}.`;
+        const mod = createOrUpdateModule(modName, fields, true);
+        appendChat(
+          `Ejecutado: módulo "${mod.name}" listo en el menú lateral.\nCampos: ${mod.fields.join(", ")}.`,
+          "bot"
+        );
+        return;
       }
 
-      // 5. Ayuda / resumen de comandos disponibles
-      return [
-        "Puedo aplicar cambios directos sobre la estructura del sistema. Probá con comandos como:",
-        "• crear modulo [nombre] con campos [campo1, campo2, campo3]",
-        "• crear cuenta cliente [Nombre] usuario [correo] clave [pass] cliente [Empresa]",
-        "• agregar campo [NombreCampo] a clientes",
-        "• renombrar sistema a [Nuevo Nombre]"
-      ].join("\n");
+      // 8. Ayuda de comandos
+      appendChat(
+        [
+          "Órdenes que ejecuto al instante:",
+          "• crear modulo [nombre] con campos [c1, c2, c3]",
+          "• agregar campo [campo] a [nombre modulo]",
+          "• crear cuenta cliente [Nombre] usuario [correo] clave [pass]",
+          "• pedido cliente [Nombre] detalle [Texto] estado [Pendiente/Entregado]",
+          "• renombrar sistema a [Nuevo Nombre]"
+        ].join("\n"),
+        "bot"
+      );
     }
 
-    function enviarComandoIA(e) {
+    function handleAiFormSubmit(e) {
       e.preventDefault();
       const inp = document.getElementById("aiInput");
-      const val = inp.value.trim();
-      if (!val) return;
-      appendAIMsg(val, "user");
+      const text = inp.value.trim();
+      if (!text) return;
       inp.value = "";
-      const reply = procesarInstruccionIA(val);
-      appendAIMsg(reply, "ai");
+      executeOrder(text);
     }
 
-    // Mensaje inicial de bienvenida
-    appendAIMsg(
-      "Agente KRYON IA listo.\nIndicame qué módulo crear o modificar con sus campos, qué campo sumar a clientes o qué cuenta de cliente dar de alta."
+    appendChat(
+      "Agente KRYON IA listo para ejecutar órdenes.\nIndicame qué módulo o estructura crear/modificar, qué pedido cargar o qué cuenta de cliente dar de alta."
     );
     renderAll();
   </script>
 </body>
 </html>
+
 
       
