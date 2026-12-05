@@ -10,8 +10,8 @@
   <style>
     :root {
       --bg-main: #070b14;
-      --bg-panel: #0d1526;
-      --bg-card: #142038;
+      --bg-panel: rgba(13, 21, 38, 0.92);
+      --bg-card: rgba(20, 32, 56, 0.92);
       --bg-input: #080d18;
       --border: #233556;
       --text: #eef4ff;
@@ -22,6 +22,8 @@
       --ok: #10b981;
       --warn: #f59e0b;
       --danger: #ef4444;
+      /* Cambiá esta ruta si subís tu imagen del logo a public/logo-kryon.jpg */
+      --bg-logo-url: url("/logo-kryon.jpg");
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,11 +35,45 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* CAPA DE FONDO CON LOGO + AMBIENTE FUTURISTA */
+    .bg-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.16), transparent 55%),
+        radial-gradient(circle at 80% 75%, rgba(139, 92, 246, 0.16), transparent 55%),
+        var(--bg-logo-url) center / contain no-repeat,
+        linear-gradient(180deg, #070c18 0%, #0b1428 50%, #060a12 100%);
+      opacity: 0.42;
+      filter: saturate(1.25) contrast(1.08);
+    }
+
+    .bg-grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
+    }
+
+    .topbar, .login-screen, .layout, .toast {
+      position: relative;
+      z-index: 5;
     }
 
     /* TOPBAR + LOGO FUTURISTA */
     .topbar {
-      background: linear-gradient(90deg, #070b14 0%, #111c36 55%, #081020 100%);
+      background: linear-gradient(90deg, rgba(7, 11, 20, 0.95) 0%, rgba(17, 28, 54, 0.95) 55%, rgba(8, 16, 32, 0.95) 100%);
       border-bottom: 2px solid var(--accent);
       box-shadow: 0 4px 20px var(--accent-glow);
       padding: 10px 18px;
@@ -49,6 +85,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
+      backdrop-filter: blur(8px);
     }
 
     .logo-wrap {
@@ -139,25 +176,25 @@
     .badge-ok {
       color: #34d399;
       border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.12);
+      background: rgba(16, 185, 129, 0.14);
     }
 
     .badge-cyan {
       color: var(--accent);
       border-color: rgba(34, 211, 238, 0.45);
-      background: rgba(34, 211, 238, 0.12);
+      background: rgba(34, 211, 238, 0.14);
     }
 
     .badge-warn {
       color: #fbbf24;
       border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.12);
+      background: rgba(245, 158, 11, 0.14);
     }
 
     .badge-master {
       color: #c4b5fd;
       border-color: rgba(139, 92, 246, 0.55);
-      background: rgba(139, 92, 246, 0.18);
+      background: rgba(139, 92, 246, 0.22);
     }
 
     /* SECCIÓN DE INICIO DE SESIÓN */
@@ -171,12 +208,13 @@
     .login-card {
       width: 100%;
       max-width: 430px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
+      background: rgba(11, 18, 34, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(34, 211, 238, 0.45);
       border-top: 3px solid var(--accent);
       border-radius: 14px;
       padding: 24px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(34, 211, 238, 0.15);
     }
 
     .login-header {
@@ -186,6 +224,19 @@
       gap: 8px;
       margin-bottom: 6px;
     }
+
+    .login-error {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      font-size: 12px;
+      display: none;
+    }
+
+    .login-error.show { display: block; }
 
     /* LAYOUT 3 COLUMNAS */
     .layout {
@@ -209,6 +260,7 @@
     /* MENÚ IZQUIERDO */
     .nav-sidebar {
       background: var(--bg-panel);
+      backdrop-filter: blur(8px);
       border-right: 1px solid var(--border);
       padding: 14px;
       display: flex;
@@ -281,6 +333,7 @@
 
     .card {
       background: var(--bg-panel);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
@@ -384,6 +437,7 @@
     /* PANEL DERECHO: AGENTE IA */
     .ai-sidebar {
       background: var(--bg-panel);
+      backdrop-filter: blur(8px);
       border-left: 1px solid var(--border);
       padding: 14px;
       display: flex;
@@ -485,6 +539,9 @@
   </style>
 </head>
 <body>
+  <div class="bg-backdrop" aria-hidden="true"></div>
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+
   <header class="topbar">
     <div class="logo-wrap">
       <div class="kryon-emblem" aria-hidden="true">
@@ -512,16 +569,18 @@
       </div>
       <p class="card-sub">Ingresá con tu usuario general para administrar cuentas de clientes y crear o modificar módulos.</p>
 
-      <form onsubmit="handleLoginSubmit(event)">
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
         <div class="field">
-          <label>Usuario *</label>
-          <input class="input" id="loginUser" type="text" value="DiegoB" required />
+          <label for="loginUser">Usuario *</label>
+          <input class="input" id="loginUser" name="username" type="text" value="DiegoB" autocomplete="username" required />
         </div>
         <div class="field">
-          <label>Contraseña *</label>
-          <input class="input" id="loginPass" type="password" value="Caballo2026" required />
+          <label for="loginPass">Contraseña *</label>
+          <input class="input" id="loginPass" name="password" type="password" value="Caballo2026" autocomplete="current-password" required />
         </div>
         <button class="btn btn-cyan" type="submit" style="width:100%; justify-content:center; margin-top:6px;">Entrar al Comando Central</button>
+        <button class="btn btn-ghost" type="button" onclick="quickLoginDiegoB()" style="width:100%; justify-content:center; margin-top:8px;">Acceso Rápido DiegoB</button>
+        <div class="login-error" id="loginError"></div>
       </form>
     </div>
   </section>
@@ -714,7 +773,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "kryon_comando_master_diegob_v1";
+    const STORAGE_KEY = "kryon_comando_master_diegob_v2";
+    const MASTER_USER = "diegob";
+    const MASTER_PASS = "Caballo2026";
 
     function createInitialState() {
       return {
@@ -726,7 +787,7 @@
             id: "acc_master_diegob",
             name: "DiegoB — Cuenta General",
             username: "DiegoB",
-            password: "Caballo2026",
+            password: MASTER_PASS,
             role: "MASTER",
             active: true
           }
@@ -743,13 +804,15 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
-        const accounts = Array.isArray(parsed.accounts) && parsed.accounts.length
+        let accounts = Array.isArray(parsed.accounts) && parsed.accounts.length
           ? parsed.accounts
           : createInitialState().accounts;
-        const hasMaster = accounts.some((a) => a.role === "MASTER");
-        if (!hasMaster) {
+
+        const hasDiego = accounts.some((a) => String(a.username || "").toLowerCase() === MASTER_USER);
+        if (!hasDiego) {
           accounts.unshift(createInitialState().accounts[0]);
         }
+
         return {
           brandName: parsed.brandName || "KRYON",
           activeView: parsed.activeView || "dashboard",
@@ -787,6 +850,18 @@
       window.__toastTimer = setTimeout(() => box.classList.remove("show"), 2500);
     }
 
+    function showLoginError(msg) {
+      const err = document.getElementById("loginError");
+      err.textContent = msg;
+      err.classList.add("show");
+    }
+
+    function clearLoginError() {
+      const err = document.getElementById("loginError");
+      err.textContent = "";
+      err.classList.remove("show");
+    }
+
     function esc(v) {
       return String(v ?? "")
         .replace(/&/g, "&amp;")
@@ -795,4 +870,793 @@
         .replace(/"/g, "&quot;");
     }
 
-    function
+    function uid(prefix) {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    /* SESIÓN */
+    function performLogin(rawUser, rawPass) {
+      const user = String(rawUser || "").trim().toLowerCase();
+      const pass = String(rawPass || "").trim();
+
+      let found = state.accounts.find(
+        (a) => String(a.username || "").trim().toLowerCase() === user && String(a.password || "").trim() === pass
+      );
+
+      // Respaldo garantizado para la cuenta general DiegoB / Caballo2026
+      if (!found && user === MASTER_USER && pass === MASTER_PASS) {
+        found = state.accounts.find((a) => String(a.username || "").trim().toLowerCase() === MASTER_USER);
+        if (!found) {
+          found = createInitialState().accounts[0];
+          state.accounts.unshift(found);
+        }
+        found.active = true;
+        found.role = "MASTER";
+      }
+
+      if (!found) {
+        showLoginError("Usuario o contraseña incorrectos. Verificá DiegoB y Caballo2026.");
+        showToast("Usuario o contraseña incorrectos");
+        return;
+      }
+
+      if (!found.active) {
+        showLoginError("Esta cuenta está pausada.");
+        showToast("Esta cuenta está pausada");
+        return;
+      }
+
+      clearLoginError();
+      state.currentUserId = found.id;
+      state.activeView = "dashboard";
+      saveState();
+      renderAll();
+      showToast(`Sesión iniciada como ${found.username} (${found.role})`);
+    }
+
+    function handleLoginSubmit(e) {
+      if (e) e.preventDefault();
+      const user = document.getElementById("loginUser").value;
+      const pass = document.getElementById("loginPass").value;
+      performLogin(user, pass);
+    }
+
+    function quickLoginDiegoB() {
+      document.getElementById("loginUser").value = "DiegoB";
+      document.getElementById("loginPass").value = MASTER_PASS;
+      performLogin("DiegoB", MASTER_PASS);
+    }
+
+    function logoutSession() {
+      state.currentUserId = null;
+      saveState();
+      renderAll();
+      showToast("Sesión cerrada");
+    }
+
+    /* NAVEGACIÓN */
+    function openView(viewId) {
+      if (viewId === "cuentas" && !isMaster()) {
+        showToast("Solo la cuenta general (MASTER) puede gestionar cuentas");
+        viewId = "dashboard";
+      }
+
+      state.activeView = viewId;
+      saveState();
+
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      const target = document.getElementById("view-" + viewId);
+      if (target) {
+        target.classList.add("active");
+      } else {
+        document.getElementById("view-dashboard").classList.add("active");
+        state.activeView = "dashboard";
+      }
+
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.nav === state.activeView);
+      });
+    }
+
+    /* CUENTAS */
+    function saveAccount({ id = "", name, username, password, role = "CLIENTE", active = true }) {
+      if (!isMaster()) {
+        showToast("Acción restringida a la cuenta general (MASTER)");
+        return null;
+      }
+
+      const cleanUser = (username || `cliente_${Date.now().toString().slice(-4)}@kryon.local`).trim();
+      const cleanName = (name || cleanUser.split("@")[0] || "Cliente").trim();
+      const cleanPass = (password || "Kryon2026").trim();
+      const cleanRole = role === "MASTER" ? "MASTER" : "CLIENTE";
+
+      if (id) {
+        const existing = state.accounts.find((a) => a.id === id);
+        if (!existing) return null;
+        existing.name = cleanName;
+        existing.username = cleanUser;
+        existing.password = cleanPass;
+        existing.role = cleanRole;
+        existing.active = Boolean(active);
+        saveState();
+        renderAll();
+        showToast(`Cuenta actualizada: ${cleanUser}`);
+        return existing;
+      }
+
+      const acc = {
+        id: uid("acc"),
+        name: cleanName,
+        username: cleanUser,
+        password: cleanPass,
+        role: cleanRole,
+        active: Boolean(active)
+      };
+
+      state.accounts.push(acc);
+      saveState();
+      renderAll();
+      showToast(`Cuenta creada: ${cleanUser}`);
+      return acc;
+    }
+
+    function handleSaveAccountForm(e) {
+      e.preventDefault();
+      if (!isMaster()) {
+        showToast("Solo la cuenta general puede crear o editar cuentas");
+        return;
+      }
+      const id = document.getElementById("editAccountId").value.trim();
+      saveAccount({
+        id,
+        name: document.getElementById("accName").value,
+        username: document.getElementById("accUser").value,
+        password: document.getElementById("accPass").value,
+        role: document.getElementById("accRole").value,
+        active: true
+      });
+      cancelEditAccount();
+    }
+
+    function startEditAccount(id) {
+      if (!isMaster()) return;
+      const acc = state.accounts.find((a) => a.id === id);
+      if (!acc) return;
+      document.getElementById("editAccountId").value = acc.id;
+      document.getElementById("accName").value = acc.name;
+      document.getElementById("accUser").value = acc.username;
+      document.getElementById("accPass").value = acc.password;
+      document.getElementById("accRole").value = acc.role;
+      document.getElementById("accountFormTitle").textContent = `✏️ Editando Cuenta: ${acc.username}`;
+      document.getElementById("saveAccountBtn").textContent = "Guardar Cambios";
+      openView("cuentas");
+    }
+
+    function cancelEditAccount() {
+      document.getElementById("editAccountId").value = "";
+      document.getElementById("accName").value = "";
+      document.getElementById("accUser").value = "";
+      document.getElementById("accPass").value = "Kryon2026";
+      document.getElementById("accRole").value = "CLIENTE";
+      document.getElementById("accountFormTitle").textContent = "🔑 Crear Cuenta";
+      document.getElementById("saveAccountBtn").textContent = "+ Guardar Cuenta";
+    }
+
+    function toggleAccountActive(id) {
+      if (!isMaster()) return;
+      const acc = state.accounts.find((a) => a.id === id);
+      if (!acc) return;
+      if (acc.id === state.currentUserId && acc.active) {
+        showToast("No podés pausar tu propia sesión activa");
+        return;
+      }
+      acc.active = !acc.active;
+      saveState();
+      renderAll();
+      showToast(`Cuenta ${acc.active ? "activada" : "pausada"}`);
+    }
+
+    function deleteAccountById(id) {
+      if (!isMaster()) return;
+      const target = state.accounts.find((a) => a.id === id);
+      if (!target) return;
+      if (target.id === state.currentUserId) {
+        showToast("No podés eliminar tu propia cuenta en uso");
+        return;
+      }
+      const mastersCount = state.accounts.filter((a) => a.role === "MASTER").length;
+      if (target.role === "MASTER" && mastersCount <= 1) {
+        showToast("Debe existir al menos una cuenta general (MASTER)");
+        return;
+      }
+      state.accounts = state.accounts.filter((a) => a.id !== id);
+      saveState();
+      renderAll();
+      showToast("Cuenta eliminada");
+    }
+
+    function deleteAccountByUsername(usernameOrName) {
+      if (!isMaster()) return null;
+      const low = String(usernameOrName || "").trim().toLowerCase();
+      const target = state.accounts.find(
+        (a) => a.username.toLowerCase() === low || a.name.toLowerCase() === low || a.username.toLowerCase().includes(low)
+      );
+      if (!target) return null;
+      if (target.id === state.currentUserId) return { blockedSelf: true };
+      const mastersCount = state.accounts.filter((a) => a.role === "MASTER").length;
+      if (target.role === "MASTER" && mastersCount <= 1) return { blockedLastMaster: true };
+
+      state.accounts = state.accounts.filter((a) => a.id !== target.id);
+      saveState();
+      renderAll();
+      showToast(`Cuenta eliminada: ${target.username}`);
+      return target;
+    }
+
+    /* PEDIDOS */
+    function addOrderRecord({ client, detail, status = "Pendiente" }) {
+      const order = {
+        id: uid("ord"),
+        client: (client || "General").trim(),
+        detail: (detail || "Pedido sin detalle").trim(),
+        status: (status || "Pendiente").trim()
+      };
+      state.orders.push(order);
+      saveState();
+      renderAll();
+      showToast("Pedido guardado");
+      return order;
+    }
+
+    function handleCreateOrderForm(e) {
+      e.preventDefault();
+      addOrderRecord({
+        client: document.getElementById("ordClient").value,
+        detail: document.getElementById("ordDetail").value,
+        status: document.getElementById("ordStatus").value
+      });
+      e.target.reset();
+    }
+
+    function cycleOrderStatus(id) {
+      const ord = state.orders.find((o) => o.id === id);
+      if (!ord) return;
+      const flow = ["Pendiente", "En preparación", "Entregado"];
+      const idx = flow.indexOf(ord.status);
+      ord.status = flow[(idx + 1) % flow.length];
+      saveState();
+      renderAll();
+      showToast(`Estado: ${ord.status}`);
+    }
+
+    function deleteOrderRecord(id) {
+      state.orders = state.orders.filter((o) => o.id !== id);
+      saveState();
+      renderAll();
+      showToast("Pedido eliminado");
+    }
+
+    /* MÓDULOS Y ESTRUCTURAS DINÁMICAS */
+    function createOrUpdateModule(name, fields, active = true) {
+      if (!isMaster()) {
+        showToast("Solo la cuenta general (MASTER) puede crear o modificar módulos");
+        return null;
+      }
+
+      const cleanName = (name || "Módulo Nuevo").trim();
+      const parsedFields = (Array.isArray(fields) ? fields : String(fields || "").split(","))
+        .map((f) => f.trim())
+        .filter(Boolean);
+
+      const finalFields = parsedFields.length ? parsedFields : ["Referencia", "Cliente", "Cantidad", "Estado"];
+
+      const existing = state.modules.find((m) => m.name.toLowerCase() === cleanName.toLowerCase());
+      if (existing) {
+        existing.fields = Array.from(new Set([...existing.fields, ...finalFields]));
+        existing.active = active;
+        saveState();
+        renderAll();
+        openView(existing.id);
+        showToast(`Estructura de "${existing.name}" actualizada`);
+        return existing;
+      }
+
+      const mod = {
+        id: uid("mod"),
+        name: cleanName,
+        fields: finalFields,
+        active,
+        rows: []
+      };
+
+      state.modules.push(mod);
+      saveState();
+      renderAll();
+      openView(mod.id);
+      showToast(`Módulo "${cleanName}" creado`);
+      return mod;
+    }
+
+    function addFieldToModule(moduleTargetName, fieldName) {
+      if (!isMaster()) {
+        showToast("Solo la cuenta general (MASTER) puede modificar módulos");
+        return null;
+      }
+
+      const cleanField = (fieldName || "").trim();
+      if (!cleanField) return null;
+
+      const targetLow = (moduleTargetName || "").trim().toLowerCase();
+      const mod = state.modules.find((m) => m.name.toLowerCase().includes(targetLow)) || state.modules[state.modules.length - 1];
+      if (!mod) return null;
+
+      if (!mod.fields.some((f) => f.toLowerCase() === cleanField.toLowerCase())) {
+        mod.fields.push(cleanField);
+        saveState();
+        renderAll();
+        openView(mod.id);
+        showToast(`Campo "${cleanField}" agregado a ${mod.name}`);
+      }
+      return mod;
+    }
+
+    function setModuleActiveByName(name, active) {
+      if (!isMaster()) return null;
+      const low = (name || "").trim().toLowerCase();
+      const mod = state.modules.find((m) => m.name.toLowerCase().includes(low));
+      if (!mod) return null;
+      mod.active = active;
+      if (!active && state.activeView === mod.id) {
+        state.activeView = "dashboard";
+      }
+      saveState();
+      renderAll();
+      openView(state.activeView);
+      showToast(`${mod.name}: ${active ? "activado" : "desactivado"}`);
+      return mod;
+    }
+
+    function deleteModuleByName(nameOrId) {
+      if (!isMaster()) return null;
+      const low = (nameOrId || "").trim().toLowerCase();
+      const idx = state.modules.findIndex((m) => m.id === nameOrId || m.name.toLowerCase().includes(low));
+      if (idx === -1) return null;
+      const [removed] = state.modules.splice(idx, 1);
+      if (state.activeView === removed.id) state.activeView = "dashboard";
+      saveState();
+      renderAll();
+      openView(state.activeView);
+      showToast(`Módulo "${removed.name}" eliminado`);
+      return removed;
+    }
+
+    function addModuleRow(e, modId) {
+      e.preventDefault();
+      const mod = state.modules.find((m) => m.id === modId);
+      if (!mod) return;
+
+      const record = {};
+      mod.fields.forEach((field, i) => {
+        const input = document.getElementById(`${modId}_field_${i}`);
+        record[field] = input ? input.value.trim() : "";
+      });
+
+      mod.rows.push(record);
+      saveState();
+      e.target.reset();
+      renderAll();
+      openView(modId);
+      showToast(`Registro guardado en ${mod.name}`);
+    }
+
+    function renderDynamicModules() {
+      const navList = document.getElementById("customNavList");
+      const container = document.getElementById("dynamicViewsContainer");
+      const master = isMaster();
+
+      const visibleModules = state.modules.filter((m) => m.active || master);
+      navList.innerHTML = visibleModules.length
+        ? visibleModules
+            .map(
+              (m) => `
+              <button class="nav-btn" data-nav="${esc(m.id)}" onclick="openView('${esc(m.id)}')">
+                <span>⚡ ${esc(m.name)}</span>
+                <span class="pill">${m.rows.length}</span>
+              </button>
+            `
+            )
+            .join("")
+        : '<div class="muted" style="padding:4px 8px;">Sin módulos disponibles.</div>';
+
+      container.innerHTML = state.modules
+        .map((m) => {
+          const formFields = m.fields
+            .map(
+              (f, idx) => `
+              <div class="field">
+                <label>${esc(f)} *</label>
+                <input class="input" id="${esc(m.id)}_field_${idx}" type="text" placeholder="${esc(f)}" required />
+              </div>
+            `
+            )
+            .join("");
+
+          const tableHeaders = m.fields.map((f) => `<th>${esc(f)}</th>`).join("");
+          const tableRows = m.rows.length
+            ? m.rows
+                .map(
+                  (r) => `
+                  <tr>
+                    ${m.fields.map((f) => `<td>${esc(r[f] || "-")}</td>`).join("")}
+                  </tr>
+                `
+                )
+                .join("")
+            : `<tr><td colspan="${m.fields.length}" class="muted">Sin registros todavía.</td></tr>`;
+
+          const adminControls = master
+            ? `
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-amber" onclick="setModuleActiveByName('${esc(m.name)}', ${!m.active})">${m.active ? "Desactivar" : "Activar"}</button>
+                <button class="btn btn-red" onclick="deleteModuleByName('${esc(m.id)}')">Eliminar</button>
+              </div>
+            `
+            : "";
+
+          return `
+            <section class="view" id="view-${esc(m.id)}">
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                  <div>
+                    <h2 class="card-title">⚡ ${esc(m.name)}</h2>
+                    <p class="card-sub">Campos parametrizados: ${m.fields.map((f) => esc(f)).join(", ")} • Estado: ${m.active ? "Activo" : "Inactivo"}</p>
+                  </div>
+                  ${adminControls}
+                </div>
+
+                <form onsubmit="addModuleRow(event, '${esc(m.id)}')">
+                  <div class="grid-2">${formFields}</div>
+                  <button class="btn btn-cyan" type="submit">+ Guardar Registro</button>
+                </form>
+
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr>${tableHeaders}</tr></thead>
+                    <tbody>${tableRows}</tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          `;
+        })
+        .join("");
+    }
+
+    /* RENDER GLOBAL */
+    function renderAll() {
+      const current = getCurrentAccount();
+      const loginScreen = document.getElementById("loginScreen");
+      const appLayout = document.getElementById("appLayout");
+      const topbarActions = document.getElementById("topbarActions");
+
+      document.getElementById("headerBrandName").textContent = state.brandName || "KRYON";
+      document.getElementById("dashboardTitle").textContent = `${state.brandName || "KRYON"} Comando Central`;
+      document.title = `${state.brandName || "KRYON"} — Comando Central`;
+
+      if (!current) {
+        loginScreen.style.display = "grid";
+        appLayout.classList.remove("visible");
+        topbarActions.innerHTML = '<span class="badge badge-cyan">Acceso restringido</span>';
+        return;
+      }
+
+      loginScreen.style.display = "none";
+      appLayout.classList.add("visible");
+
+      const roleClass = current.role === "MASTER" ? "badge-master" : "badge-cyan";
+      topbarActions.innerHTML = `
+        <span class="badge badge-ok">● Activo</span>
+        <span class="badge ${roleClass}">${esc(current.username)} (${esc(current.role)})</span>
+        ${current.role === "MASTER" ? '<button class="btn btn-ghost" onclick="exportBackup()">Exportar JSON</button>' : ""}
+        <button class="btn btn-ghost" onclick="logoutSession()">Cerrar sesión</button>
+      `;
+
+      document.querySelectorAll("[data-master-only='1']").forEach((el) => {
+        el.style.display = current.role === "MASTER" ? "" : "none";
+      });
+
+      const modRowsCount = state.modules.reduce((acc, m) => acc + m.rows.length, 0);
+      document.getElementById("statModules").textContent = state.modules.length;
+      document.getElementById("statAccounts").textContent = state.accounts.length;
+      document.getElementById("statOrders").textContent = state.orders.length + modRowsCount;
+
+      document.getElementById("pillAccounts").textContent = state.accounts.length;
+      document.getElementById("pillOrders").textContent = state.orders.length;
+
+      const accountsBody = document.getElementById("accountsBody");
+      accountsBody.innerHTML = state.accounts.length
+        ? state.accounts
+            .map(
+              (a) => `
+              <tr>
+                <td><strong>${esc(a.name)}</strong></td>
+                <td>${esc(a.username)}</td>
+                <td><code>${esc(a.password)}</code></td>
+                <td><span class="badge ${a.role === "MASTER" ? "badge-master" : "badge-cyan"}">${esc(a.role)}</span></td>
+                <td><span class="badge ${a.active ? "badge-ok" : "badge-warn"}">${a.active ? "ACTIVA" : "PAUSADA"}</span></td>
+                <td style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <button class="btn btn-ghost" style="padding:5px 9px; font-size:11px;" onclick="startEditAccount('${esc(a.id)}')">Editar</button>
+                  <button class="btn btn-amber" onclick="toggleAccountActive('${esc(a.id)}')">${a.active ? "Pausar" : "Activar"}</button>
+                  <button class="btn btn-red" onclick="deleteAccountById('${esc(a.id)}')">Eliminar</button>
+                </td>
+              </tr>
+            `
+            )
+            .join("")
+        : '<tr><td colspan="6" class="muted">No hay cuentas registradas.</td></tr>';
+
+      const ordersBody = document.getElementById("ordersBody");
+      ordersBody.innerHTML = state.orders.length
+        ? state.orders
+            .map(
+              (o) => `
+              <tr>
+                <td><strong>${esc(o.client)}</strong></td>
+                <td>${esc(o.detail)}</td>
+                <td><span class="badge badge-cyan">${esc(o.status)}</span></td>
+                <td style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <button class="btn btn-amber" onclick="cycleOrderStatus('${esc(o.id)}')">Cambiar estado</button>
+                  <button class="btn btn-red" onclick="deleteOrderRecord('${esc(o.id)}')">Borrar</button>
+                </td>
+              </tr>
+            `
+            )
+            .join("")
+        : '<tr><td colspan="4" class="muted">No hay pedidos registrados.</td></tr>';
+
+      renderDynamicModules();
+      openView(state.activeView || "dashboard");
+    }
+
+    function exportBackup() {
+      if (!isMaster()) return;
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kryon-master-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON exportado");
+    }
+
+    /* MOTOR EJECUTOR DE ÓRDENES DEL AGENTE IA */
+    function appendChat(text, role = "bot") {
+      const log = document.getElementById("aiLog");
+      const div = document.createElement("div");
+      div.className = `bubble bubble-${role}`;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function setAiInput(text) {
+      const inp = document.getElementById("aiInput");
+      inp.value = text;
+      inp.focus();
+    }
+
+    function executeOrder(rawCommand) {
+      const cmd = String(rawCommand || "").trim();
+      if (!cmd) return;
+      appendChat(cmd, "user");
+
+      const current = getCurrentAccount();
+      if (!current) {
+        appendChat("Iniciá sesión primero para poder ejecutar órdenes.", "bot");
+        return;
+      }
+
+      const low = cmd.toLowerCase();
+
+      // 1. Renombrar sistema (MASTER)
+      const brandMatch = cmd.match(/(?:renombrar sistema a|cambiar nombre a|poner titulo)\s+(.+)/i);
+      if (brandMatch) {
+        if (!isMaster()) {
+          appendChat("Solo la cuenta general (MASTER) puede cambiar el nombre del sistema.", "bot");
+          return;
+        }
+        state.brandName = brandMatch[1].trim();
+        saveState();
+        renderAll();
+        appendChat(`Ejecutado: el nombre del sistema ahora es "${state.brandName}".`, "bot");
+        return;
+      }
+
+      // 2. Registrar pedido
+      if ((low.includes("pedido") || low.includes("orden")) && !low.includes("modulo") && !low.includes("módulo")) {
+        const cliMatch = cmd.match(/(?:cliente|para)\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ._-]+?)(?:\s+(?:detalle|por|pedido|estado)|$)/i);
+        const detMatch = cmd.match(/(?:detalle|por|pedido)\s+(.+?)(?:\s+estado\s+[^\s]+|$)/i);
+        const stMatch = cmd.match(/estado\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _-]+)/i);
+
+        const ord = addOrderRecord({
+          client: cliMatch ? cliMatch[1].trim() : current.name,
+          detail: detMatch ? detMatch[1].trim() : cmd,
+          status: stMatch ? stMatch[1].trim() : "Pendiente"
+        });
+        openView("pedidos");
+        appendChat(`Ejecutado: pedido guardado para "${ord.client}" (${ord.detail}) — Estado: ${ord.status}.`, "bot");
+        return;
+      }
+
+      // 3. Eliminar cuenta (MASTER)
+      if (low.includes("eliminar cuenta") || low.includes("borrar cuenta")) {
+        if (!isMaster()) {
+          appendChat("Solo la cuenta general (MASTER) puede eliminar cuentas.", "bot");
+          return;
+        }
+        const targetText = cmd.replace(/^(eliminar|borrar)\s+cuenta\s*(de\s+|usuario\s+)?/i, "").trim();
+        const res = deleteAccountByUsername(targetText);
+        if (!res) {
+          appendChat(`No encontré ninguna cuenta que coincida con "${targetText}".`, "bot");
+        } else if (res.blockedSelf) {
+          appendChat("No podés eliminar tu propia cuenta en uso.", "bot");
+        } else if (res.blockedLastMaster) {
+          appendChat("Debe quedar al menos una cuenta general (MASTER).", "bot");
+        } else {
+          appendChat(`Ejecutado: eliminé la cuenta "${res.username}".`, "bot");
+        }
+        return;
+      }
+
+      // 4. Crear o modificar cuenta (MASTER)
+      if (low.includes("cuenta") || low.includes("usuario") || (low.includes("cliente") && (low.includes("@") || low.includes("clave") || low.includes("crear")))) {
+        if (!isMaster()) {
+          appendChat("Solo la cuenta general (MASTER) puede crear o modificar cuentas.", "bot");
+          return;
+        }
+
+        const emailMatch = cmd.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+        const userMatch = cmd.match(/usuario\s+([^\s]+)/i);
+        const passMatch = cmd.match(/(?:clave|contrase[ñn]a|pass)\s+([^\s]+)/i);
+        const nameMatch = cmd.match(/(?:cuenta\s+cliente|cuenta|cliente|para)\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ._-]+?)(?:\s+(?:usuario|email|correo|clave|pass|rol)|$)/i);
+        const roleMatch = cmd.match(/rol\s+(master|admin|cliente)/i);
+
+        const username = emailMatch
+          ? emailMatch[0]
+          : userMatch
+          ? userMatch[1].trim()
+          : `cliente_${Date.now().toString().slice(-4)}@kryon.local`;
+
+        const rawName = nameMatch ? nameMatch[1].trim() : "";
+        const name = rawName && !rawName.includes("@") ? rawName : username.split("@")[0];
+        const password = passMatch ? passMatch[1].trim() : "Kryon2026";
+        const role = roleMatch && (roleMatch[1].toLowerCase() === "master" || roleMatch[1].toLowerCase() === "admin")
+          ? "MASTER"
+          : "CLIENTE";
+
+        const existingByUser = state.accounts.find((a) => a.username.toLowerCase() === username.toLowerCase());
+        const acc = saveAccount({
+          id: existingByUser ? existingByUser.id : "",
+          name,
+          username,
+          password,
+          role,
+          active: true
+        });
+        openView("cuentas");
+        appendChat(
+          `Ejecutado: cuenta ${existingByUser ? "actualizada" : "creada"}.\n• Nombre: ${acc.name}\n• Usuario: ${acc.username}\n• Clave: ${acc.password}\n• Rol: ${acc.role}`,
+          "bot"
+        );
+        return;
+      }
+
+      // 5. Agregar campo a módulo (MASTER)
+      const addFieldMatch = cmd.match(/(?:agregar|sumar|anadir|añadir)\s+campo\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _/-]+?)\s+(?:a|en|al\s+modulo\s+de?|al\s+módulo\s+de?)\s+(.+)/i);
+      if (addFieldMatch) {
+        if (!isMaster()) {
+          appendChat("Solo la cuenta general (MASTER) puede agregar campos a módulos.", "bot");
+          return;
+        }
+        const fieldName = addFieldMatch[1].trim();
+        const modTarget = addFieldMatch[2].trim();
+        const updated = addFieldToModule(modTarget, fieldName);
+        if (updated) {
+          appendChat(`Ejecutado: agregué el campo "${fieldName}" al módulo "${updated.name}".`, "bot");
+        } else {
+          appendChat(`No encontré un módulo llamado "${modTarget}".`, "bot");
+        }
+        return;
+      }
+
+      // 6. Desactivar o activar módulo (MASTER)
+      if (low.includes("desactivar") || low.includes("activar")) {
+        if (!isMaster()) {
+          appendChat("Solo la cuenta general (MASTER) puede activar o desactivar módulos.", "bot");
+          return;
+        }
+        const active = !low.includes("desactivar");
+        const modName = cmd.replace(/^(desactivar|activar)\s+(el\s+)?(modulo|módulo|estructura)?\s*(de\s+)?/i, "").trim();
+        const mod = setModuleActiveByName(modName, active);
+        if (mod) {
+          appendChat(`Ejecutado: módulo "${mod.name}" ${active ? "activado" : "desactivado"}.`, "bot");
+          return;
+        }
+      }
+
+      // 7. Eliminar módulo (MASTER)
+      if (low.includes("eliminar") || low.includes("borrar")) {
+        if (!isMaster()) {
+          appendChat("Solo la cuenta general (MASTER) puede eliminar módulos.", "bot");
+          return;
+        }
+        const modName = cmd.replace(/^(eliminar|borrar)\s+(el\s+)?(modulo|módulo|estructura)?\s*(de\s+)?/i, "").trim();
+        const removed = deleteModuleByName(modName);
+        if (removed) {
+          appendChat(`Ejecutado: eliminé el módulo "${removed.name}".`, "bot");
+          return;
+        }
+      }
+
+      // 8. Crear / parametrizar módulo (MASTER)
+      if (low.includes("modulo") || low.includes("módulo") || low.includes("estructura") || low.includes("campo") || low.includes("crear")) {
+        if (!isMaster()) {
+          appendChat("Solo la cuenta general (MASTER) puede crear o parametrizar módulos.", "bot");
+          return;
+        }
+        const fieldsMatch = cmd.match(/(?:con\s+campos?|campos?:?|parametros?:?|parámetros:?)\s+(.+)/i);
+        const fields = fieldsMatch
+          ? fieldsMatch[1].split(",").map((s) => s.trim()).filter(Boolean)
+          : ["Cliente", "Referencia", "Cantidad", "Estado"];
+
+        let modName = cmd
+          .replace(/^(crear|crea|generar|genera|armar|armá|modificar|parametrizar)\s+(un\s+|una\s+)?(nuevo\s+|nueva\s+)?(modulo|módulo|estructura)\s*(de\s+)?/i, "")
+          .replace(/(?:con\s+campos?|campos?:?|parametros?:?|parámetros?:?).*/i, "")
+          .trim();
+
+        if (!modName || modName.length < 2) {
+          modName = `Módulo ${state.modules.length + 1}`;
+        }
+        modName = modName.charAt(0).toUpperCase() + modName.slice(1);
+
+        const mod = createOrUpdateModule(modName, fields, true);
+        appendChat(
+          `Ejecutado: módulo "${mod.name}" listo en el menú lateral.\nCampos: ${mod.fields.join(", ")}.`,
+          "bot"
+        );
+        return;
+      }
+
+      // 9. Ayuda
+      appendChat(
+        [
+          "Órdenes disponibles:",
+          "• crear modulo [nombre] con campos [c1, c2, c3]",
+          "• agregar campo [campo] a [nombre modulo]",
+          "• eliminar modulo [nombre]",
+          "• crear cuenta cliente [Nombre] usuario [correo] clave [pass]",
+          "• eliminar cuenta [correo o nombre]",
+          "• pedido cliente [Nombre] detalle [Texto] estado [Pendiente/Entregado]",
+          "• renombrar sistema a [Nuevo Nombre]"
+        ].join("\n"),
+        "bot"
+      );
+    }
+
+    function handleAiFormSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById("aiInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      executeOrder(text);
+    }
+
+    appendChat(
+      "Agente KRYON IA listo. Iniciá sesión con tu cuenta general (MASTER) para crear/editar/eliminar cuentas y módulos."
+    );
+    renderAll();
+  </script>
+</body>
+</html>
