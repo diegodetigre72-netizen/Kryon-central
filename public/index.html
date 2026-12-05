@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KRYON — Comando Central</title>
+  <title>KRYON — Comando Central (Open Service)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
@@ -22,7 +22,6 @@
       --ok: #10b981;
       --warn: #f59e0b;
       --danger: #ef4444;
-      /* Cambiá esta ruta si subís tu imagen del logo a public/logo-kryon.jpg */
       --bg-logo-url: url("/logo-kryon.jpg");
     }
 
@@ -39,18 +38,17 @@
       overflow-x: hidden;
     }
 
-    /* CAPA DE FONDO CON LOGO + AMBIENTE FUTURISTA */
     .bg-backdrop {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.16), transparent 55%),
-        radial-gradient(circle at 80% 75%, rgba(139, 92, 246, 0.16), transparent 55%),
+        radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.18), transparent 55%),
+        radial-gradient(circle at 80% 75%, rgba(139, 92, 246, 0.18), transparent 55%),
         var(--bg-logo-url) center / contain no-repeat,
-        linear-gradient(180deg, #070c18 0%, #0b1428 50%, #060a12 100%);
-      opacity: 0.42;
+        linear-gradient(180deg, #070c18 0%, #0c162b 50%, #060a12 100%);
+      opacity: 0.45;
       filter: saturate(1.25) contrast(1.08);
     }
 
@@ -63,7 +61,7 @@
         linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
         linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
       background-size: 42px 42px;
-      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25));
+      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.25));
     }
 
     .topbar, .login-screen, .layout, .toast {
@@ -71,7 +69,6 @@
       z-index: 5;
     }
 
-    /* TOPBAR + LOGO FUTURISTA */
     .topbar {
       background: linear-gradient(90deg, rgba(7, 11, 20, 0.95) 0%, rgba(17, 28, 54, 0.95) 55%, rgba(8, 16, 32, 0.95) 100%);
       border-bottom: 2px solid var(--accent);
@@ -88,11 +85,7 @@
       backdrop-filter: blur(8px);
     }
 
-    .logo-wrap {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .logo-wrap { display: flex; align-items: center; gap: 14px; }
 
     .kryon-emblem {
       width: 38px;
@@ -157,12 +150,7 @@
       font-weight: 700;
     }
 
-    .topbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .badge {
       font-size: 11px;
@@ -173,42 +161,17 @@
       background: var(--bg-card);
     }
 
-    .badge-ok {
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.14);
-    }
+    .badge-ok { color: #34d399; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.14); }
+    .badge-cyan { color: var(--accent); border-color: rgba(34, 211, 238, 0.45); background: rgba(34, 211, 238, 0.14); }
+    .badge-warn { color: #fbbf24; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); }
+    .badge-master { color: #c4b5fd; border-color: rgba(139, 92, 246, 0.55); background: rgba(139, 92, 246, 0.22); }
 
-    .badge-cyan {
-      color: var(--accent);
-      border-color: rgba(34, 211, 238, 0.45);
-      background: rgba(34, 211, 238, 0.14);
-    }
-
-    .badge-warn {
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.14);
-    }
-
-    .badge-master {
-      color: #c4b5fd;
-      border-color: rgba(139, 92, 246, 0.55);
-      background: rgba(139, 92, 246, 0.22);
-    }
-
-    /* SECCIÓN DE INICIO DE SESIÓN */
-    .login-screen {
-      flex: 1;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-    }
+    .login-screen { flex: 1; display: grid; place-items: center; padding: 24px; }
 
     .login-card {
       width: 100%;
       max-width: 430px;
-      background: rgba(11, 18, 34, 0.88);
+      background: rgba(11, 18, 34, 0.9);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(34, 211, 238, 0.45);
       border-top: 3px solid var(--accent);
@@ -217,13 +180,7 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 24px rgba(34, 211, 238, 0.15);
     }
 
-    .login-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
+    .login-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 
     .login-error {
       margin-top: 10px;
@@ -238,10 +195,9 @@
 
     .login-error.show { display: block; }
 
-    /* LAYOUT 3 COLUMNAS */
     .layout {
       display: none;
-      grid-template-columns: 245px minmax(0, 1fr) 375px;
+      grid-template-columns: 250px minmax(0, 1fr) 380px;
       flex: 1;
       min-height: calc(100vh - 62px);
     }
@@ -249,7 +205,7 @@
     .layout.visible { display: grid; }
 
     @media (max-width: 1160px) {
-      .layout.visible { grid-template-columns: 220px minmax(0, 1fr); }
+      .layout.visible { grid-template-columns: 225px minmax(0, 1fr); }
       .ai-sidebar { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); }
     }
 
@@ -257,7 +213,6 @@
       .layout.visible { grid-template-columns: 1fr; }
     }
 
-    /* MENÚ IZQUIERDO */
     .nav-sidebar {
       background: var(--bg-panel);
       backdrop-filter: blur(8px);
@@ -291,20 +246,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       margin-bottom: 4px;
       transition: all 0.15s ease;
     }
 
-    .nav-btn:hover {
-      background: var(--bg-card);
-      border-color: var(--border);
-    }
-
-    .nav-btn.active {
-      background: rgba(34, 211, 238, 0.14);
-      border-color: rgba(34, 211, 238, 0.5);
-      color: var(--accent);
-    }
+    .nav-btn:hover { background: var(--bg-card); border-color: var(--border); }
+    .nav-btn.active { background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.5); color: var(--accent); }
 
     .pill {
       font-size: 11px;
@@ -313,16 +261,10 @@
       padding: 1px 7px;
       border-radius: 999px;
       color: var(--muted);
+      flex-shrink: 0;
     }
 
-    /* ÁREA CENTRAL */
-    .main-content {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
+    .main-content { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
     .view { display: none; }
     .view.active { display: block; animation: fadeIn 0.2s ease; }
 
@@ -343,48 +285,18 @@
     .card-title { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
     .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
     @media (max-width: 820px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
 
-    .stat-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
+    .stat-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .stat-num { font-size: 22px; font-weight: 900; color: var(--accent); margin-top: 4px; }
 
-    .stat-num {
-      font-size: 22px;
-      font-weight: 900;
-      color: var(--accent);
-      margin-top: 4px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 10px;
-    }
-
-    .field label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
 
     .input, .select {
       background: var(--bg-input);
@@ -396,10 +308,7 @@
       width: 100%;
     }
 
-    .input:focus, .select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
+    .input:focus, .select:focus { outline: none; border-color: var(--accent); }
 
     .btn {
       border: 1px solid transparent;
@@ -422,19 +331,12 @@
     .btn-red { background: var(--danger); color: #ffffff; padding: 5px 9px; font-size: 11px; }
     .btn-ghost { background: var(--bg-card); color: var(--text); border-color: var(--border); }
 
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-top: 10px;
-    }
-
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: var(--bg-card); color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; }
     tr:last-child td { border-bottom: none; }
 
-    /* PANEL DERECHO: AGENTE IA */
     .ai-sidebar {
       background: var(--bg-panel);
       backdrop-filter: blur(8px);
@@ -445,13 +347,7 @@
       gap: 10px;
     }
 
-    .ai-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
+    .ai-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 
     .ai-log {
       background: var(--bg-card);
@@ -466,35 +362,11 @@
       gap: 9px;
     }
 
-    .bubble {
-      padding: 9px 12px;
-      border-radius: 9px;
-      font-size: 12px;
-      line-height: 1.45;
-      white-space: pre-line;
-    }
+    .bubble { padding: 9px 12px; border-radius: 9px; font-size: 12px; line-height: 1.45; white-space: pre-line; }
+    .bubble-bot { background: var(--bg-input); border: 1px solid var(--border); color: var(--text); }
+    .bubble-user { background: rgba(34, 211, 238, 0.18); border: 1px solid rgba(34, 211, 238, 0.45); color: #ffffff; align-self: flex-end; max-width: 90%; font-weight: 600; }
 
-    .bubble-bot {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .bubble-user {
-      background: rgba(34, 211, 238, 0.18);
-      border: 1px solid rgba(34, 211, 238, 0.45);
-      color: #ffffff;
-      align-self: flex-end;
-      max-width: 90%;
-      font-weight: 600;
-    }
-
-    .quick-prompts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; }
     .prompt-chip {
       font-size: 11px;
       padding: 5px 8px;
@@ -505,16 +377,8 @@
       cursor: pointer;
     }
 
-    .prompt-chip:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .ai-form {
-      display: flex;
-      gap: 8px;
-    }
-
+    .prompt-chip:hover { color: var(--accent); border-color: var(--accent); }
+    .ai-form { display: flex; gap: 8px; }
     .muted { color: var(--muted); font-size: 12px; }
 
     .toast {
@@ -551,7 +415,7 @@
       </div>
       <div>
         <div class="brand-name" id="headerBrandName">KRYON</div>
-        <div class="brand-tag">Comando Central &amp; Agente IA</div>
+        <div class="brand-tag">Open Service • Comando Central &amp; Agente IA</div>
       </div>
     </div>
 
@@ -567,7 +431,7 @@
         <h1 class="card-title">Iniciar Sesión</h1>
         <span class="badge badge-master">CUENTA GENERAL</span>
       </div>
-      <p class="card-sub">Ingresá con tu usuario general para administrar cuentas de clientes y crear o modificar módulos.</p>
+      <p class="card-sub">Ingresá con tu usuario general para administrar cuentas, botones del sistema y módulos a medida.</p>
 
       <form id="loginForm" onsubmit="handleLoginSubmit(event)">
         <div class="field">
@@ -589,9 +453,9 @@
   <div class="layout" id="appLayout">
     <aside class="nav-sidebar">
       <div>
-        <div class="nav-label">SISTEMA</div>
+        <div class="nav-label">PANEL DE SISTEMA</div>
         <button class="nav-btn active" data-nav="dashboard" onclick="openView('dashboard')">
-          <span>📊 Panel Principal</span>
+          <span>📊 Panel de Control</span>
         </button>
         <button class="nav-btn" data-nav="cuentas" data-master-only="1" onclick="openView('cuentas')">
           <span>🔑 Gestión de Cuentas</span>
@@ -601,6 +465,7 @@
           <span>📦 Pedidos y Registros</span>
           <span class="pill" id="pillOrders">0</span>
         </button>
+        <div id="customSystemButtons"></div>
       </div>
 
       <div>
@@ -612,11 +477,11 @@
     </aside>
 
     <main class="main-content">
-      <!-- PANEL PRINCIPAL -->
+      <!-- PANEL DE CONTROL -->
       <section class="view active" id="view-dashboard">
         <div class="card">
           <h1 class="card-title" id="dashboardTitle">KRYON Comando Central</h1>
-          <p class="card-sub">Administrá cuentas de clientes, creá o modificá estructuras y módulos con parámetros, y ejecutá órdenes desde el Agente KRYON IA.</p>
+          <p class="card-sub">Modelo Open Service: pedile al Agente KRYON IA módulos, campos o botones del sistema en tus palabras y se construyen al instante con control de deshacer.</p>
 
           <div class="grid-3">
             <div class="stat-box">
@@ -635,13 +500,49 @@
 
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;" id="dashboardQuickActions">
             <button class="btn btn-cyan" data-master-only="1" onclick="openView('cuentas')">+ Crear / Editar Cuentas</button>
-            <button class="btn btn-purple" data-master-only="1" onclick="executeOrder('crear modulo pedidos con campos cliente, producto, cantidad, total, estado')">Crear Módulo Pedidos</button>
+            <button class="btn btn-purple" data-master-only="1" onclick="openView('creador-modulos')">+ Constructor de Módulos</button>
             <button class="btn btn-ghost" onclick="openView('pedidos')">Ver Pedidos</button>
           </div>
         </div>
       </section>
 
-      <!-- GESTIÓN DE CUENTAS (SOLO CUENTA GENERAL / MASTER) -->
+      <!-- CONSTRUCTOR VISUAL DE MÓDULOS -->
+      <section class="view" id="view-creador-modulos">
+        <div class="card">
+          <h2 class="card-title">🛠️ Constructor de Módulos</h2>
+          <p class="card-sub">Creá módulos o botones del panel de sistema desde acá o pidiéndoselo al Agente KRYON IA.</p>
+
+          <form onsubmit="handleManualModuleCreate(event)">
+            <div class="grid-2">
+              <div class="field">
+                <label>Nombre del Módulo *</label>
+                <input class="input" id="manualModName" type="text" placeholder="Ej: Creación, Entregas, Stock" required />
+              </div>
+              <div class="field">
+                <label>Campos (separados por coma)</label>
+                <input class="input" id="manualModFields" type="text" value="Nombre, Detalle, Responsable, Estado" />
+              </div>
+            </div>
+            <button class="btn btn-purple" type="submit">+ Crear Módulo Ahora</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Módulo</th>
+                  <th>Campos</th>
+                  <th>Registros</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="modulesManagerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- GESTIÓN DE CUENTAS (SOLO MASTER) -->
       <section class="view" id="view-cuentas">
         <div class="card">
           <h2 class="card-title" id="accountFormTitle">🔑 Crear Cuenta</h2>
@@ -749,7 +650,7 @@
       <div class="ai-top">
         <div>
           <div style="font-weight:800; font-size:14px;">🤖 AGENTE KRYON IA</div>
-          <div class="muted" style="font-size:11px;">Crea/edita cuentas y módulos según tu rol</div>
+          <div class="muted" style="font-size:11px;">Open Service • Construye módulos, campos y botones</div>
         </div>
         <span class="badge badge-ok">LISTO</span>
       </div>
@@ -757,14 +658,14 @@
       <div class="ai-log" id="aiLog"></div>
 
       <div class="quick-prompts">
-        <button class="prompt-chip" type="button" onclick="setAiInput('crear modulo entregas con campos cliente, direccion, fecha, estado')">+ Módulo Entregas</button>
-        <button class="prompt-chip" type="button" onclick="setAiInput('crear cuenta cliente Mariana Lopez usuario mariana@cliente.com clave 4321')">+ Cuenta Cliente</button>
-        <button class="prompt-chip" type="button" onclick="setAiInput('agregar campo telefono a entregas')">+ Campo a Módulo</button>
-        <button class="prompt-chip" type="button" onclick="setAiInput('comandos')">Comandos</button>
+        <button class="prompt-chip" type="button" onclick="setAiInput('agrega un modulo en el panel de control que se llame creacion')">+ Módulo Creación</button>
+        <button class="prompt-chip" type="button" onclick="setAiInput('en el panel de sistema agrega un boton que se llame creacion de modulos')">+ Botón Creación de Módulos</button>
+        <button class="prompt-chip" type="button" onclick="setAiInput('agregar campo telefono a creacion')">+ Campo a Módulo</button>
+        <button class="prompt-chip" type="button" onclick="setAiInput('deshacer')">Deshacer</button>
       </div>
 
       <form class="ai-form" onsubmit="handleAiFormSubmit(event)">
-        <input class="input" id="aiInput" type="text" placeholder="Escribí una orden para que la IA ejecute..." autocomplete="off" />
+        <input class="input" id="aiInput" type="text" placeholder="Pedí un módulo, campo, botón o cuenta..." autocomplete="off" />
         <button class="btn btn-cyan" type="submit">Ejecutar</button>
       </form>
     </aside>
@@ -773,9 +674,10 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "kryon_comando_master_diegob_v2";
+    const STORAGE_KEY = "kryon_openservice_diegob_v1";
     const MASTER_USER = "diegob";
     const MASTER_PASS = "Caballo2026";
+    let previousSnapshot = null;
 
     function createInitialState() {
       return {
@@ -793,7 +695,8 @@
           }
         ],
         orders: [],
-        modules: []
+        modules: [],
+        systemButtons: []
       };
     }
 
@@ -808,7 +711,7 @@
           ? parsed.accounts
           : createInitialState().accounts;
 
-        const hasDiego = accounts.some((a) => String(a.username || "").toLowerCase() === MASTER_USER);
+        const hasDiego = accounts.some((a) => String(a.username || "").trim().toLowerCase() === MASTER_USER);
         if (!hasDiego) {
           accounts.unshift(createInitialState().accounts[0]);
         }
@@ -819,7 +722,8 @@
           currentUserId: parsed.currentUserId || null,
           accounts,
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-          modules: Array.isArray(parsed.modules) ? parsed.modules : []
+          modules: Array.isArray(parsed.modules) ? parsed.modules : [],
+          systemButtons: Array.isArray(parsed.systemButtons) ? parsed.systemButtons : []
         };
       } catch {
         return createInitialState();
@@ -830,6 +734,33 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {}
+    }
+
+    function pushUndoSnapshot() {
+      previousSnapshot = JSON.stringify({
+        brandName: state.brandName,
+        activeView: state.activeView,
+        accounts: state.accounts,
+        orders: state.orders,
+        modules: state.modules,
+        systemButtons: state.systemButtons
+      });
+    }
+
+    function undoLastChange() {
+      if (!previousSnapshot) return false;
+      const snap = JSON.parse(previousSnapshot);
+      state.brandName = snap.brandName;
+      state.activeView = snap.activeView;
+      state.accounts = snap.accounts;
+      state.orders = snap.orders;
+      state.modules = snap.modules;
+      state.systemButtons = snap.systemButtons;
+      previousSnapshot = null;
+      saveState();
+      renderAll();
+      showToast("Último cambio revertido");
+      return true;
     }
 
     function getCurrentAccount() {
@@ -883,7 +814,6 @@
         (a) => String(a.username || "").trim().toLowerCase() === user && String(a.password || "").trim() === pass
       );
 
-      // Respaldo garantizado para la cuenta general DiegoB / Caballo2026
       if (!found && user === MASTER_USER && pass === MASTER_PASS) {
         found = state.accounts.find((a) => String(a.username || "").trim().toLowerCase() === MASTER_USER);
         if (!found) {
@@ -916,9 +846,7 @@
 
     function handleLoginSubmit(e) {
       if (e) e.preventDefault();
-      const user = document.getElementById("loginUser").value;
-      const pass = document.getElementById("loginPass").value;
-      performLogin(user, pass);
+      performLogin(document.getElementById("loginUser").value, document.getElementById("loginPass").value);
     }
 
     function quickLoginDiegoB() {
@@ -958,12 +886,42 @@
       });
     }
 
+    /* BOTONES DEL PANEL DE SISTEMA */
+    function addSystemButton(label, targetView = "creador-modulos") {
+      if (!isMaster()) return null;
+      pushUndoSnapshot();
+      const cleanLabel = (label || "Creación de Módulos").trim();
+      const exists = state.systemButtons.find((b) => b.label.toLowerCase() === cleanLabel.toLowerCase());
+      if (exists) {
+        exists.targetView = targetView;
+        saveState();
+        renderAll();
+        return exists;
+      }
+      const btn = { id: uid("sbtn"), label: cleanLabel, targetView };
+      state.systemButtons.push(btn);
+      saveState();
+      renderAll();
+      showToast(`Botón "${cleanLabel}" agregado al panel de sistema`);
+      return btn;
+    }
+
+    function deleteSystemButton(id) {
+      if (!isMaster()) return;
+      pushUndoSnapshot();
+      state.systemButtons = state.systemButtons.filter((b) => b.id !== id);
+      saveState();
+      renderAll();
+      showToast("Botón eliminado");
+    }
+
     /* CUENTAS */
     function saveAccount({ id = "", name, username, password, role = "CLIENTE", active = true }) {
       if (!isMaster()) {
         showToast("Acción restringida a la cuenta general (MASTER)");
         return null;
       }
+      pushUndoSnapshot();
 
       const cleanUser = (username || `cliente_${Date.now().toString().slice(-4)}@kryon.local`).trim();
       const cleanName = (name || cleanUser.split("@")[0] || "Cliente").trim();
@@ -984,15 +942,7 @@
         return existing;
       }
 
-      const acc = {
-        id: uid("acc"),
-        name: cleanName,
-        username: cleanUser,
-        password: cleanPass,
-        role: cleanRole,
-        active: Boolean(active)
-      };
-
+      const acc = { id: uid("acc"), name: cleanName, username: cleanUser, password: cleanPass, role: cleanRole, active: Boolean(active) };
       state.accounts.push(acc);
       saveState();
       renderAll();
@@ -1002,10 +952,7 @@
 
     function handleSaveAccountForm(e) {
       e.preventDefault();
-      if (!isMaster()) {
-        showToast("Solo la cuenta general puede crear o editar cuentas");
-        return;
-      }
+      if (!isMaster()) return;
       const id = document.getElementById("editAccountId").value.trim();
       saveAccount({
         id,
@@ -1050,6 +997,7 @@
         showToast("No podés pausar tu propia sesión activa");
         return;
       }
+      pushUndoSnapshot();
       acc.active = !acc.active;
       saveState();
       renderAll();
@@ -1069,6 +1017,7 @@
         showToast("Debe existir al menos una cuenta general (MASTER)");
         return;
       }
+      pushUndoSnapshot();
       state.accounts = state.accounts.filter((a) => a.id !== id);
       saveState();
       renderAll();
@@ -1086,6 +1035,7 @@
       const mastersCount = state.accounts.filter((a) => a.role === "MASTER").length;
       if (target.role === "MASTER" && mastersCount <= 1) return { blockedLastMaster: true };
 
+      pushUndoSnapshot();
       state.accounts = state.accounts.filter((a) => a.id !== target.id);
       saveState();
       renderAll();
@@ -1095,6 +1045,7 @@
 
     /* PEDIDOS */
     function addOrderRecord({ client, detail, status = "Pendiente" }) {
+      pushUndoSnapshot();
       const order = {
         id: uid("ord"),
         client: (client || "General").trim(),
@@ -1121,15 +1072,16 @@
     function cycleOrderStatus(id) {
       const ord = state.orders.find((o) => o.id === id);
       if (!ord) return;
+      pushUndoSnapshot();
       const flow = ["Pendiente", "En preparación", "Entregado"];
-      const idx = flow.indexOf(ord.status);
-      ord.status = flow[(idx + 1) % flow.length];
+      ord.status = flow[(flow.indexOf(ord.status) + 1) % flow.length];
       saveState();
       renderAll();
       showToast(`Estado: ${ord.status}`);
     }
 
     function deleteOrderRecord(id) {
+      pushUndoSnapshot();
       state.orders = state.orders.filter((o) => o.id !== id);
       saveState();
       renderAll();
@@ -1142,13 +1094,14 @@
         showToast("Solo la cuenta general (MASTER) puede crear o modificar módulos");
         return null;
       }
+      pushUndoSnapshot();
 
       const cleanName = (name || "Módulo Nuevo").trim();
       const parsedFields = (Array.isArray(fields) ? fields : String(fields || "").split(","))
         .map((f) => f.trim())
         .filter(Boolean);
 
-      const finalFields = parsedFields.length ? parsedFields : ["Referencia", "Cliente", "Cantidad", "Estado"];
+      const finalFields = parsedFields.length ? parsedFields : ["Nombre", "Detalle", "Responsable", "Estado"];
 
       const existing = state.modules.find((m) => m.name.toLowerCase() === cleanName.toLowerCase());
       if (existing) {
@@ -1161,14 +1114,7 @@
         return existing;
       }
 
-      const mod = {
-        id: uid("mod"),
-        name: cleanName,
-        fields: finalFields,
-        active,
-        rows: []
-      };
-
+      const mod = { id: uid("mod"), name: cleanName, fields: finalFields, active, rows: [] };
       state.modules.push(mod);
       saveState();
       renderAll();
@@ -1177,12 +1123,18 @@
       return mod;
     }
 
-    function addFieldToModule(moduleTargetName, fieldName) {
-      if (!isMaster()) {
-        showToast("Solo la cuenta general (MASTER) puede modificar módulos");
-        return null;
-      }
+    function handleManualModuleCreate(e) {
+      e.preventDefault();
+      createOrUpdateModule(
+        document.getElementById("manualModName").value,
+        document.getElementById("manualModFields").value,
+        true
+      );
+      e.target.reset();
+    }
 
+    function addFieldToModule(moduleTargetName, fieldName) {
+      if (!isMaster()) return null;
       const cleanField = (fieldName || "").trim();
       if (!cleanField) return null;
 
@@ -1190,6 +1142,7 @@
       const mod = state.modules.find((m) => m.name.toLowerCase().includes(targetLow)) || state.modules[state.modules.length - 1];
       if (!mod) return null;
 
+      pushUndoSnapshot();
       if (!mod.fields.some((f) => f.toLowerCase() === cleanField.toLowerCase())) {
         mod.fields.push(cleanField);
         saveState();
@@ -1205,10 +1158,9 @@
       const low = (name || "").trim().toLowerCase();
       const mod = state.modules.find((m) => m.name.toLowerCase().includes(low));
       if (!mod) return null;
+      pushUndoSnapshot();
       mod.active = active;
-      if (!active && state.activeView === mod.id) {
-        state.activeView = "dashboard";
-      }
+      if (!active && state.activeView === mod.id) state.activeView = "dashboard";
       saveState();
       renderAll();
       openView(state.activeView);
@@ -1221,6 +1173,7 @@
       const low = (nameOrId || "").trim().toLowerCase();
       const idx = state.modules.findIndex((m) => m.id === nameOrId || m.name.toLowerCase().includes(low));
       if (idx === -1) return null;
+      pushUndoSnapshot();
       const [removed] = state.modules.splice(idx, 1);
       if (state.activeView === removed.id) state.activeView = "dashboard";
       saveState();
@@ -1234,6 +1187,7 @@
       e.preventDefault();
       const mod = state.modules.find((m) => m.id === modId);
       if (!mod) return;
+      pushUndoSnapshot();
 
       const record = {};
       mod.fields.forEach((field, i) => {
@@ -1250,9 +1204,21 @@
     }
 
     function renderDynamicModules() {
+      const sysBtnsEl = document.getElementById("customSystemButtons");
       const navList = document.getElementById("customNavList");
       const container = document.getElementById("dynamicViewsContainer");
+      const mgrBody = document.getElementById("modulesManagerBody");
       const master = isMaster();
+
+      sysBtnsEl.innerHTML = state.systemButtons
+        .map(
+          (b) => `
+          <button class="nav-btn" data-nav="${esc(b.targetView)}" onclick="openView('${esc(b.targetView)}')">
+            <span>🎛️ ${esc(b.label)}</span>
+          </button>
+        `
+        )
+        .join("");
 
       const visibleModules = state.modules.filter((m) => m.active || master);
       navList.innerHTML = visibleModules.length
@@ -1267,6 +1233,26 @@
             )
             .join("")
         : '<div class="muted" style="padding:4px 8px;">Sin módulos disponibles.</div>';
+
+      if (mgrBody) {
+        mgrBody.innerHTML = state.modules.length
+          ? state.modules
+              .map(
+                (m) => `
+                <tr>
+                  <td><strong>${esc(m.name)}</strong></td>
+                  <td>${m.fields.map((f) => esc(f)).join(", ")}</td>
+                  <td>${m.rows.length}</td>
+                  <td style="display:flex; gap:5px; flex-wrap:wrap;">
+                    <button class="btn btn-ghost" style="padding:5px 9px; font-size:11px;" onclick="openView('${esc(m.id)}')">Abrir</button>
+                    <button class="btn btn-red" onclick="deleteModuleByName('${esc(m.id)}')">Eliminar</button>
+                  </td>
+                </tr>
+              `
+              )
+              .join("")
+          : '<tr><td colspan="4" class="muted">Todavía no creaste módulos.</td></tr>';
+      }
 
       container.innerHTML = state.modules
         .map((m) => {
@@ -1309,7 +1295,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
                   <div>
                     <h2 class="card-title">⚡ ${esc(m.name)}</h2>
-                    <p class="card-sub">Campos parametrizados: ${m.fields.map((f) => esc(f)).join(", ")} • Estado: ${m.active ? "Activo" : "Inactivo"}</p>
+                    <p class="card-sub">Campos: ${m.fields.map((f) => esc(f)).join(", ")} • Estado: ${m.active ? "Activo" : "Inactivo"}</p>
                   </div>
                   ${adminControls}
                 </div>
@@ -1332,7 +1318,6 @@
         .join("");
     }
 
-    /* RENDER GLOBAL */
     function renderAll() {
       const current = getCurrentAccount();
       const loginScreen = document.getElementById("loginScreen");
@@ -1341,7 +1326,7 @@
 
       document.getElementById("headerBrandName").textContent = state.brandName || "KRYON";
       document.getElementById("dashboardTitle").textContent = `${state.brandName || "KRYON"} Comando Central`;
-      document.title = `${state.brandName || "KRYON"} — Comando Central`;
+      document.title = `${state.brandName || "KRYON"} — Open Service`;
 
       if (!current) {
         loginScreen.style.display = "grid";
@@ -1357,6 +1342,7 @@
       topbarActions.innerHTML = `
         <span class="badge badge-ok">● Activo</span>
         <span class="badge ${roleClass}">${esc(current.username)} (${esc(current.role)})</span>
+        ${previousSnapshot ? '<button class="btn btn-ghost" onclick="undoLastChange()">↩ Deshacer</button>' : ""}
         ${current.role === "MASTER" ? '<button class="btn btn-ghost" onclick="exportBackup()">Exportar JSON</button>' : ""}
         <button class="btn btn-ghost" onclick="logoutSession()">Cerrar sesión</button>
       `;
@@ -1369,7 +1355,6 @@
       document.getElementById("statModules").textContent = state.modules.length;
       document.getElementById("statAccounts").textContent = state.accounts.length;
       document.getElementById("statOrders").textContent = state.orders.length + modRowsCount;
-
       document.getElementById("pillAccounts").textContent = state.accounts.length;
       document.getElementById("pillOrders").textContent = state.orders.length;
 
@@ -1424,13 +1409,13 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `kryon-master-${Date.now()}.json`;
+      a.download = `kryon-openservice-${Date.now()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("JSON exportado");
     }
 
-    /* MOTOR EJECUTOR DE ÓRDENES DEL AGENTE IA */
+    /* AGENTE KRYON IA — INTÉRPRETE OPEN SERVICE */
     function appendChat(text, role = "bot") {
       const log = document.getElementById("aiLog");
       const div = document.createElement("div");
@@ -1446,6 +1431,18 @@
       inp.focus();
     }
 
+    function extractCleanName(cmd) {
+      // Prioriza "que se llame X", "llamado X", "denominado X"
+      const namedMatch = cmd.match(/(?:que\s+se\s+llame|llamad[oa]|denominad[oa])\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _-]+)/i);
+      if (namedMatch) {
+        return namedMatch[1].replace(/(?:con\s+campos?|campos?:?|parametros?:?|parámetros?:?).*/i, "").trim();
+      }
+      return cmd
+        .replace(/^(?:crear|crea|generar|genera|armar|armá|agregar|agrega|sumar|suma|modificar|parametrizar)\s+(?:un\s+|una\s+|el\s+|la\s+)?(?:nuevo\s+|nueva\s+)?(?:modulo|módulo|estructura|boton|botón)\s*(?:en\s+el\s+panel\s+(?:de\s+)?(?:control|sistema)\s*)?(?:de\s+|para\s+)?/i, "")
+        .replace(/(?:con\s+campos?|campos?:?|parametros?:?|parámetros?:?).*/i, "")
+        .trim();
+    }
+
     function executeOrder(rawCommand) {
       const cmd = String(rawCommand || "").trim();
       if (!cmd) return;
@@ -1459,62 +1456,58 @@
 
       const low = cmd.toLowerCase();
 
-      // 1. Renombrar sistema (MASTER)
-      const brandMatch = cmd.match(/(?:renombrar sistema a|cambiar nombre a|poner titulo)\s+(.+)/i);
-      if (brandMatch) {
-        if (!isMaster()) {
-          appendChat("Solo la cuenta general (MASTER) puede cambiar el nombre del sistema.", "bot");
-          return;
+      // Deshacer último cambio
+      if (low === "deshacer" || low === "undo" || low.includes("revertir")) {
+        if (undoLastChange()) {
+          appendChat("Listo: revertí el último cambio estructural.", "bot");
+        } else {
+          appendChat("No hay cambios recientes para deshacer.", "bot");
         }
-        state.brandName = brandMatch[1].trim();
-        saveState();
-        renderAll();
-        appendChat(`Ejecutado: el nombre del sistema ahora es "${state.brandName}".`, "bot");
         return;
       }
 
-      // 2. Registrar pedido
+      // 1. Renombrar sistema
+      const brandMatch = cmd.match(/(?:renombrar sistema a|cambiar nombre a|poner titulo)\s+(.+)/i);
+      if (brandMatch) {
+        if (!isMaster()) return appendChat("Solo la cuenta general (MASTER) puede cambiar el nombre.", "bot");
+        pushUndoSnapshot();
+        state.brandName = brandMatch[1].trim();
+        saveState();
+        renderAll();
+        appendChat(`Ejecutado: el sistema ahora se llama "${state.brandName}".`, "bot");
+        return;
+      }
+
+      // 2. Pedido rápido
       if ((low.includes("pedido") || low.includes("orden")) && !low.includes("modulo") && !low.includes("módulo")) {
         const cliMatch = cmd.match(/(?:cliente|para)\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ._-]+?)(?:\s+(?:detalle|por|pedido|estado)|$)/i);
         const detMatch = cmd.match(/(?:detalle|por|pedido)\s+(.+?)(?:\s+estado\s+[^\s]+|$)/i);
         const stMatch = cmd.match(/estado\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _-]+)/i);
-
         const ord = addOrderRecord({
           client: cliMatch ? cliMatch[1].trim() : current.name,
           detail: detMatch ? detMatch[1].trim() : cmd,
           status: stMatch ? stMatch[1].trim() : "Pendiente"
         });
         openView("pedidos");
-        appendChat(`Ejecutado: pedido guardado para "${ord.client}" (${ord.detail}) — Estado: ${ord.status}.`, "bot");
+        appendChat(`Ejecutado: pedido guardado para "${ord.client}" (${ord.detail}).`, "bot");
         return;
       }
 
-      // 3. Eliminar cuenta (MASTER)
+      // 3. Eliminar cuenta
       if (low.includes("eliminar cuenta") || low.includes("borrar cuenta")) {
-        if (!isMaster()) {
-          appendChat("Solo la cuenta general (MASTER) puede eliminar cuentas.", "bot");
-          return;
-        }
+        if (!isMaster()) return appendChat("Solo la cuenta general (MASTER) puede eliminar cuentas.", "bot");
         const targetText = cmd.replace(/^(eliminar|borrar)\s+cuenta\s*(de\s+|usuario\s+)?/i, "").trim();
         const res = deleteAccountByUsername(targetText);
-        if (!res) {
-          appendChat(`No encontré ninguna cuenta que coincida con "${targetText}".`, "bot");
-        } else if (res.blockedSelf) {
-          appendChat("No podés eliminar tu propia cuenta en uso.", "bot");
-        } else if (res.blockedLastMaster) {
-          appendChat("Debe quedar al menos una cuenta general (MASTER).", "bot");
-        } else {
-          appendChat(`Ejecutado: eliminé la cuenta "${res.username}".`, "bot");
-        }
+        if (!res) appendChat(`No encontré ninguna cuenta que coincida con "${targetText}".`, "bot");
+        else if (res.blockedSelf) appendChat("No podés eliminar tu propia cuenta en uso.", "bot");
+        else if (res.blockedLastMaster) appendChat("Debe quedar al menos una cuenta general (MASTER).", "bot");
+        else appendChat(`Ejecutado: eliminé la cuenta "${res.username}".`, "bot");
         return;
       }
 
-      // 4. Crear o modificar cuenta (MASTER)
+      // 4. Crear / editar cuenta
       if (low.includes("cuenta") || low.includes("usuario") || (low.includes("cliente") && (low.includes("@") || low.includes("clave") || low.includes("crear")))) {
-        if (!isMaster()) {
-          appendChat("Solo la cuenta general (MASTER) puede crear o modificar cuentas.", "bot");
-          return;
-        }
+        if (!isMaster()) return appendChat("Solo la cuenta general (MASTER) puede crear o editar cuentas.", "bot");
 
         const emailMatch = cmd.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
         const userMatch = cmd.match(/usuario\s+([^\s]+)/i);
@@ -1522,123 +1515,79 @@
         const nameMatch = cmd.match(/(?:cuenta\s+cliente|cuenta|cliente|para)\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ._-]+?)(?:\s+(?:usuario|email|correo|clave|pass|rol)|$)/i);
         const roleMatch = cmd.match(/rol\s+(master|admin|cliente)/i);
 
-        const username = emailMatch
-          ? emailMatch[0]
-          : userMatch
-          ? userMatch[1].trim()
-          : `cliente_${Date.now().toString().slice(-4)}@kryon.local`;
-
+        const username = emailMatch ? emailMatch[0] : userMatch ? userMatch[1].trim() : `cliente_${Date.now().toString().slice(-4)}@kryon.local`;
         const rawName = nameMatch ? nameMatch[1].trim() : "";
         const name = rawName && !rawName.includes("@") ? rawName : username.split("@")[0];
         const password = passMatch ? passMatch[1].trim() : "Kryon2026";
-        const role = roleMatch && (roleMatch[1].toLowerCase() === "master" || roleMatch[1].toLowerCase() === "admin")
-          ? "MASTER"
-          : "CLIENTE";
+        const role = roleMatch && (roleMatch[1].toLowerCase() === "master" || roleMatch[1].toLowerCase() === "admin") ? "MASTER" : "CLIENTE";
 
         const existingByUser = state.accounts.find((a) => a.username.toLowerCase() === username.toLowerCase());
-        const acc = saveAccount({
-          id: existingByUser ? existingByUser.id : "",
-          name,
-          username,
-          password,
-          role,
-          active: true
-        });
+        const acc = saveAccount({ id: existingByUser ? existingByUser.id : "", name, username, password, role, active: true });
         openView("cuentas");
+        appendChat(`Ejecutado: cuenta ${existingByUser ? "actualizada" : "creada"} (${acc.username} • ${acc.role}).`, "bot");
+        return;
+      }
+
+      // 5. Agregar campo a módulo
+      const addFieldMatch = cmd.match(/(?:agregar|sumar|anadir|añadir)\s+campo\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _/-]+?)\s+(?:a|en|al\s+modulo\s+de?|al\s+módulo\s+de?)\s+(.+)/i);
+      if (addFieldMatch) {
+        if (!isMaster()) return appendChat("Solo la cuenta general (MASTER) puede agregar campos.", "bot");
+        const updated = addFieldToModule(addFieldMatch[2].trim(), addFieldMatch[1].trim());
         appendChat(
-          `Ejecutado: cuenta ${existingByUser ? "actualizada" : "creada"}.\n• Nombre: ${acc.name}\n• Usuario: ${acc.username}\n• Clave: ${acc.password}\n• Rol: ${acc.role}`,
+          updated ? `Ejecutado: agregué el campo "${addFieldMatch[1].trim()}" a "${updated.name}".` : `No encontré el módulo "${addFieldMatch[2].trim()}".`,
           "bot"
         );
         return;
       }
 
-      // 5. Agregar campo a módulo (MASTER)
-      const addFieldMatch = cmd.match(/(?:agregar|sumar|anadir|añadir)\s+campo\s+([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _/-]+?)\s+(?:a|en|al\s+modulo\s+de?|al\s+módulo\s+de?)\s+(.+)/i);
-      if (addFieldMatch) {
-        if (!isMaster()) {
-          appendChat("Solo la cuenta general (MASTER) puede agregar campos a módulos.", "bot");
-          return;
-        }
-        const fieldName = addFieldMatch[1].trim();
-        const modTarget = addFieldMatch[2].trim();
-        const updated = addFieldToModule(modTarget, fieldName);
-        if (updated) {
-          appendChat(`Ejecutado: agregué el campo "${fieldName}" al módulo "${updated.name}".`, "bot");
-        } else {
-          appendChat(`No encontré un módulo llamado "${modTarget}".`, "bot");
-        }
+      // 6. Agregar botón al panel de sistema
+      if ((low.includes("boton") || low.includes("botón")) && (low.includes("agregar") || low.includes("agrega") || low.includes("crear") || low.includes("crea") || low.includes("sumar"))) {
+        if (!isMaster()) return appendChat("Solo la cuenta general (MASTER) puede agregar botones al sistema.", "bot");
+        let label = extractCleanName(cmd);
+        if (!label || label.length < 2) label = "Creación de Módulos";
+        label = label.charAt(0).toUpperCase() + label.slice(1);
+        const btn = addSystemButton(label, "creador-modulos");
+        openView("creador-modulos");
+        appendChat(`Ejecutado: agregué el botón "${btn.label}" en el panel de sistema.`, "bot");
         return;
       }
 
-      // 6. Desactivar o activar módulo (MASTER)
-      if (low.includes("desactivar") || low.includes("activar")) {
-        if (!isMaster()) {
-          appendChat("Solo la cuenta general (MASTER) puede activar o desactivar módulos.", "bot");
-          return;
-        }
-        const active = !low.includes("desactivar");
-        const modName = cmd.replace(/^(desactivar|activar)\s+(el\s+)?(modulo|módulo|estructura)?\s*(de\s+)?/i, "").trim();
-        const mod = setModuleActiveByName(modName, active);
-        if (mod) {
-          appendChat(`Ejecutado: módulo "${mod.name}" ${active ? "activado" : "desactivado"}.`, "bot");
-          return;
-        }
-      }
-
-      // 7. Eliminar módulo (MASTER)
+      // 7. Eliminar módulo
       if (low.includes("eliminar") || low.includes("borrar")) {
-        if (!isMaster()) {
-          appendChat("Solo la cuenta general (MASTER) puede eliminar módulos.", "bot");
-          return;
-        }
+        if (!isMaster()) return appendChat("Solo la cuenta general (MASTER) puede eliminar módulos.", "bot");
         const modName = cmd.replace(/^(eliminar|borrar)\s+(el\s+)?(modulo|módulo|estructura)?\s*(de\s+)?/i, "").trim();
         const removed = deleteModuleByName(modName);
-        if (removed) {
-          appendChat(`Ejecutado: eliminé el módulo "${removed.name}".`, "bot");
-          return;
-        }
+        appendChat(removed ? `Ejecutado: eliminé el módulo "${removed.name}".` : `No encontré el módulo "${modName}".`, "bot");
+        return;
       }
 
-      // 8. Crear / parametrizar módulo (MASTER)
-      if (low.includes("modulo") || low.includes("módulo") || low.includes("estructura") || low.includes("campo") || low.includes("crear")) {
-        if (!isMaster()) {
-          appendChat("Solo la cuenta general (MASTER) puede crear o parametrizar módulos.", "bot");
-          return;
-        }
+      // 8. Crear / parametrizar módulo
+      if (low.includes("modulo") || low.includes("módulo") || low.includes("estructura") || low.includes("crear") || low.includes("agrega")) {
+        if (!isMaster()) return appendChat("Solo la cuenta general (MASTER) puede crear módulos.", "bot");
         const fieldsMatch = cmd.match(/(?:con\s+campos?|campos?:?|parametros?:?|parámetros:?)\s+(.+)/i);
         const fields = fieldsMatch
           ? fieldsMatch[1].split(",").map((s) => s.trim()).filter(Boolean)
-          : ["Cliente", "Referencia", "Cantidad", "Estado"];
+          : ["Nombre", "Detalle", "Responsable", "Estado"];
 
-        let modName = cmd
-          .replace(/^(crear|crea|generar|genera|armar|armá|modificar|parametrizar)\s+(un\s+|una\s+)?(nuevo\s+|nueva\s+)?(modulo|módulo|estructura)\s*(de\s+)?/i, "")
-          .replace(/(?:con\s+campos?|campos?:?|parametros?:?|parámetros?:?).*/i, "")
-          .trim();
-
-        if (!modName || modName.length < 2) {
-          modName = `Módulo ${state.modules.length + 1}`;
-        }
+        let modName = extractCleanName(cmd);
+        if (!modName || modName.length < 2) modName = `Módulo ${state.modules.length + 1}`;
         modName = modName.charAt(0).toUpperCase() + modName.slice(1);
 
         const mod = createOrUpdateModule(modName, fields, true);
-        appendChat(
-          `Ejecutado: módulo "${mod.name}" listo en el menú lateral.\nCampos: ${mod.fields.join(", ")}.`,
-          "bot"
-        );
+        appendChat(`Ejecutado: módulo "${mod.name}" creado con campos: ${mod.fields.join(", ")}.`, "bot");
         return;
       }
 
-      // 9. Ayuda
       appendChat(
         [
-          "Órdenes disponibles:",
+          "Órdenes Open Service:",
+          "• agrega un modulo en el panel de control que se llame [nombre]",
+          "• en el panel de sistema agrega un boton que se llame [nombre]",
           "• crear modulo [nombre] con campos [c1, c2, c3]",
-          "• agregar campo [campo] a [nombre modulo]",
+          "• agregar campo [campo] a [modulo]",
           "• eliminar modulo [nombre]",
           "• crear cuenta cliente [Nombre] usuario [correo] clave [pass]",
-          "• eliminar cuenta [correo o nombre]",
-          "• pedido cliente [Nombre] detalle [Texto] estado [Pendiente/Entregado]",
-          "• renombrar sistema a [Nuevo Nombre]"
+          "• deshacer"
         ].join("\n"),
         "bot"
       );
@@ -1653,10 +1602,10 @@
       executeOrder(text);
     }
 
-    appendChat(
-      "Agente KRYON IA listo. Iniciá sesión con tu cuenta general (MASTER) para crear/editar/eliminar cuentas y módulos."
-    );
+    appendChat("Agente KRYON IA (Open Service) listo. Pedí módulos, botones o campos en lenguaje natural.");
     renderAll();
   </script>
 </body>
 </html>
+
+   
