@@ -41,9 +41,24 @@
       <div class="flex flex-col items-center mb-8">
         <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20 mb-3">
           <div class="w-full h-full bg-kryon-bg rounded-[14px] flex items-center justify-center">
-            <svg class="w-8 h-8 text-cyan-400" viewBox="0 0 32 32" fill="none">
-              <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" stroke="currentColor" stroke-width="2.2" fill="rgba(6,182,212,0.12)"/>
-              <path d="M11 9.5V22.5M11 16L21 9.5M15 13.5L21.5 22.5" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg class="w-10 h-10 text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.65)]" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="kryonRingGrad1" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22d3ee"/>
+                  <stop offset="55%" stop-color="#818cf8"/>
+                  <stop offset="100%" stop-color="#e879f9"/>
+                </linearGradient>
+                <linearGradient id="kryonCoreGrad1" x1="14" y1="10" x2="34" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#67e8f9"/>
+                  <stop offset="100%" stop-color="#6366f1"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="24" cy="24" rx="20" ry="9.5" transform="rotate(-28 24 24)" stroke="url(#kryonRingGrad1)" stroke-width="1.6" stroke-dasharray="6 3"/>
+              <polygon points="24,5 40.5,14.5 40.5,33.5 24,43 7.5,33.5 7.5,14.5" stroke="url(#kryonRingGrad1)" stroke-width="2.2" fill="rgba(14,165,233,0.10)"/>
+              <path d="M16.5 14V34M16.5 24.5L31.5 13.5M22.5 20.5L32.5 34" stroke="url(#kryonCoreGrad1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="31.5" cy="13.5" r="2.6" fill="#22d3ee"/>
+              <circle cx="32.5" cy="34" r="2.6" fill="#c084fc"/>
+              <circle cx="16.5" cy="24.5" r="2.2" fill="#f0abfc"/>
             </svg>
           </div>
         </div>
@@ -88,10 +103,24 @@
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 p-0.5">
             <div class="w-full h-full bg-kryon-bg rounded-[10px] flex items-center justify-center">
-              <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 32 32" fill="none">
-                <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" stroke="currentColor" stroke-width="2.4" fill="rgba(6,182,212,0.15)"/>
-                <path d="M11 9.5V22.5M11 16L21 9.5M15 13.5L21.5 22.5" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+              <svg class="w-6 h-6 text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.6)]" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="kryonRingGrad2" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22d3ee"/>
+                  <stop offset="55%" stop-color="#818cf8"/>
+                  <stop offset="100%" stop-color="#e879f9"/>
+                </linearGradient>
+                <linearGradient id="kryonCoreGrad2" x1="14" y1="10" x2="34" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#67e8f9"/>
+                  <stop offset="100%" stop-color="#6366f1"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="24" cy="24" rx="20" ry="9.5" transform="rotate(-28 24 24)" stroke="url(#kryonRingGrad2)" stroke-width="1.8" stroke-dasharray="6 3"/>
+              <polygon points="24,5 40.5,14.5 40.5,33.5 24,43 7.5,33.5 7.5,14.5" stroke="url(#kryonRingGrad2)" stroke-width="2.4" fill="rgba(14,165,233,0.12)"/>
+              <path d="M16.5 14V34M16.5 24.5L31.5 13.5M22.5 20.5L32.5 34" stroke="url(#kryonCoreGrad2)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="31.5" cy="13.5" r="2.8" fill="#22d3ee"/>
+              <circle cx="32.5" cy="34" r="2.8" fill="#c084fc"/>
+            </svg>
             </div>
           </div>
           <div>
@@ -148,15 +177,41 @@
 
         <!-- PANEL AGENTE ARQUITECTO IA (OPEN SERVICE) -->
         <aside id="agent-drawer" class="w-full sm:w-96 bg-kryon-surface border-l border-kryon-border flex flex-col shrink-0">
-          <div class="p-4 border-b border-kryon-border flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                Open Service · Arquitecto IA
-              </h3>
-              <p class="text-[11px] text-slate-400">Creá módulos, campos, reportes, cuentas o usuarios</p>
+          <div class="p-3.5 border-b border-kryon-border bg-gradient-to-r from-cyan-950/35 via-kryon-surface to-indigo-950/30 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <svg class="w-11 h-11 shrink-0 drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="visAura" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <radialGradient id="visFaceGlow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" stroke="url(#visAura)" stroke-width="2" stroke-dasharray="10 4"/>
+  <circle cx="32" cy="32" r="24" fill="url(#visFaceGlow)" stroke="rgba(34,211,238,0.35)" stroke-width="1.2"/>
+  <!-- Holographic Visor & Neural Core -->
+  <path d="M18 28C18 20.5 24.2 15 32 15C39.8 15 46 20.5 46 28V35C46 42.2 39.8 47.5 32 47.5C24.2 47.5 18 42.2 18 35V28Z" fill="rgba(15,23,42,0.85)" stroke="url(#visAura)" stroke-width="1.6"/>
+  <rect x="21" y="25.5" width="22" height="7.5" rx="3.75" fill="rgba(6,182,212,0.14)" stroke="#22d3ee" stroke-width="1.2"/>
+  <circle id="vis-eye-left" cx="27" cy="29.25" r="2.1" fill="#67e8f9"/>
+  <circle id="vis-eye-right" cx="37" cy="29.25" r="2.1" fill="#c084fc"/>
+  <!-- Equalizer / Voice Wave -->
+  <path d="M25 39.5H27.5M29.5 38V41M32 37V42M34.5 38V41M37 39.5H39.5" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Shoulder / Holo Collar -->
+  <path d="M16 54.5C19.5 50.5 25.2 48.5 32 48.5C38.8 48.5 44.5 50.5 48 54.5" stroke="url(#visAura)" stroke-width="2" stroke-linecap="round"/>
+</svg>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="assistant-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                  <h3 class="text-sm font-bold text-white truncate">KRYON · Asistente Visual</h3>
+                </div>
+                <p id="assistant-status-text" class="text-[11px] text-cyan-300/90 truncate">Listo para resolver y armar herramientas</p>
+              </div>
             </div>
-            <button id="close-agent-btn" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
+            <button id="close-agent-btn" class="text-slate-400 hover:text-white text-sm px-2 py-1 shrink-0">✕</button>
           </div>
 
           <div id="agent-chat-log" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>
@@ -174,6 +229,9 @@
             </button>
             <button type="button" data-prompt="Generá un reporte de ventas y stock del cliente actual" class="agent-chip text-[11px] px-2 py-1 rounded bg-kryon-card hover:border-cyan-400 border border-kryon-border text-slate-300 transition">
               + Reporte propio
+            </button>
+            <button type="button" data-prompt="Armá una herramienta de Diagnóstico y Resolución de Problemas con campos Problema, Impacto, Plan de Acción, Responsable y Estado" class="agent-chip text-[11px] px-2 py-1 rounded bg-indigo-950/60 hover:border-indigo-400 border border-indigo-500/40 text-indigo-200 transition">
+              ✦ Herramienta Resolución
             </button>
           </div>
 
@@ -764,6 +822,177 @@
       }
     }
 
+    // ==================== CONFIGURACIÓN MOTOR IA GRATUITO ====================
+    const AI_SETTINGS_KEY = "kryon_ai_motor_v1";
+
+    const DEFAULT_AI_CONFIG = {
+      provider: "openrouter_free", // "openrouter_free" | "pollinations" | "local_only"
+      openRouterKey: "",
+      systemPrompt: `Sos el Arquitecto IA de KRYON Open Server (Nexo ERP, Racha CRM y Open Service).
+Tu misión es entender instrucciones complejas en lenguaje natural, responder con claridad y criterio operativo, y devolver SIEMPRE un JSON válido con acciones estructuradas para modificar la estructura del sistema.
+
+Formato obligatorio de respuesta (JSON puro, sin markdown extra si es posible):
+{
+  "reply": "Explicación clara, directa y útil en español rioplatense/neutro.",
+  "actions": [
+    {
+      "type": "create_module",
+      "id": "slug_unico",
+      "pillar": "Nexo ERP" | "Racha CRM" | "Open Service",
+      "name": "Nombre del módulo",
+      "description": "Descripción breve",
+      "fields": ["Campo1", "Campo2"],
+      "initialRecords": [ { "Campo1": "Ejemplo" } ]
+    },
+    {
+      "type": "add_fields",
+      "moduleId": "id_existente_o_nombre",
+      "fields": ["NuevoCampo1", "NuevoCampo2"]
+    },
+    {
+      "type": "remove_fields",
+      "moduleId": "id_existente_o_nombre",
+      "fields": ["CampoAEliminar"]
+    },
+    {
+      "type": "delete_module",
+      "moduleId": "id_existente_o_nombre"
+    },
+    {
+      "type": "add_record",
+      "moduleId": "id_existente_o_nombre",
+      "record": { "Campo1": "Valor1" }
+    },
+    {
+      "type": "create_account",
+      "name": "Nombre Cliente",
+      "industry": "Rubro",
+      "plan": "Enterprise" | "Pyme Pro" | "Starter",
+      "activate": true
+    },
+    {
+      "type": "create_user",
+      "username": "usuario",
+      "name": "Nombre Visible",
+      "password": "clave",
+      "role": "Operador",
+      "accountName": "Nombre Cuenta"
+    },
+    {
+      "type": "generate_report",
+      "title": "Título del reporte",
+      "source": "Fuente",
+      "metric": "Métrica clave"
+    },
+    {
+      "type": "navigate",
+      "sectionId": "dashboard" | "cuentas" | "usuarios" | "mod:id_modulo"
+    }
+  ]
+}
+
+Podés combinar múltiples acciones en una misma respuesta para armar herramientas completas (módulos + campos + registros iniciales + reportes + cuentas + usuarios) ante cualquier problema complejo. Si el usuario hace una consulta analítica, estratégica o compleja que no requiere cambiar la estructura, devolvé "actions": [] y explicá a fondo en "reply".`
+    };
+
+    let aiConfig = loadAiConfig();
+
+    function loadAiConfig() {
+      try {
+        const raw = localStorage.getItem(AI_SETTINGS_KEY);
+        if (!raw) return structuredClone(DEFAULT_AI_CONFIG);
+        return { ...structuredClone(DEFAULT_AI_CONFIG), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_AI_CONFIG);
+      }
+    }
+
+    function saveAiConfig() {
+      localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(aiConfig));
+    }
+
+    // Inyectar modal de configuración del motor IA gratuito en el DOM
+    const modalHtml = `
+      <div id="ai-config-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-kryon-surface border border-kryon-border rounded-2xl p-6 space-y-4 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-kryon-border pb-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Motor IA Gratuito · Arquitecto Estructural</h3>
+              <p class="text-xs text-slate-400">Conectá un modelo gratuito para razonamiento complejo y cambios en vivo</p>
+            </div>
+            <button id="close-ai-modal" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-400 uppercase font-semibold mb-1">Proveedor Gratuito</label>
+              <select id="ai-provider-select" class="w-full bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-white">
+                <option value="openrouter_free">OpenRouter Free Router (openrouter/free — gratis con API key gratuita)</option>
+                <option value="pollinations">Pollinations Text API (sin API key requerida — acceso abierto)</option>
+                <option value="local_only">Motor Local Inteligente (sin conexión / respaldo instantáneo)</option>
+              </select>
+            </div>
+
+            <div id="openrouter-key-box">
+              <label class="block text-slate-400 uppercase font-semibold mb-1">OpenRouter API Key (gratuita en openrouter.ai)</label>
+              <input id="ai-openrouter-key" type="password" placeholder="sk-or-v1-..."
+                class="w-full bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-white" />
+              <p class="text-[11px] text-slate-400 mt-1">Si dejás la clave vacía o falla la red, Kryon usa automáticamente el motor local sin cortarse.</p>
+            </div>
+
+            <div class="bg-kryon-bg/80 border border-kryon-border rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+              <p class="font-semibold text-cyan-300">¿Qué puede hacer este agente adentro de Kryon?</p>
+              <p>• Crear módulos con múltiples campos y registros iniciales de ejemplo.</p>
+              <p>• Agregar o quitar campos de módulos existentes y actualizar la tabla al instante.</p>
+              <p>• Resolver pedidos complejos (ej: armar todo un circuito de logística, clientes, usuarios y reportes en un solo mensaje).</p>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button id="cancel-ai-modal" type="button" class="px-4 py-2 rounded-lg bg-kryon-bg border border-kryon-border text-xs text-slate-300">Cancelar</button>
+            <button id="save-ai-modal" type="button" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">Guardar Motor IA</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML("beforeend", modalHtml);
+
+    // Agregar botón de configurar motor IA en el header del drawer
+    const drawerHeader = document.querySelector("#agent-drawer > div:first-child");
+    if (drawerHeader) {
+      const cfgBtn = document.createElement("button");
+      cfgBtn.id = "open-ai-modal-btn";
+      cfgBtn.type = "button";
+      cfgBtn.title = "Configurar motor IA gratuito";
+      cfgBtn.className = "text-[11px] px-2.5 py-1 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-cyan-300 font-medium";
+      cfgBtn.textContent = "⚙ Motor IA";
+      const closeBtn = document.getElementById("close-agent-btn");
+      drawerHeader.insertBefore(cfgBtn, closeBtn);
+    }
+
+    const aiModal = document.getElementById("ai-config-modal");
+    const providerSelect = document.getElementById("ai-provider-select");
+    const openRouterKeyInput = document.getElementById("ai-openrouter-key");
+
+    document.getElementById("open-ai-modal-btn").onclick = () => {
+      providerSelect.value = aiConfig.provider;
+      openRouterKeyInput.value = aiConfig.openRouterKey || "";
+      aiModal.classList.remove("hidden");
+    };
+    document.getElementById("close-ai-modal").onclick = () => aiModal.classList.add("hidden");
+    document.getElementById("cancel-ai-modal").onclick = () => aiModal.classList.add("hidden");
+    document.getElementById("save-ai-modal").onclick = () => {
+      aiConfig.provider = providerSelect.value;
+      aiConfig.openRouterKey = openRouterKeyInput.value.trim();
+      saveAiConfig();
+      aiModal.classList.add("hidden");
+      const modeLabel =
+        aiConfig.provider === "openrouter_free" ? "OpenRouter Free Router (openrouter/free)" :
+        aiConfig.provider === "pollinations" ? "Pollinations Text API" : "Motor Local Inteligente";
+      state.chatHistory.push({ sender: "ai", text: `Motor IA actualizado a **${modeLabel}**.` });
+      saveState();
+      renderChat();
+    };
+
     // ==================== AGENTE OPEN SERVICE ====================
     const agentDrawer = document.getElementById("agent-drawer");
     document.getElementById("toggle-agent-btn").onclick = () => agentDrawer.classList.toggle("hidden");
@@ -776,122 +1005,415 @@
       };
     });
 
-    document.getElementById("agent-form").onsubmit = (e) => {
+    let isAgentThinking = false;
+
+    document.getElementById("agent-form").onsubmit = async (e) => {
       e.preventDefault();
+      if (isAgentThinking) return;
       const input = document.getElementById("agent-input");
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
-      state.chatHistory.push({ sender: "user", text });
 
-      const reply = processAgentCommand(text);
-      state.chatHistory.push({ sender: "ai", text: reply });
-      saveState();
-      renderAll();
+      state.chatHistory.push({ sender: "user", text });
+      state.chatHistory.push({ sender: "ai", text: "Analizando parámetros y armando herramientas en el sistema..." });
+      const statusTxt = document.getElementById("assistant-status-text");
+      if (statusTxt) statusTxt.textContent = "Procesando parámetros y estructura...";
+      renderChat();
+
+      isAgentThinking = true;
+      try {
+        const result = await runIntelligentAgent(text);
+        state.chatHistory.pop(); // quitar mensaje temporal
+        state.chatHistory.push({ sender: "ai", text: result });
+        saveState();
+        renderAll();
+      } catch (err) {
+        state.chatHistory.pop();
+        const fallback = executeLocalStructuralAgent(text);
+        state.chatHistory.push({
+          sender: "ai",
+          text: `${fallback}\n\n*(Nota: el proveedor externo no respondió en este momento, así que apliqué los cambios con el motor estructural interno).*`
+        });
+        saveState();
+        renderAll();
+      } finally {
+        isAgentThinking = false;
+        const statusTxt2 = document.getElementById("assistant-status-text");
+        if (statusTxt2) statusTxt2.textContent = "Listo para resolver y armar herramientas";
+      }
     };
 
-    function processAgentCommand(raw) {
-      const lower = raw.toLowerCase();
+    function buildSystemContextSnapshot() {
+      const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+      return {
+        activeAccount: activeAcc ? { id: activeAcc.id, name: activeAcc.name, plan: activeAcc.plan, industry: activeAcc.industry } : null,
+        accounts: state.accounts.map(a => ({ id: a.id, name: a.name, plan: a.plan })),
+        users: state.users.map(u => ({ username: u.username, name: u.name, role: u.role })),
+        modules: state.modules.map(m => ({
+          id: m.id,
+          pillar: m.pillar,
+          name: m.name,
+          fields: m.fields,
+          recordCount: (m.records || []).length
+        }))
+      };
+    }
 
-      // 1. Agregar campo a un módulo existente
-      const fieldMatch = raw.match(/(?:agreg[aá]|sum[aá]|pon[eé])\s+(?:el\s+)?campo\s+([a-záéíóúñ0-9\s]+?)\s+(?:a|en)\s+(?:el\s+m[oó]dulo\s+)?([a-záéíóúñ0-9\s]+)/i);
-      if (fieldMatch) {
-        const fieldName = fieldMatch[1].trim();
-        const formattedField = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
-        const targetQuery = fieldMatch[2].trim().toLowerCase();
-        const mod = state.modules.find(m => m.name.toLowerCase().includes(targetQuery) || m.id.toLowerCase().includes(targetQuery));
-        if (mod) {
-          if (!mod.fields.includes(formattedField)) {
-            mod.fields.push(formattedField);
+    async function runIntelligentAgent(userPrompt) {
+      if (aiConfig.provider === "local_only") {
+        return executeLocalStructuralAgent(userPrompt);
+      }
+
+      const contextPayload = JSON.stringify(buildSystemContextSnapshot());
+      const recentHistory = state.chatHistory
+        .slice(-8)
+        .filter(m => m.text !== "Analizando parámetros y estructura del sistema...")
+        .map(m => ({
+          role: m.sender === "user" ? "user" : "assistant",
+          content: m.text
+        }));
+
+      const messages = [
+        { role: "system", content: `${aiConfig.systemPrompt}\n\nEstado actual del sistema (JSON):\n${contextPayload}` },
+        ...recentHistory,
+        { role: "user", content: userPrompt }
+      ];
+
+      let rawContent = "";
+
+      if (aiConfig.provider === "openrouter_free") {
+        if (!aiConfig.openRouterKey) {
+          return executeLocalStructuralAgent(userPrompt);
+        }
+        const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${aiConfig.openRouterKey}`,
+            "HTTP-Referer": API_BASE_URL,
+            "X-Title": "KRYON Open Server"
+          },
+          body: JSON.stringify({
+            model: "openrouter/free",
+            messages,
+            temperature: 0.25
+          })
+        });
+        if (!resp.ok) {
+          throw new Error(`OpenRouter HTTP ${resp.status}`);
+        }
+        const data = await resp.json();
+        rawContent = data?.choices?.[0]?.message?.content || "";
+      } else if (aiConfig.provider === "pollinations") {
+        const resp = await fetch("https://text.pollinations.ai/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages,
+            model: "openai",
+            private: true
+          })
+        });
+        if (!resp.ok) {
+          throw new Error(`Pollinations HTTP ${resp.status}`);
+        }
+        rawContent = await resp.text();
+      }
+
+      const parsed = extractJsonObject(rawContent);
+      if (parsed && typeof parsed === "object") {
+        const appliedSummary = applyStructuredActions(parsed.actions || []);
+        const baseReply = (parsed.reply || "Listo, procesé tu solicitud.").trim();
+        return appliedSummary ? `${baseReply}\n\n**Cambios aplicados:** ${appliedSummary}` : baseReply;
+      }
+
+      // Si el modelo devolvió texto plano sin JSON válido, ejecutamos también el parser local por si pidió crear algo directo
+      const localSummary = executeLocalStructuralAgent(userPrompt, true);
+      return localSummary ? `${rawContent.trim()}\n\n**Estructura actualizada:** ${localSummary}` : rawContent.trim();
+    }
+
+    function extractJsonObject(text) {
+      if (!text) return null;
+      const cleaned = text.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const firstBrace = cleaned.indexOf("{");
+        const lastBrace = cleaned.lastIndexOf("}");
+        if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+          try {
+            return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+          } catch {
+            return null;
           }
-          state.activeSectionId = `mod:${mod.id}`;
-          return `Agregué el campo **${formattedField}** al módulo **${mod.name}**.`;
+        }
+        return null;
+      }
+    }
+
+    function findModuleFlexible(identifier) {
+      if (!identifier) return null;
+      const q = String(identifier).toLowerCase().replace(/^mod:/, "").trim();
+      return state.modules.find(m =>
+        m.id.toLowerCase() === q ||
+        m.name.toLowerCase() === q ||
+        m.name.toLowerCase().includes(q) ||
+        m.id.toLowerCase().includes(q)
+      );
+    }
+
+    function applyStructuredActions(actions) {
+      if (!Array.isArray(actions) || actions.length === 0) return "";
+      const notes = [];
+
+      for (const act of actions) {
+        if (!act || !act.type) continue;
+
+        if (act.type === "create_module") {
+          const name = (act.name || "Módulo Nuevo").trim();
+          const baseSlug = (act.id || name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "modulo";
+          const existing = state.modules.find(m => m.name.toLowerCase() === name.toLowerCase());
+          const id = existing ? existing.id : `${baseSlug}-${Date.now().toString().slice(-3)}`;
+          const fields = Array.isArray(act.fields) && act.fields.length
+            ? act.fields.map(f => String(f).trim()).filter(Boolean)
+            : ["Nombre", "Detalle", "Estado"];
+          const pillar = ["Nexo ERP", "Racha CRM", "Open Service"].includes(act.pillar) ? act.pillar : "Open Service";
+          const records = Array.isArray(act.initialRecords) ? act.initialRecords : [];
+
+          if (existing) {
+            fields.forEach(f => { if (!existing.fields.includes(f)) existing.fields.push(f); });
+            if (records.length) existing.records = [...records, ...(existing.records || [])];
+            state.activeSectionId = `mod:${existing.id}`;
+            notes.push(`módulo actualizado **${existing.name}**`);
+          } else {
+            state.modules.push({
+              id,
+              pillar,
+              name,
+              description: (act.description || `Módulo estructurado para ${name}.`).trim(),
+              fields,
+              records
+            });
+            state.activeSectionId = `mod:${id}`;
+            notes.push(`módulo **${name}** (${fields.join(", ")})`);
+          }
+        } else if (act.type === "add_fields") {
+          const mod = findModuleFlexible(act.moduleId || act.moduleName);
+          const newFields = Array.isArray(act.fields) ? act.fields.map(f => String(f).trim()).filter(Boolean) : [];
+          if (mod && newFields.length) {
+            const added = [];
+            newFields.forEach(f => {
+              const fmt = f.charAt(0).toUpperCase() + f.slice(1);
+              if (!mod.fields.some(existingF => existingF.toLowerCase() === fmt.toLowerCase())) {
+                mod.fields.push(fmt);
+                added.push(fmt);
+              }
+            });
+            state.activeSectionId = `mod:${mod.id}`;
+            if (added.length) notes.push(`campos agregados a **${mod.name}**: ${added.join(", ")}`);
+          }
+        } else if (act.type === "remove_fields") {
+          const mod = findModuleFlexible(act.moduleId || act.moduleName);
+          const toRemove = Array.isArray(act.fields) ? act.fields.map(f => String(f).toLowerCase().trim()) : [];
+          if (mod && toRemove.length) {
+            mod.fields = mod.fields.filter(f => !toRemove.includes(f.toLowerCase()));
+            state.activeSectionId = `mod:${mod.id}`;
+            notes.push(`campos quitados de **${mod.name}**`);
+          }
+        } else if (act.type === "delete_module") {
+          const mod = findModuleFlexible(act.moduleId || act.moduleName);
+          if (mod) {
+            state.modules = state.modules.filter(m => m.id !== mod.id);
+            state.activeSectionId = "dashboard";
+            notes.push(`módulo **${mod.name}** eliminado`);
+          }
+        } else if (act.type === "add_record") {
+          const mod = findModuleFlexible(act.moduleId || act.moduleName);
+          if (mod && act.record && typeof act.record === "object") {
+            mod.records = mod.records || [];
+            mod.records.unshift(act.record);
+            state.activeSectionId = `mod:${mod.id}`;
+            notes.push(`registro cargado en **${mod.name}**`);
+          }
+        } else if (act.type === "create_account") {
+          const accName = (act.name || "").trim();
+          if (accName) {
+            const newId = "acc-" + Date.now() + "-" + Math.floor(Math.random() * 99);
+            const num = String(state.accounts.length + 1).padStart(3, "0");
+            state.accounts.push({
+              id: newId,
+              name: accName,
+              clientCode: `KRY-${num}`,
+              industry: (act.industry || "Cliente Operativo").trim(),
+              plan: (act.plan || "Pyme Pro").trim(),
+              contact: currentUser?.name || "Diego B."
+            });
+            if (act.activate !== false) state.activeAccountId = newId;
+            state.activeSectionId = "cuentas";
+            notes.push(`cuenta cliente **${accName}**`);
+          }
+        } else if (act.type === "create_user") {
+          const uname = (act.username || act.name || "").trim();
+          if (uname) {
+            const targetAcc = state.accounts.find(a => a.name.toLowerCase() === String(act.accountName || "").toLowerCase());
+            state.users.push({
+              id: "usr-" + Date.now() + "-" + Math.floor(Math.random() * 99),
+              accountId: targetAcc ? targetAcc.id : state.activeAccountId,
+              name: (act.name || uname).trim(),
+              username: uname,
+              email: `${uname.toLowerCase().replace(/[^a-z0-9]/g, "")}@kryon.io`,
+              password: act.password || "123",
+              role: (act.role || "Operador").trim()
+            });
+            state.activeSectionId = "usuarios";
+            notes.push(`usuario **${uname}**`);
+          }
+        } else if (act.type === "generate_report") {
+          const repMod = state.modules.find(m => m.id === "reportes");
+          const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+          const totalRegs = state.modules.reduce((acc, m) => acc + (m.records?.length || 0), 0);
+          if (repMod) {
+            repMod.records.unshift({
+              Reporte: act.title || `Reporte ${activeAcc?.name || "General"}`,
+              "Fuente de Datos": act.source || "Nexo ERP + Racha CRM",
+              "Indicador Clave": act.metric || `${state.modules.length} módulos · ${totalRegs} registros`,
+              "Última Generación": new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+            });
+            state.activeSectionId = "mod:reportes";
+            notes.push(`reporte **${act.title || "generado"}**`);
+          }
+        } else if (act.type === "navigate" && act.sectionId) {
+          state.activeSectionId = act.sectionId;
         }
       }
 
-      // 2. Generar reporte propio
-      if (lower.includes("reporte") || lower.includes("informe")) {
-        const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
-        const totalRegs = state.modules.reduce((acc, m) => acc + (m.records?.length || 0), 0);
-        const repMod = state.modules.find(m => m.id === "reportes");
-        if (repMod) {
-          repMod.records.unshift({
-            Reporte: `Reporte ${activeAcc?.name || "General"} (${state.modules.length} módulos)`,
-            "Fuente de Datos": "Nexo ERP + Racha CRM",
-            "Indicador Clave": `${totalRegs} registros activos`,
-            "Última Generación": new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
-          });
-          state.activeSectionId = "mod:reportes";
-        }
-        return `Generé un reporte propio para **${activeAcc?.name || "tu cuenta"}** con **${state.modules.length} módulos** y **${totalRegs} registros** cargados.`;
+      return notes.join(" · ");
+    }
+
+    function executeLocalStructuralAgent(raw, silentOnly = false) {
+      const lower = raw.toLowerCase();
+      const actions = [];
+
+      // Quitar / eliminar campo
+      const removeFieldMatch = raw.match(/(?:quit[aá]|elimin[aá]|borr[aá])\s+(?:el\s+)?campo\s+([a-záéíóúñ0-9\s]+?)\s+(?:de|en|a)\s+(?:el\s+m[oó]dulo\s+)?([a-záéíóúñ0-9\s]+)/i);
+      if (removeFieldMatch) {
+        actions.push({
+          type: "remove_fields",
+          moduleId: removeFieldMatch[2].trim(),
+          fields: [removeFieldMatch[1].trim()]
+        });
       }
 
-      // 3. Crear módulo nuevo
-      const modMatch = raw.match(/m[oó]dulo\s+(?:de\s+)?([a-záéíóúñ0-9\s]+?)(?:\s+con\s+campos?\s+(.+))?$/i);
+      // Agregar campo(s)
+      const fieldMatch = raw.match(/(?:agreg[aá]|sum[aá]|pon[eé]|a[ñn]ad[ií])\s+(?:los\s+campos?|el\s+campo)\s+([a-záéíóúñ0-9,\s]+?)\s+(?:a|en)\s+(?:el\s+m[oó]dulo\s+)?([a-záéíóúñ0-9\s]+)/i);
+      if (fieldMatch) {
+        const fList = fieldMatch[1].split(/,| y /i).map(s => s.trim()).filter(Boolean);
+        actions.push({
+          type: "add_fields",
+          moduleId: fieldMatch[2].trim(),
+          fields: fList
+        });
+      }
+
+      // Crear módulo
+      const modMatch = raw.match(/m[oó]dulo\s+(?:de\s+)?([a-záéíóúñ0-9\s]+?)(?:\s+con\s+(?:los\s+)?campos?\s+(.+?))?(?:\s+en\s+(nexo erp|racha crm|open service))?$/i);
       if (modMatch) {
         const name = modMatch[1].trim();
-        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3);
         const fields = modMatch[2]
           ? modMatch[2].split(/,| y /i).map(s => s.trim()).filter(Boolean).map(s => s.charAt(0).toUpperCase() + s.slice(1))
           : ["Nombre", "Referencia", "Estado"];
-
-        state.modules.push({
-          id,
-          pillar: "Open Service",
+        const pillarRaw = (modMatch[3] || "").toLowerCase();
+        const pillar = pillarRaw.includes("nexo") ? "Nexo ERP" : pillarRaw.includes("racha") ? "Racha CRM" : "Open Service";
+        actions.push({
+          type: "create_module",
           name,
-          description: `Módulo a medida creado con Open Service IA para ${name}.`,
-          fields,
-          records: []
+          pillar,
+          description: `Módulo configurado según parámetros: ${fields.join(", ")}.`,
+          fields
         });
-        state.activeSectionId = `mod:${id}`;
-        return `Creé el módulo **${name}** en **Open Service** con los campos: ${fields.join(", ")}.`;
       }
 
-      // 4. Crear cuenta cliente
+      // Generar reporte
+      if (lower.includes("reporte") || lower.includes("informe")) {
+        const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+        const totalRegs = state.modules.reduce((acc, m) => acc + (m.records?.length || 0), 0);
+        actions.push({
+          type: "generate_report",
+          title: `Reporte ${activeAcc?.name || "General"}`,
+          source: "Nexo ERP + Racha CRM + Open Service",
+          metric: `${state.modules.length} módulos · ${totalRegs} registros`
+        });
+      }
+
+      // Crear cuenta cliente
       const accMatch = raw.match(/cuenta(?:\s+cliente|\s+empresa)?\s+([a-záéíóúñ0-9\s]+)/i);
       if (accMatch && lower.includes("cuenta")) {
-        const accName = accMatch[1].trim();
-        const newId = "acc-" + Date.now();
-        const num = String(state.accounts.length + 1).padStart(3, "0");
-        state.accounts.push({
-          id: newId,
-          name: accName,
-          clientCode: `KRY-${num}`,
+        actions.push({
+          type: "create_account",
+          name: accMatch[1].trim(),
           industry: "Cliente Operativo",
           plan: "Pyme Pro",
-          contact: currentUser?.name || "Admin"
+          activate: true
         });
-        state.activeAccountId = newId;
-        state.activeSectionId = "cuentas";
-        return `Creé la cuenta cliente **${accName}** y la dejé seleccionada como activa.`;
       }
 
-      // 5. Crear usuario
+      // Crear usuario
       const usrMatch = raw.match(/usuario\s+([a-záéíóúñ0-9_]+)(?:\s+con\s+(?:contrase[ñn]a\s+([a-zA-Z0-9@#$%!_-]+)\s+y\s+)?rol\s+([a-záéíóúñ0-9\s]+))?/i);
       if (usrMatch && lower.includes("usuario")) {
-        const uname = usrMatch[1].trim();
-        const pass = usrMatch[2] ? usrMatch[2].trim() : "123";
-        const role = (usrMatch[3] || "Operador").trim();
-        state.users.push({
-          id: "usr-" + Date.now(),
-          accountId: state.activeAccountId,
-          name: uname,
-          username: uname,
-          email: `${uname.toLowerCase().replace(/[^a-z0-9]/g, "")}@kryon.io`,
-          password: pass,
-          role
+        actions.push({
+          type: "create_user",
+          username: usrMatch[1].trim(),
+          password: usrMatch[2] ? usrMatch[2].trim() : "123",
+          role: (usrMatch[3] || "Operador").trim()
         });
-        state.activeSectionId = "usuarios";
-        return `Creé el usuario **${uname}** con rol **${role}** (contraseña inicial: *${pass}*).`;
       }
 
-      return "Entendido. Podés pedirme por ejemplo: *'Creá un módulo de Flota con campos patente, chofer y estado'*, *'Agregá campo vencimiento a Ventas'*, *'Generá un reporte propio'*, *'Creá la cuenta cliente Distribuidora Sur'* o *'Creá el usuario Sofia con rol Operador'*.";
+      const summary = applyStructuredActions(actions);
+      if (silentOnly) return summary;
+      if (summary) {
+        return `Listo, apliqué los cambios en la estructura del sistema: ${summary}.`;
+      }
+      if (lower.includes("herramienta") || lower.includes("problema") || lower.includes("resolver")) {
+        const cleanTopic = raw
+          .replace(/arm[aá]|cre[aá]|hac[eé]|una\s+herramienta\s+(de|para)?|para\s+resolver(\s+un|\s+el)?\s+problema(\s+de)?/gi, "")
+          .trim() || "Resolución Operativa";
+        const toolName = cleanTopic.length > 45 ? "Mesa de Resolución Operativa" : cleanTopic.charAt(0).toUpperCase() + cleanTopic.slice(1);
+        const toolActions = [
+          {
+            type: "create_module",
+            name: toolName,
+            pillar: "Open Service",
+            description: `Herramienta armada por el Asistente Visual para diagnosticar y resolver: ${toolName}.`,
+            fields: ["Caso / Problema", "Diagnóstico", "Solución / Herramienta", "Responsable", "Estado"],
+            initialRecords: [
+              {
+                "Caso / Problema": "Cuello de botella operativo",
+                "Diagnóstico": "Parámetros sin estandarizar entre áreas",
+                "Solución / Herramienta": "Tablero de control + regla automática",
+                "Responsable": currentUser?.name || "Diego B.",
+                "Estado": "En ejecución"
+              }
+            ]
+          },
+          {
+            type: "generate_report",
+            title: `Plan de Acción · ${toolName}`,
+            source: "Open Service · Herramienta de Resolución",
+            metric: "1 herramienta activa · 1 plan inicial"
+          }
+        ];
+        const sum = applyStructuredActions(toolActions);
+        return `Armé una herramienta a medida para abordar el problema y estructurar la solución (**${sum}**). Podés seguir pidiéndome ajustar campos, sumar registros o conectar otro motor IA gratuito desde **⚙ Motor IA** cuando quieras.`;
+      }
+
+      return "Entendí tu consulta. Si querés que use un modelo de IA externo gratuito para razonamientos o instrucciones complejas, tocá **⚙ Motor IA** arriba en este panel y seleccioná **OpenRouter Free Router** o **Pollinations Text API**. También podés pedirme armar herramientas para resolver problemas, crear módulos, sumar o quitar campos, generar reportes, cuentas de clientes o usuarios.";
     }
 
     function renderChat() {
       const log = document.getElementById("agent-chat-log");
       log.innerHTML = state.chatHistory.map(m => `
-        <div class="p-3 rounded-xl ${
+        <div class="p-3 rounded-xl whitespace-pre-line ${
           m.sender === "user"
             ? "bg-cyan-500/15 border border-cyan-500/30 text-cyan-100 ml-6"
             : "bg-kryon-bg border border-kryon-border text-slate-300 mr-4"
