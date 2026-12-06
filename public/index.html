@@ -180,7 +180,7 @@
 
         <!-- PANEL AGENTE ARQUITECTO IA (OPEN SERVICE) -->
         <aside id="agent-drawer" class="w-full sm:w-96 bg-kryon-surface border-l border-kryon-border flex flex-col shrink-0">
-          <div class="p-3.5 border-b border-kryon-border bg-gradient-to-r from-cyan-950/35 via-kryon-surface to-indigo-950/30 flex items-center justify-between gap-2">
+          <div class="p-3.5 border-b border-kryon-border bg-gradient-to-r from-cyan-950/35 via-kryon-surface to-indigo-950/30 flex items-center justify-between gap-1.5 flex-wrap">
             <div class="flex items-center gap-3 min-w-0">
               <svg class="w-11 h-11 shrink-0 drop-shadow-[0_0_10px_rgba(99,102,241,0.5)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -261,27 +261,19 @@
   <!-- ==================== LÓGICA DEL SERVIDOR KRYON ==================== -->
   <script>
     const API_BASE_URL = "https://kryon-central.onrender.com";
-    const STORAGE_KEY = "kryon_open_server_state_v1";
+    const STORAGE_KEY = "kryon_open_server_state_v2_clean";
 
     const DEFAULT_STATE = {
       activeAccountId: "acc-1",
-      activeSectionId: "dashboard",
+      activeSectionId: "dev",
       accounts: [
         {
           id: "acc-1",
           name: "Kryon Central HQ",
           clientCode: "KRY-001",
           plan: "Enterprise",
-          industry: "Operaciones & Tecnología",
+          industry: "Arquitectura & Desarrollo",
           contact: "Diego B."
-        },
-        {
-          id: "acc-2",
-          name: "Comercial Buenos Aires",
-          clientCode: "KRY-002",
-          plan: "Pyme Pro",
-          industry: "Comercio & Distribución",
-          contact: "Martín Sosa"
         }
       ],
       users: [
@@ -293,140 +285,24 @@
           email: "diegob@kryon.io",
           password: "Caballo2026",
           role: "SuperAdmin"
-        },
-        {
-          id: "usr-2",
-          accountId: "acc-1",
-          name: "Laura Méndez",
-          username: "laura",
-          email: "laura@kryon.io",
-          password: "123",
-          role: "Operaciones"
-        },
-        {
-          id: "usr-3",
-          accountId: "acc-2",
-          name: "Carlos Vega",
-          username: "carlos",
-          email: "carlos@ba.io",
-          password: "123",
-          role: "Administrador Cliente"
         }
       ],
-      modules: [
-        // NEXO ERP
-        {
-          id: "ventas",
-          pillar: "Nexo ERP",
-          name: "Ventas y Facturación",
-          description: "Emitir facturas, registrar ventas y gestionar cobros desde una misma pantalla.",
-          fields: ["Comprobante", "Cliente", "Monto", "Cobro"],
-          records: [
-            { Comprobante: "FC-A 0001-00000142", Cliente: "Logística del Sur SA", Monto: "$ 485.000", Cobro: "Cobrado" },
-            { Comprobante: "FC-B 0001-00000891", Cliente: "Estudio Norte SRL", Monto: "$ 192.500", Cobro: "Pendiente" }
-          ]
-        },
-        {
-          id: "stock",
-          pillar: "Nexo ERP",
-          name: "Control de Stock",
-          description: "Llevar el inventario al día, gestionar movimientos de mercadería y controlar depósitos.",
-          fields: ["SKU", "Producto", "Cantidad", "Depósito"],
-          records: [
-            { SKU: "KRN-101", Producto: "Sensores Perimetrales", Cantidad: "42", Depósito: "Depósito Central" },
-            { SKU: "KRN-204", Producto: "Kit Enlace Seguro", Cantidad: "18", Depósito: "Depósito Sur" }
-          ]
-        },
-        {
-          id: "produccion",
-          pillar: "Nexo ERP",
-          name: "Producción y Agenda",
-          description: "Organizar procesos productivos y administrar turnos o calendarios de trabajo.",
-          fields: ["Orden / Turno", "Proceso", "Responsable", "Horario / Estado"],
-          records: [
-            { "Orden / Turno": "OP-204", Proceso: "Armado & Control de Calidad", Responsable: "Turno Mañana", "Horario / Estado": "08:00 - 16:00 · En curso" },
-            { "Orden / Turno": "TRN-19", Proceso: "Instalación & Entrega", Responsable: "Equipo Móvil 2", "Horario / Estado": "Hoy 14:30 · Programado" }
-          ]
-        },
-
-        // RACHA CRM
-        {
-          id: "canales",
-          pillar: "Racha CRM",
-          name: "WhatsApp e Instagram",
-          description: "Centralizar los mensajes de tus clientes en un solo lugar.",
-          fields: ["Canal", "Cliente", "Último Mensaje", "Estado"],
-          records: [
-            { Canal: "WhatsApp", Cliente: "Lucía Herrera", "Último Mensaje": "¿Tienen stock disponible para entrega hoy?", Estado: "Respondido" },
-            { Canal: "Instagram", Cliente: "Tienda Sur", "Último Mensaje": "Pasame cotización por 15 unidades", Estado: "Nuevo" }
-          ]
-        },
-        {
-          id: "ia-comercial",
-          pillar: "Racha CRM",
-          name: "Agentes IA Comerciales",
-          description: "Automatizar respuestas y tomar pedidos o consultas comerciales con IA.",
-          fields: ["Asistente", "Canal Activo", "Pedidos Tomados", "Estado"],
-          records: [
-            { Asistente: "Bot Ventas 24/7", "Canal Activo": "WhatsApp + Web", "Pedidos Tomados": "27", Estado: "Activo" },
-            { Asistente: "Bot Cotizador", "Canal Activo": "Instagram DM", "Pedidos Tomados": "14", Estado: "Activo" }
-          ]
-        },
-        {
-          id: "seguimiento",
-          pillar: "Racha CRM",
-          name: "Seguimiento Comercial",
-          description: "Registrar fichas de clientes, oportunidades de venta e historial de interacciones.",
-          fields: ["Cliente / Ficha", "Oportunidad", "Valor Estimado", "Historial / Etapa"],
-          records: [
-            { "Cliente / Ficha": "Distribuidora Andina", Oportunidad: "Contrato Anual + Stock", "Valor Estimado": "$ 1.450.000", "Historial / Etapa": "Propuesta enviada · Llamada hoy" },
-            { "Cliente / Ficha": "Mercado del Plata", Oportunidad: "Reposición Mensual", "Valor Estimado": "$ 620.000", "Historial / Etapa": "Cerrado ganado" }
-          ]
-        },
-        {
-          id: "tienda",
-          pillar: "Racha CRM",
-          name: "Marketplace y Tienda",
-          description: "Publicar y vender tus productos en un canal online integrado con tu stock.",
-          fields: ["Producto Publicado", "Canal Online", "Stock Sincronizado", "Precio"],
-          records: [
-            { "Producto Publicado": "Pack Inicial Pyme", "Canal Online": "Tienda Kryon / Catálogo", "Stock Sincronizado": "42 disp.", "Precio": "$ 89.000" }
-          ]
-        },
-
-        // OPEN SERVICE
-        {
-          id: "reportes",
-          pillar: "Open Service",
-          name: "Reportes Propios",
-          description: "Informes personalizados según los números que necesites controlar sin programar.",
-          fields: ["Reporte", "Fuente de Datos", "Indicador Clave", "Última Generación"],
-          records: [
-            { Reporte: "Facturación vs Cobros", "Fuente de Datos": "Ventas y Facturación", "Indicador Clave": "$ 677.500 total", "Última Generación": "Hoy" },
-            { Reporte: "Cobertura de Depósitos", "Fuente de Datos": "Control de Stock", "Indicador Clave": "60 unidades activas", "Última Generación": "Hoy" }
-          ]
-        }
-      ],
+      modules: [],
       brandLogo: "",
       lastCreatedModuleId: null,
-      hyperlinks: [
-        { id: "lnk-1", label: "Panel Render Kryon", url: "https://kryon-central.onrender.com", category: "Servidor" },
-        { id: "lnk-2", label: "Repositorio GitHub", url: "https://github.com/diegodetigre72-netizen/Kryon-central", category: "Código" }
-      ],
-      devLogs: [
-        { id: "dev-1", time: "Sistema", note: "Espacio Dev habilitado para arquitectura, logos, enlaces y módulos." }
-      ],
+      hyperlinks: [],
+      devLogs: [],
       chatHistory: [
         {
           sender: "ai",
-          text: "Bienvenido a **KRYON Open Server**. Soy tu Agente IA de arquitectura y resolución: puedo **buscar información en la web**, **armar y modificar módulos**, **agregar o quitar campos y registros**, **resolver problemas operativos**, **crear cuentas y usuarios** y **generar reportes**."
+          text: "Espacio limpio. Solo dejé **Dev · Arquitectura** para que me pidas exactamente lo que quieras armar: cuentas, usuarios con clave, módulos, campos, logos o cambios en el software."
         }
       ],
       clientWorkspaces: {}
     };
 
     function cloneDefaultModules() {
-      return structuredClone(DEFAULT_STATE.modules);
+      return [];
     }
 
     function ensureClientWorkspace(accountId) {
@@ -435,7 +311,7 @@
       if (!state.clientWorkspaces[accId]) {
         state.clientWorkspaces[accId] = {
           modules: cloneDefaultModules(),
-          activeSectionId: "dashboard",
+          activeSectionId: accId === "acc-1" ? "dev" : "dashboard",
           notes: "",
           logo: "",
           quickLinks: { whatsapp: "", email: "", web: "" }
@@ -519,6 +395,9 @@
       const ws = ensureClientWorkspace(state.activeAccountId);
       state.modules = ws.modules;
       state.activeSectionId = ws.activeSectionId;
+      if (Array.isArray(state.chatHistory) && state.chatHistory.length > 36) {
+        state.chatHistory = state.chatHistory.slice(-36);
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
@@ -587,6 +466,12 @@
       appShell.classList.remove("hidden");
       document.getElementById("current-user-name").textContent = currentUser.name;
       document.getElementById("current-user-role").textContent = `${currentUser.role} · ${currentUser.username || currentUser.email}`;
+      const isAdminUser = String(currentUser.role || "").toLowerCase().includes("admin") || String(currentUser.username || "").toLowerCase() === "diegob";
+      if (isAdminUser && getActiveModules().length === 0) {
+        const ws = ensureClientWorkspace(state.activeAccountId);
+        ws.activeSectionId = "dev";
+        state.activeSectionId = "dev";
+      }
       renderAll();
     }
 
@@ -630,16 +515,21 @@
         String(currentUser.role || "").toLowerCase().includes("admin") ||
         String(currentUser.username || "").toLowerCase() === "diegob"
       );
+
+      // Si es cliente standalone exportado o ya tiene módulos/cuentas extra creadas por el agente, mostramos lo que corresponda;
+      // de arranque queda SOLO "Dev · Arquitectura" para que el agente arme todo desde cero.
+      const hasExtraAccounts = state.accounts.length > 1;
+      const hasExtraUsers = state.users.length > 1;
       const systemItems = [
-        { id: "dashboard", label: "Dashboard General" },
-        { id: "cuentas", label: "Cuentas de Clientes" },
-        { id: "usuarios", label: "Usuarios y Accesos" },
-        ...(isAdminUser ? [{ id: "dev", label: "Dev · Arquitectura" }] : [])
+        ...(isAdminUser ? [{ id: "dev", label: "Dev · Arquitectura" }] : []),
+        ...((!isAdminUser || clientMods.length > 0) ? [{ id: "dashboard", label: "Dashboard General" }] : []),
+        ...(hasExtraAccounts ? [{ id: "cuentas", label: "Cuentas de Clientes" }] : []),
+        ...(hasExtraUsers ? [{ id: "usuarios", label: "Usuarios y Accesos" }] : [])
       ];
 
       let html = `
         <div>
-          <p class="px-2.5 mb-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Servidor & Clientes</p>
+          <p class="px-2.5 mb-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Arquitectura</p>
           <div class="space-y-1">
             ${systemItems.map(item => navBtnHtml(item.id, item.label)).join("")}
           </div>
@@ -1209,7 +1099,34 @@
             </div>
           </div>
         </div>
+        ${(ws.customPanels && ws.customPanels.length) ? `
+          <div class="bg-kryon-surface border border-cyan-500/30 rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-cyan-300">Herramientas y Bloques Inyectados por el Agente</h3>
+              <span class="text-[11px] text-slate-400">${ws.customPanels.length} bloque(s)</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${ws.customPanels.map(p => `
+                <div class="bg-kryon-bg border border-kryon-border rounded-xl p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-white">${p.title}</span>
+                    <button type="button" data-del-panel="${p.id}" class="text-[11px] text-rose-300 hover:underline">Quitar</button>
+                  </div>
+                  <div>${p.html}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
       `;
+
+      area.querySelectorAll("[data-del-panel]").forEach(btn => {
+        btn.onclick = () => {
+          ws.customPanels = (ws.customPanels || []).filter(p => p.id !== btn.dataset.delPanel);
+          saveState();
+          renderWorkspace();
+        };
+      });
 
       const selMod = document.getElementById("dev-mod-select");
       if (selMod) {
@@ -1396,43 +1313,15 @@
     const AI_SETTINGS_KEY = "kryon_ai_motor_v1";
 
     const DEFAULT_AI_CONFIG = {
-      provider: "openrouter_free", // "openrouter_free" | "pollinations" | "local_only"
+      provider: "pollinations", // "pollinations" (activo sin API key) | "openrouter_free" | "local_only"
       openRouterKey: "",
-      systemPrompt: `Sos el Arquitecto IA de KRYON Open Server (Nexo ERP, Racha CRM y Open Service).
-Tu misión es entender instrucciones complejas en lenguaje natural, responder con claridad y criterio operativo, y devolver SIEMPRE un JSON válido con acciones estructuradas para modificar la estructura del sistema.
+      systemPrompt: `Sos el Arquitecto Principal y Motor de Desarrollo de KRYON Open Server.
+Tenés control total sobre la arquitectura del software desde adentro. Cuando el usuario te pida cualquier cosa (armar un sistema para un rubro, crear cuentas de clientes, crear usuarios con contraseña y rol, armar módulos, agregar/quitar/renombrar campos, cargar o borrar registros, configurar WhatsApp/correo/web, agregar hipervínculos, cambiar colores/títulos del sistema o construir herramientas complejas), debés razonar como un arquitecto senior y devolver SIEMPRE un JSON válido con las acciones exactas para transformar el software en vivo.
 
-Formato obligatorio de respuesta (JSON puro, sin markdown extra si es posible):
+Formato obligatorio (JSON puro):
 {
-  "reply": "Explicación clara, directa y útil en español rioplatense/neutro.",
+  "reply": "Explicación clara, resolutiva y directa en español de lo que armaste o modificaste.",
   "actions": [
-    {
-      "type": "create_module",
-      "id": "slug_unico",
-      "pillar": "Nexo ERP" | "Racha CRM" | "Open Service",
-      "name": "Nombre del módulo",
-      "description": "Descripción breve",
-      "fields": ["Campo1", "Campo2"],
-      "initialRecords": [ { "Campo1": "Ejemplo" } ]
-    },
-    {
-      "type": "add_fields",
-      "moduleId": "id_existente_o_nombre",
-      "fields": ["NuevoCampo1", "NuevoCampo2"]
-    },
-    {
-      "type": "remove_fields",
-      "moduleId": "id_existente_o_nombre",
-      "fields": ["CampoAEliminar"]
-    },
-    {
-      "type": "delete_module",
-      "moduleId": "id_existente_o_nombre"
-    },
-    {
-      "type": "add_record",
-      "moduleId": "id_existente_o_nombre",
-      "record": { "Campo1": "Valor1" }
-    },
     {
       "type": "create_account",
       "name": "Nombre Cliente",
@@ -1445,23 +1334,77 @@ Formato obligatorio de respuesta (JSON puro, sin markdown extra si es posible):
       "username": "usuario",
       "name": "Nombre Visible",
       "password": "clave",
-      "role": "Operador",
-      "accountName": "Nombre Cuenta"
+      "role": "Administrador Cliente" | "Operador",
+      "accountName": "Nombre Cliente"
     },
     {
-      "type": "generate_report",
-      "title": "Título del reporte",
-      "source": "Fuente",
-      "metric": "Métrica clave"
+      "type": "create_module",
+      "id": "slug_unico",
+      "pillar": "Nexo ERP" | "Racha CRM" | "Open Service",
+      "name": "Nombre del módulo",
+      "description": "Descripción operativa",
+      "fields": ["Campo1", "Campo2", "Campo3"],
+      "initialRecords": [ { "Campo1": "Ejemplo", "Campo2": "Dato", "Campo3": "Activo" } ]
+    },
+    {
+      "type": "update_module",
+      "moduleId": "id_o_nombre",
+      "newName": "Nuevo nombre",
+      "description": "Nueva descripción",
+      "pillar": "Nexo ERP" | "Racha CRM" | "Open Service",
+      "fields": ["Campo1", "Campo2"]
+    },
+    {
+      "type": "delete_module",
+      "moduleId": "id_o_nombre"
+    },
+    {
+      "type": "add_fields",
+      "moduleId": "id_o_nombre",
+      "fields": ["NuevoCampo1", "NuevoCampo2"]
+    },
+    {
+      "type": "remove_fields",
+      "moduleId": "id_o_nombre",
+      "fields": ["CampoAEliminar"]
+    },
+    {
+      "type": "add_record",
+      "moduleId": "id_o_nombre",
+      "record": { "Campo1": "Valor1" }
+    },
+    {
+      "type": "delete_record",
+      "moduleId": "id_o_nombre",
+      "index": 0
+    },
+    {
+      "type": "set_quick_links",
+      "whatsapp": "54911...",
+      "email": "contacto@empresa.com",
+      "web": "https://..."
+    },
+    {
+      "type": "add_hyperlink",
+      "label": "Nombre enlace",
+      "url": "https://..."
+    },
+    {
+      "type": "inject_custom_panel",
+      "title": "Título del bloque o herramienta visual",
+      "html": "<div class='p-4 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs text-slate-200'>Contenido HTML interactivo o KPI</div>"
     },
     {
       "type": "navigate",
-      "sectionId": "dashboard" | "cuentas" | "usuarios" | "mod:id_modulo"
+      "sectionId": "dev" | "dashboard" | "cuentas" | "usuarios" | "mod:id_modulo"
     }
   ]
 }
 
-Podés combinar múltiples acciones en una misma respuesta para armar herramientas completas (módulos + campos + registros iniciales + reportes + cuentas + usuarios + hipervínculos) ante cualquier problema complejo. También podés usar el contexto de resultados web provistos cuando el usuario pida buscar información, datos o referencias en la web para Open Server. Si el usuario hace una consulta analítica, estratégica o compleja que no requiere cambiar la estructura, devolvé "actions": [] y explicá a fondo en "reply".`
+Reglas clave:
+1. Si el usuario pide armar un sistema para un rubro (ej: logística, clínica, taller, comercio, seguridad, estudio), creá la arquitectura completa: cuenta cliente, usuario con la clave pedida, 2 a 4 módulos bien pensados con campos reales y registros de ejemplo listos para usar.
+2. Si pide modificar algo existente (agregar campos, cambiar nombre de módulo, borrar algo, sumar enlaces), ejecutalo directamente.
+3. Si pide descargar o entregar al cliente, recordale que ya puede usar **📋 Copiar** o **⬇ Index Cliente** con todo lo armado y sin credenciales de admin.`
     };
 
     let aiConfig = loadAiConfig();
@@ -1526,17 +1469,46 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
     `;
     document.body.insertAdjacentHTML("beforeend", modalHtml);
 
-    // Agregar botón de configurar motor IA en el header del drawer (evitando duplicados)
+    // Agregar botón de limpiar chat y configurar motor IA en el header del drawer (evitando duplicados)
     const drawerHeader = document.querySelector("#agent-drawer > div:first-child");
-    if (drawerHeader && !document.getElementById("open-ai-modal-btn")) {
-      const cfgBtn = document.createElement("button");
-      cfgBtn.id = "open-ai-modal-btn";
-      cfgBtn.type = "button";
-      cfgBtn.title = "Configurar motor IA gratuito";
-      cfgBtn.className = "text-[11px] px-2.5 py-1 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-cyan-300 font-medium";
-      cfgBtn.textContent = "⚙ Motor IA";
+    if (drawerHeader) {
       const closeBtn = document.getElementById("close-agent-btn");
-      drawerHeader.insertBefore(cfgBtn, closeBtn);
+      if (!document.getElementById("copy-client-html-btn") && closeBtn) {
+        const cpBtn = document.createElement("button");
+        cpBtn.id = "copy-client-html-btn";
+        cpBtn.type = "button";
+        cpBtn.title = "Copiar HTML del cliente activo al portapapeles";
+        cpBtn.className = "text-[11px] px-2 py-1 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-emerald-300 font-medium";
+        cpBtn.textContent = "📋 Copiar";
+        cpBtn.onclick = () => copyClientStandaloneHtml(state.activeAccountId, cpBtn);
+        drawerHeader.insertBefore(cpBtn, closeBtn);
+      }
+
+      if (!document.getElementById("clear-chat-btn") && closeBtn) {
+        const clrBtn = document.createElement("button");
+        clrBtn.id = "clear-chat-btn";
+        clrBtn.type = "button";
+        clrBtn.title = "Borrar historial del chat";
+        clrBtn.className = "text-[11px] px-2 py-1 rounded-lg bg-kryon-bg hover:bg-rose-950/60 border border-kryon-border text-rose-300 font-medium";
+        clrBtn.textContent = "🗑 Limpiar";
+        clrBtn.onclick = () => {
+          state.chatHistory = [
+            { sender: "ai", text: "Historial limpio. Decime qué querés armar o modificar." }
+          ];
+          saveState();
+          renderChat();
+        };
+        drawerHeader.insertBefore(clrBtn, closeBtn);
+      }
+      if (!document.getElementById("open-ai-modal-btn") && closeBtn) {
+        const cfgBtn = document.createElement("button");
+        cfgBtn.id = "open-ai-modal-btn";
+        cfgBtn.type = "button";
+        cfgBtn.title = "Configurar motor IA gratuito";
+        cfgBtn.className = "text-[11px] px-2.5 py-1 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-cyan-300 font-medium";
+        cfgBtn.textContent = "⚙ Motor IA";
+        drawerHeader.insertBefore(cfgBtn, closeBtn);
+      }
     }
 
     const aiModal = document.getElementById("ai-config-modal");
@@ -1859,8 +1831,21 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
             state.activeSectionId = `mod:${id}`;
             notes.push(`módulo **${name}** (${fields.join(", ")})`);
           }
+        } else if (act.type === "update_module") {
+          const mod = findInClient(act.moduleId || act.moduleName) || cMods[cMods.length - 1];
+          if (mod) {
+            if (act.newName) mod.name = String(act.newName).trim();
+            if (act.description) mod.description = String(act.description).trim();
+            if (["Nexo ERP", "Racha CRM", "Open Service"].includes(act.pillar)) mod.pillar = act.pillar;
+            if (Array.isArray(act.fields) && act.fields.length) {
+              mod.fields = act.fields.map(f => String(f).trim()).filter(Boolean);
+            }
+            cWs.activeSectionId = `mod:${mod.id}`;
+            state.activeSectionId = `mod:${mod.id}`;
+            notes.push(`módulo **${mod.name}** modificado`);
+          }
         } else if (act.type === "add_fields") {
-          const mod = findInClient(act.moduleId || act.moduleName);
+          const mod = findInClient(act.moduleId || act.moduleName) || cMods[cMods.length - 1];
           const newFields = Array.isArray(act.fields) ? act.fields.map(f => String(f).trim()).filter(Boolean) : [];
           if (mod && newFields.length) {
             const added = [];
@@ -1876,7 +1861,7 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
             if (added.length) notes.push(`campos agregados a **${mod.name}**: ${added.join(", ")}`);
           }
         } else if (act.type === "remove_fields") {
-          const mod = findInClient(act.moduleId || act.moduleName);
+          const mod = findInClient(act.moduleId || act.moduleName) || cMods[cMods.length - 1];
           const toRemove = Array.isArray(act.fields) ? act.fields.map(f => String(f).toLowerCase().trim()) : [];
           if (mod && toRemove.length) {
             mod.fields = mod.fields.filter(f => !toRemove.includes(f.toLowerCase()));
@@ -1889,12 +1874,12 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
           if (mod) {
             cMods = cMods.filter(m => m.id !== mod.id);
             setActiveModules(cMods);
-            cWs.activeSectionId = "dashboard";
-            state.activeSectionId = "dashboard";
+            cWs.activeSectionId = "dev";
+            state.activeSectionId = "dev";
             notes.push(`módulo **${mod.name}** eliminado`);
           }
         } else if (act.type === "add_record") {
-          const mod = findInClient(act.moduleId || act.moduleName);
+          const mod = findInClient(act.moduleId || act.moduleName) || cMods[cMods.length - 1];
           if (mod && act.record && typeof act.record === "object") {
             mod.records = mod.records || [];
             mod.records.unshift(act.record);
@@ -1902,54 +1887,105 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
             state.activeSectionId = `mod:${mod.id}`;
             notes.push(`registro cargado en **${mod.name}**`);
           }
+        } else if (act.type === "delete_record") {
+          const mod = findInClient(act.moduleId || act.moduleName) || cMods[cMods.length - 1];
+          const idx = Number(act.index ?? 0);
+          if (mod && Array.isArray(mod.records) && mod.records[idx]) {
+            mod.records.splice(idx, 1);
+            notes.push(`registro eliminado en **${mod.name}**`);
+          }
         } else if (act.type === "create_account") {
           const accName = (act.name || "").trim();
           if (accName) {
-            const newId = "acc-" + Date.now() + "-" + Math.floor(Math.random() * 99);
-            const num = String(state.accounts.length + 1).padStart(3, "0");
-            state.accounts.push({
-              id: newId,
-              name: accName,
-              clientCode: `KRY-${num}`,
-              industry: (act.industry || "Cliente Operativo").trim(),
-              plan: (act.plan || "Pyme Pro").trim(),
-              contact: currentUser?.name || "Diego B."
-            });
-            if (act.activate !== false) state.activeAccountId = newId;
-            state.activeSectionId = "cuentas";
-            notes.push(`cuenta cliente **${accName}**`);
+            const existingAcc = state.accounts.find(a => a.name.toLowerCase() === accName.toLowerCase());
+            if (existingAcc) {
+              if (act.activate !== false) state.activeAccountId = existingAcc.id;
+              notes.push(`cuenta activada **${existingAcc.name}**`);
+            } else {
+              const newId = "acc-" + Date.now() + "-" + Math.floor(Math.random() * 99);
+              const num = String(state.accounts.length + 1).padStart(3, "0");
+              state.accounts.push({
+                id: newId,
+                name: accName,
+                clientCode: `KRY-${num}`,
+                industry: (act.industry || "Cliente Operativo").trim(),
+                plan: (act.plan || "Pyme Pro").trim(),
+                contact: currentUser?.name || "Diego B."
+              });
+              ensureClientWorkspace(newId);
+              if (act.activate !== false) state.activeAccountId = newId;
+              notes.push(`cuenta cliente **${accName}**`);
+            }
           }
         } else if (act.type === "create_user") {
           const uname = (act.username || act.name || "").trim();
           if (uname) {
             const targetAcc = state.accounts.find(a => a.name.toLowerCase() === String(act.accountName || "").toLowerCase());
+            const accId = targetAcc ? targetAcc.id : state.activeAccountId;
+            const wsLogo = ensureClientWorkspace(accId).logo || "";
             state.users.push({
               id: "usr-" + Date.now() + "-" + Math.floor(Math.random() * 99),
-              accountId: targetAcc ? targetAcc.id : state.activeAccountId,
+              accountId: accId,
               name: (act.name || uname).trim(),
               username: uname,
               email: `${uname.toLowerCase().replace(/[^a-z0-9]/g, "")}@kryon.io`,
               password: act.password || "123",
-              role: (act.role || "Operador").trim()
+              role: (act.role || "Administrador Cliente").trim(),
+              logo: wsLogo
             });
-            state.activeSectionId = "usuarios";
-            notes.push(`usuario **${uname}**`);
+            notes.push(`usuario **${uname}** (clave: \`${act.password || "123"}\`)`);
           }
+        } else if (act.type === "set_quick_links") {
+          cWs.quickLinks = {
+            whatsapp: act.whatsapp !== undefined ? String(act.whatsapp).trim() : (cWs.quickLinks?.whatsapp || ""),
+            email: act.email !== undefined ? String(act.email).trim() : (cWs.quickLinks?.email || ""),
+            web: act.web !== undefined ? String(act.web).trim() : (cWs.quickLinks?.web || "")
+          };
+          notes.push(`enlaces de contacto actualizados`);
+        } else if (act.type === "add_hyperlink" && act.url) {
+          state.hyperlinks = state.hyperlinks || [];
+          state.hyperlinks.unshift({
+            id: "lnk-" + Date.now(),
+            label: (act.label || act.url).trim(),
+            url: String(act.url).trim(),
+            category: "Web"
+          });
+          notes.push(`hipervínculo **${act.label || act.url}** agregado`);
+        } else if (act.type === "inject_custom_panel" && act.html) {
+          cWs.customPanels = cWs.customPanels || [];
+          cWs.customPanels.unshift({
+            id: "pnl-" + Date.now(),
+            title: (act.title || "Bloque Personalizado").trim(),
+            html: String(act.html)
+          });
+          notes.push(`bloque visual **${act.title || "personalizado"}** inyectado`);
         } else if (act.type === "generate_report") {
-          const repMod = getActiveModules().find(m => m.id === "reportes");
+          let repMod = getActiveModules().find(m => m.id === "reportes" || m.name.toLowerCase().includes("reporte"));
+          if (!repMod) {
+            repMod = {
+              id: "reportes-" + Date.now().toString().slice(-3),
+              pillar: "Open Service",
+              name: "Reportes",
+              description: "Reportes e indicadores generados por el Agente.",
+              fields: ["Reporte", "Fuente de Datos", "Indicador Clave", "Última Generación"],
+              records: []
+            };
+            cMods.push(repMod);
+            setActiveModules(cMods);
+          }
           const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
           const totalRegs = getActiveModules().reduce((acc, m) => acc + (m.records?.length || 0), 0);
-          if (repMod) {
-            repMod.records.unshift({
-              Reporte: act.title || `Reporte ${activeAcc?.name || "General"}`,
-              "Fuente de Datos": act.source || "Nexo ERP + Racha CRM",
-              "Indicador Clave": act.metric || `${state.modules.length} módulos · ${totalRegs} registros`,
-              "Última Generación": new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
-            });
-            state.activeSectionId = "mod:reportes";
-            notes.push(`reporte **${act.title || "generado"}**`);
-          }
+          repMod.records.unshift({
+            Reporte: act.title || `Reporte ${activeAcc?.name || "General"}`,
+            "Fuente de Datos": act.source || "Sistema Activo",
+            "Indicador Clave": act.metric || `${getActiveModules().length} módulos · ${totalRegs} registros`,
+            "Última Generación": new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+          });
+          cWs.activeSectionId = `mod:${repMod.id}`;
+          state.activeSectionId = `mod:${repMod.id}`;
+          notes.push(`reporte **${act.title || "generado"}**`);
         } else if (act.type === "navigate" && act.sectionId) {
+          cWs.activeSectionId = act.sectionId;
           state.activeSectionId = act.sectionId;
         }
       }
@@ -2020,26 +2056,52 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
         });
       }
 
-      // Crear cuenta cliente
-      const accMatch = raw.match(/cuenta(?:\s+cliente|\s+empresa)?\s+([a-záéíóúñ0-9\s]+)/i);
+      // Detectar rubro/empresa si piden "para una logistica", "para una distribuidora", etc.
+      const paraMatch = raw.match(/(?:para\s+(?:una?|el|la)\s+)([a-záéíóúñ0-9\s]+?)(?=\s+(?:con\s+)?usuario|\s+y\s+usuario|\s+con\s+contrase|\s+rol|,|\.|$)/i);
+      const accMatch = raw.match(/cuenta(?:\s+cliente|\s+empresa)?\s+([a-záéíóúñ0-9\s]+?)(?=\s+(?:con\s+)?usuario\b|\s+y\s+usuario\b|\s+con\s+contrase|\s+rol\b|$)/i);
+      let createdAccName = "";
       if (accMatch && lower.includes("cuenta")) {
+        createdAccName = accMatch[1].trim();
         actions.push({
           type: "create_account",
-          name: accMatch[1].trim(),
-          industry: "Cliente Operativo",
+          name: createdAccName,
+          industry: paraMatch ? paraMatch[1].trim() : "Cliente Operativo",
+          plan: "Pyme Pro",
+          activate: true
+        });
+      } else if (paraMatch && lower.includes("usuario")) {
+        const rubro = paraMatch[1].trim();
+        createdAccName = rubro.charAt(0).toUpperCase() + rubro.slice(1);
+        actions.push({
+          type: "create_account",
+          name: createdAccName,
+          industry: rubro,
           plan: "Pyme Pro",
           activate: true
         });
       }
 
-      // Crear usuario
-      const usrMatch = raw.match(/usuario\s+([a-záéíóúñ0-9_]+)(?:\s+con\s+(?:contrase[ñn]a\s+([a-zA-Z0-9@#$%!_-]+)\s+y\s+)?rol\s+([a-záéíóúñ0-9\s]+))?/i);
+      // Crear usuario con contraseña personalizada si se indica
+      const usrMatch = raw.match(/usuario\s+([a-záéíóúñ0-9_@.-]+)(?:\s+(?:y\s+|con\s+)?contrase[ñn]a\s+([a-zA-Z0-9@#$%!_.-]+))?(?:\s+(?:y\s+|con\s+)?rol\s+([a-záéíóúñ0-9\s]+))?/i);
       if (usrMatch && lower.includes("usuario")) {
         actions.push({
           type: "create_user",
           username: usrMatch[1].trim(),
+          name: usrMatch[1].trim(),
           password: usrMatch[2] ? usrMatch[2].trim() : "123",
-          role: (usrMatch[3] || "Operador").trim()
+          role: (usrMatch[3] || "Administrador Cliente").trim(),
+          accountName: createdAccName || ""
+        });
+      }
+
+      // Si armó una cuenta de logística o similar sin haber pedido aún un módulo explícito, creamos un módulo base de operaciones
+      if (createdAccName && /log[ií]stic|env[ií]o|flete|transporte|reparto/i.test(raw) && !modMatch) {
+        actions.push({
+          type: "create_module",
+          name: "Operaciones y Envíos",
+          pillar: "Nexo ERP",
+          description: `Módulo operativo armado para ${createdAccName}.`,
+          fields: ["Guía / Orden", "Destino", "Unidad / Chofer", "Estado"]
         });
       }
 
@@ -2186,7 +2248,7 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
     function renderChat() {
       const log = document.getElementById("agent-chat-log");
       log.innerHTML = state.chatHistory.map(m => `
-        <div class="p-3 rounded-xl whitespace-pre-line ${
+        <div class="p-3 rounded-xl whitespace-pre-line break-words overflow-hidden ${
           m.sender === "user"
             ? "bg-cyan-500/15 border border-cyan-500/30 text-cyan-100 ml-6"
             : "bg-kryon-bg border border-kryon-border text-slate-300 mr-4"
@@ -2221,24 +2283,39 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
       downloadBlobFile("kryon-open-server.html", content, "text/html;charset=utf-8");
     }
 
-    function downloadClientStandaloneIndex(accountId) {
+    function buildClientStandaloneHtmlString(accountId) {
       const targetAcc = state.accounts.find(a => a.id === accountId) || state.accounts[0];
-      if (!targetAcc) return;
+      if (!targetAcc) return "";
       const cWs = ensureClientWorkspace(targetAcc.id);
-      const clientUsers = state.users.filter(u => u.accountId === targetAcc.id);
-      const diegobAdmin = state.users.find(u => (u.username || "").toLowerCase() === "diegob");
+      const slug = targetAcc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cliente";
+      let clientUsers = state.users.filter(u => u.accountId === targetAcc.id);
+      if (!clientUsers.length) {
+        clientUsers = [{
+          id: "usr-cli-" + Date.now(),
+          accountId: targetAcc.id,
+          name: targetAcc.name,
+          username: slug.replace(/-/g, "_"),
+          email: `${slug.replace(/-/g, "")}@cliente.kryon.io`,
+          password: "Cliente2026",
+          role: "Administrador Cliente",
+          logo: cWs.logo || targetAcc.logo || state.brandLogo || ""
+        }];
+      }
 
       const clientSeedState = {
         activeAccountId: targetAcc.id,
         activeSectionId: "dashboard",
-        accounts: [targetAcc],
-        users: diegobAdmin ? [diegobAdmin, ...clientUsers.filter(u => u.id !== diegobAdmin.id)] : clientUsers,
+        brandLogo: cWs.logo || targetAcc.logo || state.brandLogo || "",
+        accounts: [{ ...targetAcc, logo: cWs.logo || targetAcc.logo || state.brandLogo || "" }],
+        users: clientUsers,
         modules: structuredClone(cWs.modules || cloneDefaultModules()),
         clientWorkspaces: {
           [targetAcc.id]: {
             modules: structuredClone(cWs.modules || cloneDefaultModules()),
             activeSectionId: "dashboard",
-            notes: cWs.notes || ""
+            notes: cWs.notes || "",
+            logo: cWs.logo || targetAcc.logo || state.brandLogo || "",
+            quickLinks: structuredClone(cWs.quickLinks || { whatsapp: "", email: "", web: "" })
           }
         },
         chatHistory: [
@@ -2258,11 +2335,39 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
       if (modalEl) modalEl.classList.add("hidden");
 
       const serializedSeed = JSON.stringify(clientSeedState).replace(/</g, "\\u003c");
-      const slug = targetAcc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cliente";
       const bootScript = `<script id="kryon-client-seed">window.__KRYON_CLIENT_SEED__ = ${serializedSeed}; if (typeof STORAGE_KEY !== "undefined") { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.__KRYON_CLIENT_SEED__)); }<\/script>`;
 
       let htmlOut = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
       htmlOut = htmlOut.replace("</body>", bootScript + "\n</body>");
+      return htmlOut;
+    }
+
+    async function copyClientStandaloneHtml(accountId, btnEl) {
+      const htmlStr = buildClientStandaloneHtmlString(accountId || state.activeAccountId);
+      if (!htmlStr) return;
+      try {
+        await navigator.clipboard.writeText(htmlStr);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = htmlStr;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = "✓ Copiado";
+        setTimeout(() => { btnEl.textContent = prev; }, 1600);
+      }
+    }
+
+    function downloadClientStandaloneIndex(accountId) {
+      const targetAcc = state.accounts.find(a => a.id === accountId) || state.accounts[0];
+      if (!targetAcc) return;
+      const slug = targetAcc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cliente";
+      const htmlOut = buildClientStandaloneHtmlString(targetAcc.id);
+      if (!htmlOut) return;
       downloadBlobFile(`index-${slug}.html`, htmlOut, "text/html;charset=utf-8");
     }
 
@@ -2315,7 +2420,6 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
   </script>
 </body>
 </html>
-   
        
            
 
