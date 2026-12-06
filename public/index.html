@@ -165,6 +165,9 @@
           <button id="reset-demo-btn" class="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-xs text-slate-300 transition">
             Restaurar Demo
           </button>
+          <button id="download-openserver-btn" class="px-3 py-1.5 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-cyan-500/40 text-xs text-cyan-300 font-medium transition">
+            ⬇ Descargar Open Server
+          </button>
           <button id="toggle-agent-btn" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-semibold shadow-md shadow-cyan-500/20 flex items-center gap-1.5 transition">
             <span>✦ Agente Open Service</span>
           </button>
@@ -401,8 +404,37 @@
           sender: "ai",
           text: "Bienvenido a **KRYON Open Server**. Podés crear módulos nuevos, sumar campos a cualquier ficha, generar reportes propios, crear **cuentas de clientes** y dar de alta **usuarios** con tus propias palabras."
         }
-      ]
+      ],
+      clientWorkspaces: {}
     };
+
+    function cloneDefaultModules() {
+      return structuredClone(DEFAULT_STATE.modules);
+    }
+
+    function ensureClientWorkspace(accountId) {
+      if (!state.clientWorkspaces) state.clientWorkspaces = {};
+      const accId = accountId || state.activeAccountId || "acc-1";
+      if (!state.clientWorkspaces[accId]) {
+        state.clientWorkspaces[accId] = {
+          modules: cloneDefaultModules(),
+          activeSectionId: "dashboard",
+          notes: ""
+        };
+      }
+      return state.clientWorkspaces[accId];
+    }
+
+    function getActiveModules() {
+      const ws = ensureClientWorkspace(state.activeAccountId);
+      if (!Array.isArray(ws.modules)) ws.modules = cloneDefaultModules();
+      return ws.modules;
+    }
+
+    function setActiveModules(nextModules) {
+      const ws = ensureClientWorkspace(state.activeAccountId);
+      ws.modules = nextModules;
+    }
 
     let state = loadState();
     let currentUser = null;
@@ -410,7 +442,17 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
+        if (!raw) {
+          const init = structuredClone(DEFAULT_STATE);
+          init.accounts.forEach(a => {
+            init.clientWorkspaces[a.id] = {
+              modules: structuredClone(DEFAULT_STATE.modules),
+              activeSectionId: "dashboard",
+              notes: ""
+            };
+          });
+          return init;
+        }
         const parsed = JSON.parse(raw);
         const usersList = Array.isArray(parsed.users) ? parsed.users : [];
         const hasDiegob = usersList.some(u =>
@@ -420,17 +462,41 @@
         if (!hasDiegob) {
           usersList.unshift(DEFAULT_STATE.users[0]);
         }
-        return {
+        const merged = {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
           users: usersList
         };
+        if (!merged.clientWorkspaces || typeof merged.clientWorkspaces !== "object") {
+          merged.clientWorkspaces = {};
+        }
+        const activeId = merged.activeAccountId || "acc-1";
+        if (!merged.clientWorkspaces[activeId]) {
+          merged.clientWorkspaces[activeId] = {
+            modules: Array.isArray(parsed.modules) ? parsed.modules : structuredClone(DEFAULT_STATE.modules),
+            activeSectionId: parsed.activeSectionId || "dashboard",
+            notes: ""
+          };
+        }
+        merged.accounts.forEach(a => {
+          if (!merged.clientWorkspaces[a.id]) {
+            merged.clientWorkspaces[a.id] = {
+              modules: structuredClone(DEFAULT_STATE.modules),
+              activeSectionId: "dashboard",
+              notes: ""
+            };
+          }
+        });
+        return merged;
       } catch {
         return structuredClone(DEFAULT_STATE);
       }
     }
 
     function saveState() {
+      const ws = ensureClientWorkspace(state.activeAccountId);
+      state.modules = ws.modules;
+      state.activeSectionId = ws.activeSectionId;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
@@ -529,8 +595,10 @@
 
     function renderSidebar() {
       const nav = document.getElementById("sidebar-nav");
+      const ws = ensureClientWorkspace(state.activeAccountId);
+      const clientMods = getActiveModules();
       const pillars = {};
-      state.modules.forEach(m => {
+      clientMods.forEach(m => {
         if (!pillars[m.pillar]) pillars[m.pillar] = [];
         pillars[m.pillar].push(m);
       });
@@ -564,15 +632,18 @@
       nav.innerHTML = html;
       nav.querySelectorAll("[data-nav]").forEach(btn => {
         btn.addEventListener("click", () => {
+          ws.activeSectionId = btn.dataset.nav;
           state.activeSectionId = btn.dataset.nav;
           saveState();
+          renderSidebar();
           renderWorkspace();
         });
       });
     }
 
     function navBtnHtml(id, label) {
-      const active = state.activeSectionId === id;
+      const ws = ensureClientWorkspace(state.activeAccountId);
+      const active = (ws.activeSectionId || state.activeSectionId) === id;
       return `
         <button type="button" data-nav="${id}" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition ${
           active
@@ -587,11 +658,14 @@
       const titleEl = document.getElementById("section-title");
       const badgeEl = document.getElementById("section-pillar-badge");
       const activeAccount = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+      const ws = ensureClientWorkspace(activeAccount ? activeAccount.id : state.activeAccountId);
+      const clientMods = getActiveModules();
+      const currentSection = ws.activeSectionId || state.activeSectionId || "dashboard";
 
-      if (state.activeSectionId === "dashboard") {
+      if (currentSection === "dashboard") {
         badgeEl.textContent = activeAccount ? activeAccount.name : "Kryon Open Server";
         titleEl.textContent = "Dashboard General";
-        const totalRecords = state.modules.reduce((acc, m) => acc + (m.records?.length || 0), 0);
+        const totalRecords = clientMods.reduce((acc, m) => acc + (m.records?.length || 0), 0);
 
         area.innerHTML = `
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -605,7 +679,7 @@
             </div>
             <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
               <p class="text-xs text-slate-400">Módulos Operativos</p>
-              <p class="text-2xl font-bold text-indigo-400 mt-1">${state.modules.length}</p>
+              <p class="text-2xl font-bold text-indigo-400 mt-1">${clientMods.length}</p>
             </div>
             <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
               <p class="text-xs text-slate-400">Registros Cargados</p>
@@ -634,7 +708,7 @@
           <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
             <h3 class="text-sm font-semibold text-white mb-3">Acceso rápido a módulos</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              ${state.modules.map(m => `
+              ${clientMods.map(m => `
                 <button type="button" data-jump="mod:${m.id}" class="text-left p-4 rounded-xl bg-kryon-bg hover:border-cyan-400 border border-kryon-border transition">
                   <span class="text-[10px] text-cyan-400 uppercase font-semibold">${m.pillar}</span>
                   <p class="text-sm font-bold text-white mt-0.5">${m.name}</p>
@@ -646,6 +720,7 @@
         `;
 
         area.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => {
+          ws.activeSectionId = b.dataset.jump;
           state.activeSectionId = b.dataset.jump;
           saveState();
           renderWorkspace();
@@ -653,36 +728,62 @@
         return;
       }
 
-      if (state.activeSectionId === "cuentas") {
-        badgeEl.textContent = "Administración · Clientes";
+      if (currentSection === "cuentas") {
+        badgeEl.textContent = "Administración · Clientes & Entregas";
         titleEl.textContent = "Cuentas de Clientes";
         area.innerHTML = `
           <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-5">
-            <div>
-              <h3 class="text-sm font-bold text-white">Crear nueva cuenta de cliente</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Cada cuenta representa una pyme, comercio o cliente aislado en el servidor Kryon.</p>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-white">Crear cuenta y armar sistema independiente por cliente</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Cada cliente tiene su propio espacio de módulos y datos. Armá lo que pidió, descargá su <code class="text-cyan-300">index-&lt;cliente&gt;.html</code> o exportá su paquete de cambios en JSON.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="download-active-client-index-btn" class="px-3.5 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 text-xs font-semibold transition">
+                  ⬇ Descargar index de ${activeAccount ? activeAccount.name : "Cliente"}
+                </button>
+                <button type="button" id="export-client-json-btn" class="px-3 py-2 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-slate-200 text-xs font-medium transition">
+                  ↗ Exportar cambios (.json)
+                </button>
+                <label class="px-3 py-2 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-indigo-200 text-xs font-medium cursor-pointer transition">
+                  ↙ Importar paquete (.json)
+                  <input id="import-client-json-input" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
             </div>
+
             <form id="new-account-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <input name="name" required placeholder="Nombre del cliente / empresa" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
               <input name="industry" required placeholder="Rubro (ej: Retail, Logística)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
               <input name="plan" required placeholder="Plan (ej: Pyme Pro, Enterprise)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
               <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold rounded-lg px-4 py-2 text-xs">Crear Cuenta Cliente</button>
             </form>
+
+            <div class="bg-kryon-bg/70 border border-kryon-border rounded-xl p-4 text-xs text-slate-300 space-y-1.5">
+              <p class="font-semibold text-cyan-300">¿Cómo funciona si el cliente te pide un cambio después?</p>
+              <p>1. Activá la cuenta del cliente, editá sus módulos/campos (a mano o con el Agente IA) y generá su <strong class="text-white">index-&lt;cliente&gt;.html</strong> independiente con sus datos/módulos ya cargados.</p>
+              <p>2. Como el archivo <code class="text-slate-200">.html</code> corre en su navegador, si ya tenía datos guardados en su <code class="text-slate-200">localStorage</code>, podés mandarle el nuevo <code class="text-slate-200">index</code> o un <strong class="text-white">paquete de cambios (.json)</strong> para importar y aplicar la actualización sin pisar lo que ya cargó, o conectar un servidor/backend central para sincronización automática.</p>
+            </div>
+
             <div class="divide-y divide-kryon-border">
               ${state.accounts.map(a => {
                 const isSelected = a.id === state.activeAccountId;
+                const aWs = ensureClientWorkspace(a.id);
+                const modCount = (aWs.modules || []).length;
                 return `
                   <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div>
                       <div class="flex items-center gap-2">
                         <p class="font-semibold text-white text-sm">${a.name}</p>
                         ${isSelected ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px]">Activa</span>` : ""}
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">${modCount} módulos propios</span>
                       </div>
                       <p class="text-slate-400 mt-0.5">${a.clientCode || "ID"} · ${a.industry || "General"}</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                       <span class="px-2.5 py-1 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${a.plan}</span>
                       <button type="button" data-select-acc="${a.id}" class="px-3 py-1 rounded bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-cyan-300">Activar</button>
+                      <button type="button" data-dl-acc="${a.id}" class="px-3 py-1 rounded bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 font-medium">⬇ Index Cliente</button>
                     </div>
                   </div>
                 `;
@@ -690,6 +791,20 @@
             </div>
           </div>
         `;
+
+        const dlActiveClientBtn = document.getElementById("download-active-client-index-btn");
+        if (dlActiveClientBtn) dlActiveClientBtn.onclick = () => downloadClientStandaloneIndex(state.activeAccountId);
+
+        const expJsonBtn = document.getElementById("export-client-json-btn");
+        if (expJsonBtn) expJsonBtn.onclick = () => exportClientSyncJson(state.activeAccountId);
+
+        const impJsonInput = document.getElementById("import-client-json-input");
+        if (impJsonInput) {
+          impJsonInput.onchange = (ev) => {
+            const file = ev.target.files && ev.target.files[0];
+            if (file) importClientSyncJsonFile(file);
+          };
+        }
 
         document.getElementById("new-account-form").onsubmit = (e) => {
           e.preventDefault();
@@ -704,6 +819,11 @@
             plan: fd.get("plan").trim(),
             contact: currentUser?.name || "Admin"
           });
+          state.clientWorkspaces[newId] = {
+            modules: cloneDefaultModules(),
+            activeSectionId: "dashboard",
+            notes: ""
+          };
           state.activeAccountId = newId;
           saveState();
           renderAll();
@@ -715,6 +835,10 @@
             saveState();
             renderAll();
           };
+        });
+
+        area.querySelectorAll("[data-dl-acc]").forEach(btn => {
+          btn.onclick = () => downloadClientStandaloneIndex(btn.dataset.dlAcc);
         });
         return;
       }
@@ -773,9 +897,9 @@
         return;
       }
 
-      if (state.activeSectionId.startsWith("mod:")) {
-        const modId = state.activeSectionId.replace("mod:", "");
-        const mod = state.modules.find(m => m.id === modId);
+      if (currentSection.startsWith("mod:")) {
+        const modId = currentSection.replace("mod:", "");
+        const mod = clientMods.find(m => m.id === modId);
         if (!mod) return;
         badgeEl.textContent = mod.pillar;
         titleEl.textContent = mod.name;
@@ -1170,10 +1294,23 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
       for (const act of actions) {
         if (!act || !act.type) continue;
 
+        const cWs = ensureClientWorkspace(state.activeAccountId);
+        let cMods = getActiveModules();
+        const findInClient = (ident) => {
+          if (!ident) return null;
+          const q = String(ident).toLowerCase().replace(/^mod:/, "").trim();
+          return cMods.find(m =>
+            m.id.toLowerCase() === q ||
+            m.name.toLowerCase() === q ||
+            m.name.toLowerCase().includes(q) ||
+            m.id.toLowerCase().includes(q)
+          );
+        };
+
         if (act.type === "create_module") {
           const name = (act.name || "Módulo Nuevo").trim();
           const baseSlug = (act.id || name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "modulo";
-          const existing = state.modules.find(m => m.name.toLowerCase() === name.toLowerCase());
+          const existing = cMods.find(m => m.name.toLowerCase() === name.toLowerCase());
           const id = existing ? existing.id : `${baseSlug}-${Date.now().toString().slice(-3)}`;
           const fields = Array.isArray(act.fields) && act.fields.length
             ? act.fields.map(f => String(f).trim()).filter(Boolean)
@@ -1184,10 +1321,11 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
           if (existing) {
             fields.forEach(f => { if (!existing.fields.includes(f)) existing.fields.push(f); });
             if (records.length) existing.records = [...records, ...(existing.records || [])];
+            cWs.activeSectionId = `mod:${existing.id}`;
             state.activeSectionId = `mod:${existing.id}`;
             notes.push(`módulo actualizado **${existing.name}**`);
           } else {
-            state.modules.push({
+            cMods.push({
               id,
               pillar,
               name,
@@ -1195,11 +1333,13 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
               fields,
               records
             });
+            setActiveModules(cMods);
+            cWs.activeSectionId = `mod:${id}`;
             state.activeSectionId = `mod:${id}`;
             notes.push(`módulo **${name}** (${fields.join(", ")})`);
           }
         } else if (act.type === "add_fields") {
-          const mod = findModuleFlexible(act.moduleId || act.moduleName);
+          const mod = findInClient(act.moduleId || act.moduleName);
           const newFields = Array.isArray(act.fields) ? act.fields.map(f => String(f).trim()).filter(Boolean) : [];
           if (mod && newFields.length) {
             const added = [];
@@ -1210,29 +1350,34 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
                 added.push(fmt);
               }
             });
+            cWs.activeSectionId = `mod:${mod.id}`;
             state.activeSectionId = `mod:${mod.id}`;
             if (added.length) notes.push(`campos agregados a **${mod.name}**: ${added.join(", ")}`);
           }
         } else if (act.type === "remove_fields") {
-          const mod = findModuleFlexible(act.moduleId || act.moduleName);
+          const mod = findInClient(act.moduleId || act.moduleName);
           const toRemove = Array.isArray(act.fields) ? act.fields.map(f => String(f).toLowerCase().trim()) : [];
           if (mod && toRemove.length) {
             mod.fields = mod.fields.filter(f => !toRemove.includes(f.toLowerCase()));
+            cWs.activeSectionId = `mod:${mod.id}`;
             state.activeSectionId = `mod:${mod.id}`;
             notes.push(`campos quitados de **${mod.name}**`);
           }
         } else if (act.type === "delete_module") {
-          const mod = findModuleFlexible(act.moduleId || act.moduleName);
+          const mod = findInClient(act.moduleId || act.moduleName);
           if (mod) {
-            state.modules = state.modules.filter(m => m.id !== mod.id);
+            cMods = cMods.filter(m => m.id !== mod.id);
+            setActiveModules(cMods);
+            cWs.activeSectionId = "dashboard";
             state.activeSectionId = "dashboard";
             notes.push(`módulo **${mod.name}** eliminado`);
           }
         } else if (act.type === "add_record") {
-          const mod = findModuleFlexible(act.moduleId || act.moduleName);
+          const mod = findInClient(act.moduleId || act.moduleName);
           if (mod && act.record && typeof act.record === "object") {
             mod.records = mod.records || [];
             mod.records.unshift(act.record);
+            cWs.activeSectionId = `mod:${mod.id}`;
             state.activeSectionId = `mod:${mod.id}`;
             notes.push(`registro cargado en **${mod.name}**`);
           }
@@ -1270,9 +1415,9 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
             notes.push(`usuario **${uname}**`);
           }
         } else if (act.type === "generate_report") {
-          const repMod = state.modules.find(m => m.id === "reportes");
+          const repMod = getActiveModules().find(m => m.id === "reportes");
           const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
-          const totalRegs = state.modules.reduce((acc, m) => acc + (m.records?.length || 0), 0);
+          const totalRegs = getActiveModules().reduce((acc, m) => acc + (m.records?.length || 0), 0);
           if (repMod) {
             repMod.records.unshift({
               Reporte: act.title || `Reporte ${activeAcc?.name || "General"}`,
@@ -1421,9 +1566,128 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
       `).join("");
       log.scrollTop = log.scrollHeight;
     }
+
+    // ==================== DESCARGA DIRECTA DESDE LA WEB & SISTEMA INDEPENDIENTE POR CLIENTE ====================
+    function downloadBlobFile(filename, textContent, mimeType) {
+      const blob = new Blob([textContent], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function triggerOpenServerDownload() {
+      const cloneDoc = document.documentElement.cloneNode(true);
+      const loginEl = cloneDoc.querySelector("#login-screen");
+      const shellEl = cloneDoc.querySelector("#app-shell");
+      const modalEl = cloneDoc.querySelector("#ai-config-modal");
+      if (loginEl) loginEl.classList.remove("hidden");
+      if (shellEl) shellEl.classList.add("hidden");
+      if (modalEl) modalEl.classList.add("hidden");
+
+      const content = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      downloadBlobFile("kryon-open-server.html", content, "text/html;charset=utf-8");
+    }
+
+    function downloadClientStandaloneIndex(accountId) {
+      const targetAcc = state.accounts.find(a => a.id === accountId) || state.accounts[0];
+      if (!targetAcc) return;
+      const cWs = ensureClientWorkspace(targetAcc.id);
+      const clientUsers = state.users.filter(u => u.accountId === targetAcc.id);
+      const diegobAdmin = state.users.find(u => (u.username || "").toLowerCase() === "diegob");
+
+      const clientSeedState = {
+        activeAccountId: targetAcc.id,
+        activeSectionId: "dashboard",
+        accounts: [targetAcc],
+        users: diegobAdmin ? [diegobAdmin, ...clientUsers.filter(u => u.id !== diegobAdmin.id)] : clientUsers,
+        modules: structuredClone(cWs.modules || cloneDefaultModules()),
+        clientWorkspaces: {
+          [targetAcc.id]: {
+            modules: structuredClone(cWs.modules || cloneDefaultModules()),
+            activeSectionId: "dashboard",
+            notes: cWs.notes || ""
+          }
+        },
+        chatHistory: [
+          {
+            sender: "ai",
+            text: `Sistema independiente de **${targetAcc.name}** listo. Contiene los módulos, campos y configuraciones armados a medida para esta cuenta.`
+          }
+        ]
+      };
+
+      const cloneDoc = document.documentElement.cloneNode(true);
+      const loginEl = cloneDoc.querySelector("#login-screen");
+      const shellEl = cloneDoc.querySelector("#app-shell");
+      const modalEl = cloneDoc.querySelector("#ai-config-modal");
+      if (loginEl) loginEl.classList.remove("hidden");
+      if (shellEl) shellEl.classList.add("hidden");
+      if (modalEl) modalEl.classList.add("hidden");
+
+      const serializedSeed = JSON.stringify(clientSeedState).replace(/</g, "\\u003c");
+      const slug = targetAcc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cliente";
+      const bootScript = `<script id="kryon-client-seed">window.__KRYON_CLIENT_SEED__ = ${serializedSeed}; if (typeof STORAGE_KEY !== "undefined") { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.__KRYON_CLIENT_SEED__)); }<\/script>`;
+
+      let htmlOut = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      htmlOut = htmlOut.replace("</body>", bootScript + "\n</body>");
+      downloadBlobFile(`index-${slug}.html`, htmlOut, "text/html;charset=utf-8");
+    }
+
+    function exportClientSyncJson(accountId) {
+      const targetAcc = state.accounts.find(a => a.id === accountId) || state.accounts[0];
+      if (!targetAcc) return;
+      const cWs = ensureClientWorkspace(targetAcc.id);
+      const payload = {
+        kryonVersion: "v4-client-sync",
+        exportedAt: new Date().toISOString(),
+        account: targetAcc,
+        modules: cWs.modules || []
+      };
+      const slug = targetAcc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cliente";
+      downloadBlobFile(`kryon-actualizacion-${slug}.json`, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+    }
+
+    function importClientSyncJsonFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!Array.isArray(parsed.modules)) {
+            alert("El archivo JSON no contiene una estructura válida de módulos.");
+            return;
+          }
+          const targetAccId = state.activeAccountId || "acc-1";
+          const cWs = ensureClientWorkspace(targetAccId);
+          cWs.modules = parsed.modules;
+          cWs.activeSectionId = "dashboard";
+          state.activeSectionId = "dashboard";
+          saveState();
+          renderAll();
+          state.chatHistory.push({
+            sender: "ai",
+            text: `Importé la actualización de módulos desde **${file.name}** en la cuenta activa.`
+          });
+          saveState();
+          renderChat();
+        } catch {
+          alert("No se pudo leer el archivo JSON.");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    const dlTopBtn = document.getElementById("download-openserver-btn");
+    if (dlTopBtn) dlTopBtn.onclick = triggerOpenServerDownload;
+
   </script>
 </body>
 </html>
+   
        
            
 
