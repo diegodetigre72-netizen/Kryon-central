@@ -238,6 +238,14 @@
             </button>
           </div>
 
+          <div class="px-3 py-1.5 border-t border-kryon-border bg-kryon-bg/70 flex items-center justify-between gap-2 text-[11px]">
+            <button type="button" id="agent-voice-mic-btn" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 font-semibold flex items-center gap-1 transition">
+              <span>🎤 Hablar</span>
+            </button>
+            <button type="button" id="agent-voice-tts-btn" class="px-2.5 py-1 rounded-lg bg-kryon-card hover:bg-slate-800 border border-kryon-border text-slate-300 flex items-center gap-1 transition">
+              <span>🔊 Voz IA: ON</span>
+            </button>
+          </div>
           <form id="agent-form" class="p-3 border-t border-kryon-border flex gap-2">
             <input id="agent-input" type="text" placeholder="Ej: Agregá campo vencimiento a Ventas o Creá módulo Taller..."
               class="flex-1 bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
@@ -1156,6 +1164,28 @@
             </div>
 
             <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-3">
+              <h3 class="text-sm font-bold text-white">Crear Usuario del Cliente (desde Dev)</h3>
+              <p class="text-xs text-slate-400">Creá un usuario vinculado a <strong class="text-white">${activeAccount ? activeAccount.name : "la cuenta activa"}</strong> y heredá el logo activo de la cuenta.</p>
+              <form id="dev-create-client-user-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input name="username" required placeholder="Usuario (ej: cliente_sur)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+                <input name="password" type="password" required placeholder="Contraseña" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+                <input name="role" required value="Operador Cliente" placeholder="Rol (ej: Operador Cliente)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+                <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-lg px-3 py-2 text-xs">+ Crear usuario con logo</button>
+              </form>
+              <div id="dev-created-users-list" class="divide-y divide-kryon-border max-h-36 overflow-y-auto">
+                ${(state.users || []).filter(u => !activeAccount || u.accountId === activeAccount.id).map(u => `
+                  <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                      ${(u.logo || currentLogo) ? `<img src="${u.logo || currentLogo}" alt="Logo usuario" class="w-6 h-6 rounded object-contain bg-kryon-bg border border-kryon-border shrink-0" />` : ""}
+                      <span class="text-white font-medium truncate">${u.name} (@${u.username})</span>
+                    </div>
+                    <span class="text-[11px] text-cyan-300 shrink-0">${u.role}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-3">
               <h3 class="text-sm font-bold text-white">Hipervínculos a Páginas Web</h3>
               <form id="dev-add-hyperlink-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <input name="label" required placeholder="Nombre del enlace (ej: Portal AFIP / Web)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
@@ -1327,6 +1357,32 @@
         };
       }
 
+      const devCreateUserForm = document.getElementById("dev-create-client-user-form");
+      if (devCreateUserForm) {
+        devCreateUserForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const uname = String(fd.get("username") || "").trim();
+          const pwd = String(fd.get("password") || "").trim();
+          const role = String(fd.get("role") || "Operador Cliente").trim();
+          if (!uname || !pwd) return;
+          const accId = activeAccount ? activeAccount.id : state.activeAccountId;
+          const inheritedLogo = currentLogo || "";
+          state.users.push({
+            id: "usr-" + Date.now(),
+            accountId: accId,
+            name: uname,
+            username: uname,
+            email: `${uname.toLowerCase().replace(/[^a-z0-9]/g, "")}@kryon.io`,
+            password: pwd,
+            role,
+            logo: inheritedLogo
+          });
+          saveState();
+          renderWorkspace();
+        };
+      }
+
       area.querySelectorAll("[data-del-lnk]").forEach(btn => {
         btn.onclick = () => {
           state.hyperlinks = (state.hyperlinks || []).filter(l => l.id !== btn.dataset.delLnk);
@@ -1470,9 +1526,9 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
     `;
     document.body.insertAdjacentHTML("beforeend", modalHtml);
 
-    // Agregar botón de configurar motor IA en el header del drawer
+    // Agregar botón de configurar motor IA en el header del drawer (evitando duplicados)
     const drawerHeader = document.querySelector("#agent-drawer > div:first-child");
-    if (drawerHeader) {
+    if (drawerHeader && !document.getElementById("open-ai-modal-btn")) {
       const cfgBtn = document.createElement("button");
       cfgBtn.id = "open-ai-modal-btn";
       cfgBtn.type = "button";
@@ -1540,6 +1596,7 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
         const result = await runIntelligentAgent(text);
         state.chatHistory.pop(); // quitar mensaje temporal
         state.chatHistory.push({ sender: "ai", text: result });
+        speakAgentReply(result);
         saveState();
         renderAll();
       } catch (err) {
@@ -2033,6 +2090,97 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
       }
 
       return "Entendí tu consulta. Puedo buscar datos en la web, diagnosticar y armar planes de resolución para problemas operativos, crear o modificar módulos, agregar/quitar campos o registros, y gestionar cuentas y usuarios. Si querés sumar razonamiento de modelo externo gratuito, tocá **⚙ Motor IA** arriba en este panel.";
+    }
+
+    let ttsEnabled = true;
+    function speakAgentReply(plainText) {
+      if (!ttsEnabled || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = String(plainText || "")
+          .replace(/\*\*/g, "")
+          .replace(/\*/g, "")
+          .replace(/[#`]/g, "")
+          .slice(0, 420);
+        if (!clean.trim()) return;
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = "es-AR";
+        utter.rate = 1.03;
+        window.speechSynthesis.speak(utter);
+      } catch {}
+    }
+
+    const ttsBtn = document.getElementById("agent-voice-tts-btn");
+    if (ttsBtn) {
+      ttsBtn.onclick = () => {
+        ttsEnabled = !ttsEnabled;
+        ttsBtn.innerHTML = ttsEnabled ? "<span>🔊 Voz IA: ON</span>" : "<span>🔇 Voz IA: OFF</span>";
+        if (!ttsEnabled && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      };
+    }
+
+    const micBtn = document.getElementById("agent-voice-mic-btn");
+    if (micBtn) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        micBtn.title = "Tu navegador no soporta reconocimiento de voz Web Speech";
+        micBtn.classList.add("opacity-60");
+        micBtn.onclick = () => {
+          state.chatHistory.push({
+            sender: "ai",
+            text: "Este navegador no expone reconocimiento de voz nativo (`SpeechRecognition`). Probá en Chrome/Edge o usá el teclado y activá **Voz IA** para escucharme."
+          });
+          saveState();
+          renderChat();
+        };
+      } else {
+        const recognition = new SpeechRec();
+        recognition.lang = "es-AR";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        let listening = false;
+
+        micBtn.onclick = () => {
+          if (listening) {
+            recognition.stop();
+            return;
+          }
+          listening = true;
+          micBtn.innerHTML = "<span>⏹ Escuchando...</span>";
+          micBtn.classList.add("bg-rose-500/20", "border-rose-400", "text-rose-200");
+          try {
+            recognition.start();
+          } catch {
+            listening = false;
+            micBtn.innerHTML = "<span>🎤 Hablar</span>";
+          }
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results?.[0]?.[0]?.transcript || "";
+          if (transcript) {
+            const inp = document.getElementById("agent-input");
+            if (inp) {
+              inp.value = transcript;
+              document.getElementById("agent-form")?.dispatchEvent(new Event("submit"));
+            }
+          }
+        };
+
+        recognition.onend = () => {
+          listening = false;
+          micBtn.innerHTML = "<span>🎤 Hablar</span>";
+          micBtn.classList.remove("bg-rose-500/20", "border-rose-400", "text-rose-200");
+        };
+
+        recognition.onerror = () => {
+          listening = false;
+          micBtn.innerHTML = "<span>🎤 Hablar</span>";
+          micBtn.classList.remove("bg-rose-500/20", "border-rose-400", "text-rose-200");
+        };
+      }
     }
 
     function renderChat() {
