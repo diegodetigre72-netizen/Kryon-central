@@ -261,11 +261,11 @@
   <!-- ==================== LÓGICA DEL SERVIDOR KRYON ==================== -->
   <script>
     const API_BASE_URL = "https://kryon-central.onrender.com";
-    const STORAGE_KEY = "kryon_open_server_state_v2_clean";
+    const STORAGE_KEY = "kryon_open_server_state_v3_factory";
 
     const DEFAULT_STATE = {
       activeAccountId: "acc-1",
-      activeSectionId: "dev",
+      activeSectionId: "fabrica",
       accounts: [
         {
           id: "acc-1",
@@ -295,7 +295,7 @@
       chatHistory: [
         {
           sender: "ai",
-          text: "Espacio limpio. Solo dejé **Dev · Arquitectura** para que me pidas exactamente lo que quieras armar: cuentas, usuarios con clave, módulos, campos, logos o cambios en el software."
+          text: "Listo. Te armé la sección **Fábrica de Clientes (Index a Medida)**. Seleccioná o creá la carpeta del cliente, cargá su logo, usuario/clave y pedime qué módulos armarle (ej: *Stock y Facturación*). Todo queda aislado en su propio `index-<cliente>.html`."
         }
       ],
       clientWorkspaces: {}
@@ -311,9 +311,11 @@
       if (!state.clientWorkspaces[accId]) {
         state.clientWorkspaces[accId] = {
           modules: cloneDefaultModules(),
-          activeSectionId: accId === "acc-1" ? "dev" : "dashboard",
+          activeSectionId: "fabrica",
           notes: "",
           logo: "",
+          brandTitle: "",
+          accentColor: "#06b6d4",
           quickLinks: { whatsapp: "", email: "", web: "" }
         };
       }
@@ -467,10 +469,12 @@
       document.getElementById("current-user-name").textContent = currentUser.name;
       document.getElementById("current-user-role").textContent = `${currentUser.role} · ${currentUser.username || currentUser.email}`;
       const isAdminUser = String(currentUser.role || "").toLowerCase().includes("admin") || String(currentUser.username || "").toLowerCase() === "diegob";
-      if (isAdminUser && getActiveModules().length === 0) {
+      if (isAdminUser) {
         const ws = ensureClientWorkspace(state.activeAccountId);
-        ws.activeSectionId = "dev";
-        state.activeSectionId = "dev";
+        if (!ws.activeSectionId || ws.activeSectionId === "dashboard") {
+          ws.activeSectionId = "fabrica";
+          state.activeSectionId = "fabrica";
+        }
       }
       renderAll();
     }
@@ -489,8 +493,10 @@
       ).join("");
       sel.onchange = () => {
         state.activeAccountId = sel.value;
+        const nextWs = ensureClientWorkspace(sel.value);
+        if (!nextWs.activeSectionId) nextWs.activeSectionId = "fabrica";
         saveState();
-        renderWorkspace();
+        renderAll();
       };
 
       const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
@@ -516,16 +522,14 @@
         String(currentUser.username || "").toLowerCase() === "diegob"
       );
 
-      // Si es cliente standalone exportado o ya tiene módulos/cuentas extra creadas por el agente, mostramos lo que corresponda;
-      // de arranque queda SOLO "Dev · Arquitectura" para que el agente arme todo desde cero.
-      const hasExtraAccounts = state.accounts.length > 1;
-      const hasExtraUsers = state.users.length > 1;
-      const systemItems = [
-        ...(isAdminUser ? [{ id: "dev", label: "Dev · Arquitectura" }] : []),
-        ...((!isAdminUser || clientMods.length > 0) ? [{ id: "dashboard", label: "Dashboard General" }] : []),
-        ...(hasExtraAccounts ? [{ id: "cuentas", label: "Cuentas de Clientes" }] : []),
-        ...(hasExtraUsers ? [{ id: "usuarios", label: "Usuarios y Accesos" }] : [])
-      ];
+      const systemItems = isAdminUser
+        ? [
+            { id: "fabrica", label: "Fábrica de Clientes (Index)" },
+            { id: "dev", label: "Dev · Arquitectura" }
+          ]
+        : [
+            { id: "dashboard", label: "Dashboard General" }
+          ];
 
       let html = `
         <div>
@@ -883,10 +887,463 @@
         return;
       }
 
+      if (currentSection === "fabrica") {
+        renderFabricaWorkspace(area, titleEl, badgeEl, activeAccount, ws, clientMods);
+        return;
+      }
+
       if (currentSection === "dev") {
         renderDevWorkspace(area, titleEl, badgeEl, activeAccount, ws, clientMods);
         return;
       }
+    }
+
+    function renderFabricaWorkspace(area, titleEl, badgeEl, activeAccount, ws, clientMods) {
+      badgeEl.textContent = "Fábrica Multi-Cliente · Index Independiente";
+      titleEl.textContent = "Fábrica de Clientes (Index a Medida)";
+
+      const clientAccounts = state.accounts.filter(a => a.id !== "acc-1");
+      const isEditingClient = activeAccount && activeAccount.id !== "acc-1";
+      const currentLogo = (ws && ws.logo) || (activeAccount && activeAccount.logo) || "";
+      const brandDisplayName = (ws && ws.brandTitle) || (activeAccount && activeAccount.name) || "";
+      const clientUsers = state.users.filter(u => u.accountId === (activeAccount && activeAccount.id));
+
+      area.innerHTML = `
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- COLUMNA IZQUIERDA: CARPETAS DE CLIENTES -->
+          <div class="xl:col-span-4 bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-kryon-border pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-white">Carpetas de Clientes</h3>
+                <p class="text-[11px] text-slate-400">Cada carpeta guarda un sistema aislado con su logo, módulos y claves.</p>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${clientAccounts.length}</span>
+            </div>
+
+            <input id="fabrica-search-input" type="text" placeholder="🔍 Buscar carpeta de cliente..."
+              class="w-full bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+
+            <form id="fabrica-new-client-form" class="space-y-2.5 bg-kryon-bg/70 p-3.5 rounded-xl border border-kryon-border">
+              <p class="text-[11px] font-semibold text-cyan-300">+ Nueva Carpeta de Cliente</p>
+              <input name="name" required placeholder="Nombre empresa / cliente (ej: Ferretería Norte)" class="w-full bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white" />
+              <div class="grid grid-cols-2 gap-2">
+                <input name="industry" placeholder="Rubro (ej: Stock y Ventas)" class="bg-kryon-bg border border-kryon-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                <input name="plan" value="A Medida" placeholder="Plan" class="bg-kryon-bg border border-kryon-border rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              </div>
+              <button type="submit" class="w-full py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">
+                Crear carpeta y abrir estudio
+              </button>
+            </form>
+
+            <div id="fabrica-folders-list" class="space-y-2 max-h-80 overflow-y-auto">
+              ${clientAccounts.length === 0
+                ? `<p class="text-xs text-slate-400 py-3 text-center">Todavía no creaste carpetas de clientes. Creá una arriba o pedíselo al Agente.</p>`
+                : clientAccounts.map(acc => {
+                    const aWs = ensureClientWorkspace(acc.id);
+                    const selected = acc.id === state.activeAccountId;
+                    const modsCount = (aWs.modules || []).length;
+                    return `
+                      <div data-folder-name="${acc.name.toLowerCase()}" class="p-3 rounded-xl border transition flex items-center justify-between gap-2 ${
+                        selected ? "bg-cyan-500/15 border-cyan-400/60" : "bg-kryon-bg border-kryon-border hover:border-slate-600"
+                      }">
+                        <button type="button" data-open-folder="${acc.id}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                          ${aWs.logo
+                            ? `<img src="${aWs.logo}" class="w-8 h-8 rounded-lg object-contain bg-slate-950 p-0.5 border border-kryon-border shrink-0" />`
+                            : `<div class="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-xs font-bold text-indigo-300 shrink-0">📁</div>`
+                          }
+                          <div class="min-w-0">
+                            <p class="text-xs font-bold text-white truncate">${acc.name}</p>
+                            <p class="text-[10px] text-slate-400 truncate">${acc.industry || "A medida"} · ${modsCount} módulos</p>
+                          </div>
+                        </button>
+                        <button type="button" data-del-folder="${acc.id}" title="Eliminar carpeta" class="px-2 py-1 rounded text-[11px] text-rose-300 hover:bg-rose-950/60">✕</button>
+                      </div>
+                    `;
+                  }).join("")
+              }
+            </div>
+          </div>
+
+          <!-- COLUMNA DERECHA: ESTUDIO DE PERSONALIZACIÓN DEL CLIENTE ACTIVO -->
+          <div class="xl:col-span-8 space-y-5">
+            ${!isEditingClient ? `
+              <div class="bg-kryon-surface border border-cyan-500/30 rounded-xl p-6 space-y-3">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300">Paso 1 · Elegí o creá una carpeta</span>
+                <h3 class="text-lg font-bold text-white">Armá un Index 100% independiente para cada cliente</h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Ahora estás parado en tu cuenta maestra (<strong class="text-white">Kryon Central HQ</strong>). Para no mezclar cambios con tu cuenta:
+                </p>
+                <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-5">
+                  <li>Creá o abrí una <strong class="text-cyan-300">Carpeta de Cliente</strong> a la izquierda.</li>
+                  <li>Subí el <strong class="text-white">logo del cliente</strong>, creá su usuario/contraseña y pedile al Agente IA los módulos exactos (ej: <em>"Armá control de stock y facturación"</em>).</li>
+                  <li>Descargá su <code class="text-cyan-300">index-&lt;cliente&gt;.html</code> listo para entregar (sin tus datos maestros ni otras cuentas).</li>
+                </ul>
+              </div>
+            ` : `
+              <!-- BANNER CLIENTE ACTIVO -->
+              <div class="bg-gradient-to-r from-cyan-950/40 via-kryon-surface to-indigo-950/40 border border-cyan-500/40 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-14 h-14 rounded-xl bg-kryon-bg border border-kryon-border flex items-center justify-center overflow-hidden shrink-0">
+                    ${currentLogo
+                      ? `<img src="${currentLogo}" alt="Logo cliente" class="w-full h-full object-contain p-1" />`
+                      : `<span class="text-[10px] text-slate-500 text-center px-1">Sin logo</span>`
+                    }
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">Editando Carpeta Aislada</span>
+                      <span class="text-[11px] text-slate-400">${activeAccount.clientCode}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white truncate mt-0.5">${activeAccount.name}</h3>
+                    <p class="text-xs text-slate-300 truncate">${clientMods.length} módulos · ${clientUsers.length} usuario(s) · Listo para exportar</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="fabrica-copy-html-btn" class="px-3 py-2 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
+                    📋 Copiar Index Cliente
+                  </button>
+                  <button type="button" id="fabrica-download-html-btn" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-cyan-500/20">
+                    ⬇ Descargar index-${activeAccount.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.html
+                  </button>
+                </div>
+              </div>
+
+              <!-- IDENTIDAD VISUAL + USUARIO CLIENTE -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-3">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-300">1. Logo y Marca del Cliente</h4>
+                  <div class="flex items-center gap-2">
+                    <label class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-xs font-semibold cursor-pointer">
+                      Subir archivo de logo
+                      <input id="fabrica-logo-file" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    ${currentLogo ? `<button type="button" id="fabrica-clear-logo" class="px-2.5 py-1.5 rounded-lg bg-kryon-bg border border-kryon-border text-xs text-rose-300">Quitar logo</button>` : ""}
+                  </div>
+                  <div class="flex gap-2">
+                    <input id="fabrica-logo-url" type="text" value="${currentLogo.startsWith("data:") ? "" : currentLogo}" placeholder="O pegá URL de logo (https://...)" class="flex-1 bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white" />
+                    <button type="button" id="fabrica-save-logo-url" class="px-3 py-1.5 rounded-lg bg-kryon-bg border border-kryon-border text-xs text-cyan-300">Aplicar</button>
+                  </div>
+                  <div class="flex gap-2">
+                    <input id="fabrica-brand-title" type="text" value="${brandDisplayName.replace(/"/g, "&quot;")}" placeholder="Nombre visible en el sistema del cliente" class="flex-1 bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white" />
+                    <button type="button" id="fabrica-save-brand" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs">Guardar</button>
+                  </div>
+                </div>
+
+                <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-3">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-300">2. Acceso / Clave del Cliente</h4>
+                  <form id="fabrica-user-form" class="grid grid-cols-2 gap-2">
+                    <input name="username" required placeholder="Usuario cliente" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white" />
+                    <input name="password" required placeholder="Contraseña" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white" />
+                    <input name="role" value="Administrador Cliente" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white" />
+                    <button type="submit" class="bg-indigo-500 hover:bg-indigo-400 text-white font-bold rounded-lg px-3 py-1.5 text-xs">+ Asignar acceso</button>
+                  </form>
+                  <div class="divide-y divide-kryon-border max-h-24 overflow-y-auto">
+                    ${clientUsers.length === 0
+                      ? `<p class="text-[11px] text-slate-400">Sin usuario aún (si descargás ahora se crea uno automático).</p>`
+                      : clientUsers.map(u => `
+                          <div class="py-1.5 flex items-center justify-between text-xs">
+                            <span class="text-white font-medium">@${u.username} <span class="text-slate-400">(clave: ${u.password})</span></span>
+                            <span class="text-[10px] text-cyan-300">${u.role}</span>
+                          </div>
+                        `).join("")
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- MÓDULOS A MEDIDA DEL CLIENTE -->
+              <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300">3. Módulos y Herramientas de ${activeAccount.name}</h4>
+                    <p class="text-[11px] text-slate-400">Crealos rápido acá o pedile al Agente IA a la derecha (ej: <em>"Armá control de stock y facturación"</em>).</p>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-quick-preset="stock_facturacion" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 text-[11px] font-semibold">
+                      ⚡ + Stock y Facturación
+                    </button>
+                    <button type="button" data-quick-preset="crm_turnos" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-200 text-[11px] font-semibold">
+                      ⚡ + Clientes y Turnos
+                    </button>
+                  </div>
+                </div>
+
+                <form id="fabrica-add-mod-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input name="name" required placeholder="Nombre módulo (ej: Control de Stock)" class="sm:col-span-4 bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+                  <input name="fields" required placeholder="Campos: Código, Producto, Cantidad, Precio" class="sm:col-span-5 bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+                  <select name="pillar" class="sm:col-span-2 bg-kryon-bg border border-kryon-border rounded-lg px-2 py-2 text-xs text-white">
+                    <option value="Nexo ERP">Nexo ERP</option>
+                    <option value="Racha CRM">Racha CRM</option>
+                    <option value="Open Service">Open Service</option>
+                  </select>
+                  <button type="submit" class="sm:col-span-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-lg px-2 py-2 text-xs">+</button>
+                </form>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${clientMods.length === 0
+                    ? `<p class="text-xs text-slate-400 col-span-2 py-2">Esta carpeta todavía no tiene módulos. Usá los botones rápidos o pedíselo al Agente IA.</p>`
+                    : clientMods.map(m => `
+                        <div class="p-3.5 rounded-xl bg-kryon-bg border border-kryon-border flex items-start justify-between gap-2">
+                          <div class="min-w-0">
+                            <span class="text-[10px] text-cyan-400 font-semibold uppercase">${m.pillar}</span>
+                            <p class="text-xs font-bold text-white truncate">${m.name}</p>
+                            <p class="text-[11px] text-slate-400 truncate mt-0.5">${(m.fields || []).join(" · ")}</p>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-open-cmod="mod:${m.id}" class="px-2 py-1 rounded bg-slate-800 text-cyan-300 text-[11px]">Ver</button>
+                            <button type="button" data-del-cmod="${m.id}" class="px-2 py-1 rounded bg-rose-950/60 text-rose-300 text-[11px]">✕</button>
+                          </div>
+                        </div>
+                      `).join("")
+                  }
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      // Eventos de Carpeta
+      const searchInp = document.getElementById("fabrica-search-input");
+      if (searchInp) {
+        searchInp.oninput = () => {
+          const q = searchInp.value.toLowerCase().trim();
+          area.querySelectorAll("[data-folder-name]").forEach(el => {
+            el.classList.toggle("hidden", q && !el.dataset.folderName.includes(q));
+          });
+        };
+      }
+
+      const newClientForm = document.getElementById("fabrica-new-client-form");
+      if (newClientForm) {
+        newClientForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const name = String(fd.get("name") || "").trim();
+          if (!name) return;
+          const newId = "acc-" + Date.now();
+          const num = String(state.accounts.length + 1).padStart(3, "0");
+          state.accounts.push({
+            id: newId,
+            name,
+            clientCode: `CLI-${num}`,
+            industry: String(fd.get("industry") || "Sistema a Medida").trim(),
+            plan: String(fd.get("plan") || "A Medida").trim(),
+            contact: currentUser?.name || "Diego B."
+          });
+          state.clientWorkspaces[newId] = {
+            modules: [],
+            activeSectionId: "fabrica",
+            notes: "",
+            logo: "",
+            brandTitle: name,
+            quickLinks: { whatsapp: "", email: "", web: "" }
+          };
+          state.activeAccountId = newId;
+          state.activeSectionId = "fabrica";
+          saveState();
+          renderAll();
+        };
+      }
+
+      area.querySelectorAll("[data-open-folder]").forEach(btn => {
+        btn.onclick = () => {
+          state.activeAccountId = btn.dataset.openFolder;
+          const targetWs = ensureClientWorkspace(state.activeAccountId);
+          targetWs.activeSectionId = "fabrica";
+          state.activeSectionId = "fabrica";
+          saveState();
+          renderAll();
+        };
+      });
+
+      area.querySelectorAll("[data-del-folder]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.delFolder;
+          state.accounts = state.accounts.filter(a => a.id !== id);
+          state.users = state.users.filter(u => u.accountId !== id);
+          delete state.clientWorkspaces[id];
+          if (state.activeAccountId === id) {
+            state.activeAccountId = "acc-1";
+            state.activeSectionId = "fabrica";
+          }
+          saveState();
+          renderAll();
+        };
+      });
+
+      if (!isEditingClient) return;
+
+      const copyBtn = document.getElementById("fabrica-copy-html-btn");
+      if (copyBtn) copyBtn.onclick = () => copyClientStandaloneHtml(activeAccount.id, copyBtn);
+
+      const dlBtn = document.getElementById("fabrica-download-html-btn");
+      if (dlBtn) dlBtn.onclick = () => downloadClientStandaloneIndex(activeAccount.id);
+
+      const fLogoFile = document.getElementById("fabrica-logo-file");
+      if (fLogoFile) {
+        fLogoFile.onchange = (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = String(reader.result || "");
+            ws.logo = dataUrl;
+            activeAccount.logo = dataUrl;
+            saveState();
+            renderAll();
+          };
+          reader.readAsDataURL(file);
+        };
+      }
+
+      const fClearLogo = document.getElementById("fabrica-clear-logo");
+      if (fClearLogo) {
+        fClearLogo.onclick = () => {
+          ws.logo = "";
+          activeAccount.logo = "";
+          saveState();
+          renderAll();
+        };
+      }
+
+      const fSaveLogoUrl = document.getElementById("fabrica-save-logo-url");
+      if (fSaveLogoUrl) {
+        fSaveLogoUrl.onclick = () => {
+          const u = (document.getElementById("fabrica-logo-url")?.value || "").trim();
+          if (!u) return;
+          ws.logo = u;
+          activeAccount.logo = u;
+          saveState();
+          renderAll();
+        };
+      }
+
+      const fSaveBrand = document.getElementById("fabrica-save-brand");
+      if (fSaveBrand) {
+        fSaveBrand.onclick = () => {
+          const bName = (document.getElementById("fabrica-brand-title")?.value || "").trim();
+          if (!bName) return;
+          ws.brandTitle = bName;
+          activeAccount.name = bName;
+          saveState();
+          renderAll();
+        };
+      }
+
+      const fUserForm = document.getElementById("fabrica-user-form");
+      if (fUserForm) {
+        fUserForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const uname = String(fd.get("username") || "").trim();
+          const pwd = String(fd.get("password") || "").trim();
+          const role = String(fd.get("role") || "Administrador Cliente").trim();
+          if (!uname || !pwd) return;
+          state.users.push({
+            id: "usr-" + Date.now(),
+            accountId: activeAccount.id,
+            name: uname,
+            username: uname,
+            email: `${uname.toLowerCase().replace(/[^a-z0-9]/g, "")}@cliente.kryon.io`,
+            password: pwd,
+            role,
+            logo: ws.logo || ""
+          });
+          saveState();
+          renderAll();
+        };
+      }
+
+      const fAddModForm = document.getElementById("fabrica-add-mod-form");
+      if (fAddModForm) {
+        fAddModForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const name = String(fd.get("name") || "").trim();
+          const fields = String(fd.get("fields") || "").split(",").map(s => s.trim()).filter(Boolean);
+          const pillar = String(fd.get("pillar") || "Nexo ERP");
+          if (!name || !fields.length) return;
+          const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          clientMods.push({
+            id: `${slug}-${Date.now().toString().slice(-3)}`,
+            pillar,
+            name,
+            description: `Módulo personalizado para ${activeAccount.name}.`,
+            fields,
+            records: []
+          });
+          setActiveModules(clientMods);
+          saveState();
+          renderAll();
+        };
+      }
+
+      area.querySelectorAll("[data-quick-preset]").forEach(btn => {
+        btn.onclick = () => {
+          if (btn.dataset.quickPreset === "stock_facturacion") {
+            clientMods.push(
+              {
+                id: `stock-${Date.now().toString().slice(-3)}`,
+                pillar: "Nexo ERP",
+                name: "Control de Stock",
+                description: `Inventario y depósitos de ${activeAccount.name}.`,
+                fields: ["Código", "Producto", "Stock Actual", "Stock Mínimo", "Precio Unitario"],
+                records: []
+              },
+              {
+                id: `facturacion-${(Date.now() + 1).toString().slice(-3)}`,
+                pillar: "Nexo ERP",
+                name: "Ventas y Facturación",
+                description: `Comprobantes y cobros de ${activeAccount.name}.`,
+                fields: ["Comprobante", "Cliente", "Detalle", "Total", "Estado Pago"],
+                records: []
+              }
+            );
+          } else if (btn.dataset.quickPreset === "crm_turnos") {
+            clientMods.push(
+              {
+                id: `clientes-${Date.now().toString().slice(-3)}`,
+                pillar: "Racha CRM",
+                name: "Cartera de Clientes",
+                description: `Contactos comerciales de ${activeAccount.name}.`,
+                fields: ["Cliente", "Teléfono / WhatsApp", "Correo", "Estado"],
+                records: []
+              },
+              {
+                id: `agenda-${(Date.now() + 1).toString().slice(-3)}`,
+                pillar: "Open Service",
+                name: "Agenda y Turnos",
+                description: `Turnos y órdenes de ${activeAccount.name}.`,
+                fields: ["Fecha y Hora", "Cliente", "Servicio", "Responsable", "Estado"],
+                records: []
+              }
+            );
+          }
+          setActiveModules(clientMods);
+          saveState();
+          renderAll();
+        };
+      });
+
+      area.querySelectorAll("[data-open-cmod]").forEach(btn => {
+        btn.onclick = () => {
+          ws.activeSectionId = btn.dataset.openCmod;
+          state.activeSectionId = btn.dataset.openCmod;
+          saveState();
+          renderSidebar();
+          renderWorkspace();
+        };
+      });
+
+      area.querySelectorAll("[data-del-cmod]").forEach(btn => {
+        btn.onclick = () => {
+          const updated = clientMods.filter(m => m.id !== btn.dataset.delCmod);
+          setActiveModules(updated);
+          saveState();
+          renderAll();
+        };
+      });
     }
 
     function renderCustomBrandLogos() {
