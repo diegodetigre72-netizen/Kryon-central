@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KRYON — Plataforma Operativa & Arquitecto IA</title>
+  <title>KRYON — Open Server · Nexo ERP · Racha CRM · Open Service IA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -48,31 +48,31 @@
           </div>
         </div>
         <h1 class="text-2xl font-bold tracking-wider text-white">KRYON</h1>
-        <p class="text-xs text-slate-400 mt-1">ERP · CRM Omnicanal · Open Service IA</p>
+        <p class="text-xs text-slate-400 mt-1 text-center">Open Server · Nexo ERP · Racha CRM · Open Service IA</p>
       </div>
 
       <form id="login-form" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">Correo electrónico</label>
-          <input id="login-email" type="email" required placeholder="admin@kryon.io"
+          <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">Usuario o correo electrónico</label>
+          <input id="login-username" type="text" required placeholder="Diegob"
             class="w-full px-3.5 py-2.5 rounded-lg bg-kryon-bg border border-kryon-border text-sm text-white focus:outline-none focus:border-cyan-400" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">Contraseña</label>
-          <input id="login-password" type="password" required placeholder="••••••••"
+          <input id="login-password" type="password" required placeholder="••••••••••••"
             class="w-full px-3.5 py-2.5 rounded-lg bg-kryon-bg border border-kryon-border text-sm text-white focus:outline-none focus:border-cyan-400" />
         </div>
-        <p id="login-error" class="text-xs text-rose-400 hidden">Credenciales incorrectas. Probá con los datos demo.</p>
+        <p id="login-error" class="text-xs text-rose-400 hidden">Credenciales incorrectas. Probá con usuario <strong class="text-white">Diegob</strong> y contraseña <strong class="text-white">Caballo2026</strong>.</p>
         <button type="submit"
           class="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/20 transition">
-          Ingresar al sistema
+          Ingresar al servidor Kryon
         </button>
       </form>
 
       <div class="mt-6 pt-5 border-t border-kryon-border flex items-center justify-between text-xs text-slate-400">
-        <span>Acceso rápido demo:</span>
+        <span>Acceso rápido administrador:</span>
         <button type="button" id="fill-demo-btn" class="text-cyan-400 hover:underline font-medium">
-          Autocompletar Admin
+          Autocompletar Diegob
         </button>
       </div>
     </div>
@@ -82,7 +82,7 @@
   <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
 
     <!-- SIDEBAR -->
-    <aside class="w-full lg:w-68 bg-kryon-surface border-b lg:border-b-0 lg:border-r border-kryon-border flex flex-col shrink-0">
+    <aside class="w-full lg:w-72 bg-kryon-surface border-b lg:border-b-0 lg:border-r border-kryon-border flex flex-col shrink-0">
       <!-- Header Marca -->
       <div class="h-16 px-5 border-b border-kryon-border flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -96,16 +96,17 @@
           </div>
           <div>
             <span class="font-bold tracking-wider text-white text-base block leading-none">KRYON</span>
-            <span class="text-[10px] text-cyan-400 tracking-widest uppercase">Central OS</span>
+            <span class="text-[10px] text-cyan-400 tracking-widest uppercase">Open Server</span>
           </div>
         </div>
-        <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">v2.0</span>
+        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ONLINE</span>
       </div>
 
-      <!-- Selector de Cuenta / Tenant -->
+      <!-- Selector de Cuenta / Cliente activo -->
       <div class="p-4 border-b border-kryon-border">
-        <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Cuenta / Empresa activa</label>
+        <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Cuenta / Cliente activo</label>
         <select id="account-selector" class="w-full bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+        <p id="account-meta" class="text-[11px] text-slate-400 mt-1.5 truncate"></p>
       </div>
 
       <!-- Navegación en 1 clic -->
@@ -136,7 +137,7 @@
             Restaurar Demo
           </button>
           <button id="toggle-agent-btn" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-semibold shadow-md shadow-cyan-500/20 flex items-center gap-1.5 transition">
-            <span>✦ Agente IA</span>
+            <span>✦ Agente Open Service</span>
           </button>
         </div>
       </header>
@@ -145,7 +146,7 @@
       <div class="flex-1 flex overflow-hidden relative">
         <main id="workspace-area" class="flex-1 overflow-y-auto p-6 space-y-6"></main>
 
-        <!-- PANEL AGENTE ARQUITECTO IA -->
+        <!-- PANEL AGENTE ARQUITECTO IA (OPEN SERVICE) -->
         <aside id="agent-drawer" class="w-full sm:w-96 bg-kryon-surface border-l border-kryon-border flex flex-col shrink-0">
           <div class="p-4 border-b border-kryon-border flex items-center justify-between">
             <div>
@@ -153,7 +154,7 @@
                 <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
                 Open Service · Arquitecto IA
               </h3>
-              <p class="text-[11px] text-slate-400">Creá módulos, cuentas, usuarios o campos</p>
+              <p class="text-[11px] text-slate-400">Creá módulos, campos, reportes, cuentas o usuarios</p>
             </div>
             <button id="close-agent-btn" class="text-slate-400 hover:text-white text-sm px-2 py-1">✕</button>
           </div>
@@ -165,16 +166,19 @@
             <button type="button" data-prompt="Creá un módulo de Flota con campos patente, chofer, kilometraje y estado" class="agent-chip text-[11px] px-2 py-1 rounded bg-kryon-card hover:border-cyan-400 border border-kryon-border text-slate-300 transition">
               + Módulo Flota
             </button>
-            <button type="button" data-prompt="Creá la cuenta Distribuidora Sur" class="agent-chip text-[11px] px-2 py-1 rounded bg-kryon-card hover:border-cyan-400 border border-kryon-border text-slate-300 transition">
-              + Cuenta empresa
+            <button type="button" data-prompt="Creá la cuenta cliente Distribuidora Sur" class="agent-chip text-[11px] px-2 py-1 rounded bg-kryon-card hover:border-cyan-400 border border-kryon-border text-slate-300 transition">
+              + Cuenta cliente
             </button>
             <button type="button" data-prompt="Creá el usuario Sofia con rol Operador" class="agent-chip text-[11px] px-2 py-1 rounded bg-kryon-card hover:border-cyan-400 border border-kryon-border text-slate-300 transition">
               + Usuario
             </button>
+            <button type="button" data-prompt="Generá un reporte de ventas y stock del cliente actual" class="agent-chip text-[11px] px-2 py-1 rounded bg-kryon-card hover:border-cyan-400 border border-kryon-border text-slate-300 transition">
+              + Reporte propio
+            </button>
           </div>
 
           <form id="agent-form" class="p-3 border-t border-kryon-border flex gap-2">
-            <input id="agent-input" type="text" placeholder="Ej: Creá módulo Taller con equipo, falla..."
+            <input id="agent-input" type="text" placeholder="Ej: Agregá campo vencimiento a Ventas o Creá módulo Taller..."
               class="flex-1 bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
             <button type="submit" class="px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">
               Enviar
@@ -185,24 +189,60 @@
     </div>
   </div>
 
-  <!-- ==================== LÓGICA DEL SISTEMA KRYON ==================== -->
+  <!-- ==================== LÓGICA DEL SERVIDOR KRYON ==================== -->
   <script>
-    // URL base lista para conectar con tu backend en Render cuando quieras sincronizar
     const API_BASE_URL = "https://kryon-central.onrender.com";
-    const STORAGE_KEY = "kryon_os_state_v2";
+    const STORAGE_KEY = "kryon_open_server_state_v1";
 
-    // Estado inicial completo (Nexo ERP + Racha CRM + Open Service + Cuentas/Usuarios)
     const DEFAULT_STATE = {
       activeAccountId: "acc-1",
       activeSectionId: "dashboard",
       accounts: [
-        { id: "acc-1", name: "Kryon Central HQ", plan: "Enterprise", industry: "Tecnología & Servicios" },
-        { id: "acc-2", name: "Comercial Buenos Aires", plan: "Pyme Pro", industry: "Distribución & Retail" }
+        {
+          id: "acc-1",
+          name: "Kryon Central HQ",
+          clientCode: "KRY-001",
+          plan: "Enterprise",
+          industry: "Operaciones & Tecnología",
+          contact: "Diego B."
+        },
+        {
+          id: "acc-2",
+          name: "Comercial Buenos Aires",
+          clientCode: "KRY-002",
+          plan: "Pyme Pro",
+          industry: "Comercio & Distribución",
+          contact: "Martín Sosa"
+        }
       ],
       users: [
-        { id: "usr-1", accountId: "acc-1", name: "Admin Kryon", email: "admin@kryon.io", password: "123", role: "SuperAdmin" },
-        { id: "usr-2", accountId: "acc-1", name: "Laura Méndez", email: "laura@kryon.io", password: "123", role: "Operaciones" },
-        { id: "usr-3", accountId: "acc-2", name: "Carlos Vega", email: "carlos@ba.io", password: "123", role: "Administrador" }
+        {
+          id: "usr-diegob",
+          accountId: "acc-1",
+          name: "Diego B.",
+          username: "Diegob",
+          email: "diegob@kryon.io",
+          password: "Caballo2026",
+          role: "SuperAdmin"
+        },
+        {
+          id: "usr-2",
+          accountId: "acc-1",
+          name: "Laura Méndez",
+          username: "laura",
+          email: "laura@kryon.io",
+          password: "123",
+          role: "Operaciones"
+        },
+        {
+          id: "usr-3",
+          accountId: "acc-2",
+          name: "Carlos Vega",
+          username: "carlos",
+          email: "carlos@ba.io",
+          password: "123",
+          role: "Administrador Cliente"
+        }
       ],
       modules: [
         // NEXO ERP
@@ -210,10 +250,659 @@
           id: "ventas",
           pillar: "Nexo ERP",
           name: "Ventas y Facturación",
-          description: "Emisión de comprobantes, registro de ventas y estado de cobros.",
-          fields: ["Comprobante", "Cliente", "Monto", "Estado"],
+          description: "Emitir facturas, registrar ventas y gestionar cobros desde una misma pantalla.",
+          fields: ["Comprobante", "Cliente", "Monto", "Cobro"],
           records: [
-            { Comprobante: "FC-A 0001-
+            { Comprobante: "FC-A 0001-00000142", Cliente: "Logística del Sur SA", Monto: "$ 485.000", Cobro: "Cobrado" },
+            { Comprobante: "FC-B 0001-00000891", Cliente: "Estudio Norte SRL", Monto: "$ 192.500", Cobro: "Pendiente" }
+          ]
+        },
+        {
+          id: "stock",
+          pillar: "Nexo ERP",
+          name: "Control de Stock",
+          description: "Llevar el inventario al día, gestionar movimientos de mercadería y controlar depósitos.",
+          fields: ["SKU", "Producto", "Cantidad", "Depósito"],
+          records: [
+            { SKU: "KRN-101", Producto: "Sensores Perimetrales", Cantidad: "42", Depósito: "Depósito Central" },
+            { SKU: "KRN-204", Producto: "Kit Enlace Seguro", Cantidad: "18", Depósito: "Depósito Sur" }
+          ]
+        },
+        {
+          id: "produccion",
+          pillar: "Nexo ERP",
+          name: "Producción y Agenda",
+          description: "Organizar procesos productivos y administrar turnos o calendarios de trabajo.",
+          fields: ["Orden / Turno", "Proceso", "Responsable", "Horario / Estado"],
+          records: [
+            { "Orden / Turno": "OP-204", Proceso: "Armado & Control de Calidad", Responsable: "Turno Mañana", "Horario / Estado": "08:00 - 16:00 · En curso" },
+            { "Orden / Turno": "TRN-19", Proceso: "Instalación & Entrega", Responsable: "Equipo Móvil 2", "Horario / Estado": "Hoy 14:30 · Programado" }
+          ]
+        },
+
+        // RACHA CRM
+        {
+          id: "canales",
+          pillar: "Racha CRM",
+          name: "WhatsApp e Instagram",
+          description: "Centralizar los mensajes de tus clientes en un solo lugar.",
+          fields: ["Canal", "Cliente", "Último Mensaje", "Estado"],
+          records: [
+            { Canal: "WhatsApp", Cliente: "Lucía Herrera", "Último Mensaje": "¿Tienen stock disponible para entrega hoy?", Estado: "Respondido" },
+            { Canal: "Instagram", Cliente: "Tienda Sur", "Último Mensaje": "Pasame cotización por 15 unidades", Estado: "Nuevo" }
+          ]
+        },
+        {
+          id: "ia-comercial",
+          pillar: "Racha CRM",
+          name: "Agentes IA Comerciales",
+          description: "Automatizar respuestas y tomar pedidos o consultas comerciales con IA.",
+          fields: ["Asistente", "Canal Activo", "Pedidos Tomados", "Estado"],
+          records: [
+            { Asistente: "Bot Ventas 24/7", "Canal Activo": "WhatsApp + Web", "Pedidos Tomados": "27", Estado: "Activo" },
+            { Asistente: "Bot Cotizador", "Canal Activo": "Instagram DM", "Pedidos Tomados": "14", Estado: "Activo" }
+          ]
+        },
+        {
+          id: "seguimiento",
+          pillar: "Racha CRM",
+          name: "Seguimiento Comercial",
+          description: "Registrar fichas de clientes, oportunidades de venta e historial de interacciones.",
+          fields: ["Cliente / Ficha", "Oportunidad", "Valor Estimado", "Historial / Etapa"],
+          records: [
+            { "Cliente / Ficha": "Distribuidora Andina", Oportunidad: "Contrato Anual + Stock", "Valor Estimado": "$ 1.450.000", "Historial / Etapa": "Propuesta enviada · Llamada hoy" },
+            { "Cliente / Ficha": "Mercado del Plata", Oportunidad: "Reposición Mensual", "Valor Estimado": "$ 620.000", "Historial / Etapa": "Cerrado ganado" }
+          ]
+        },
+        {
+          id: "tienda",
+          pillar: "Racha CRM",
+          name: "Marketplace y Tienda",
+          description: "Publicar y vender tus productos en un canal online integrado con tu stock.",
+          fields: ["Producto Publicado", "Canal Online", "Stock Sincronizado", "Precio"],
+          records: [
+            { "Producto Publicado": "Pack Inicial Pyme", "Canal Online": "Tienda Kryon / Catálogo", "Stock Sincronizado": "42 disp.", "Precio": "$ 89.000" }
+          ]
+        },
+
+        // OPEN SERVICE
+        {
+          id: "reportes",
+          pillar: "Open Service",
+          name: "Reportes Propios",
+          description: "Informes personalizados según los números que necesites controlar sin programar.",
+          fields: ["Reporte", "Fuente de Datos", "Indicador Clave", "Última Generación"],
+          records: [
+            { Reporte: "Facturación vs Cobros", "Fuente de Datos": "Ventas y Facturación", "Indicador Clave": "$ 677.500 total", "Última Generación": "Hoy" },
+            { Reporte: "Cobertura de Depósitos", "Fuente de Datos": "Control de Stock", "Indicador Clave": "60 unidades activas", "Última Generación": "Hoy" }
+          ]
+        }
+      ],
+      chatHistory: [
+        {
+          sender: "ai",
+          text: "Bienvenido a **KRYON Open Server**. Podés crear módulos nuevos, sumar campos a cualquier ficha, generar reportes propios, crear **cuentas de clientes** y dar de alta **usuarios** con tus propias palabras."
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentUser = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const usersList = Array.isArray(parsed.users) ? parsed.users : [];
+        const hasDiegob = usersList.some(u =>
+          (u.username || "").toLowerCase() === "diegob" ||
+          (u.email || "").toLowerCase() === "diegob@kryon.io"
+        );
+        if (!hasDiegob) {
+          usersList.unshift(DEFAULT_STATE.users[0]);
+        }
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          users: usersList
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ==================== LOGIN ====================
+    const loginScreen = document.getElementById("login-screen");
+    const appShell = document.getElementById("app-shell");
+    const loginForm = document.getElementById("login-form");
+    const loginUsernameInput = document.getElementById("login-username");
+    const loginPasswordInput = document.getElementById("login-password");
+    const loginError = document.getElementById("login-error");
+    const fillDemoBtn = document.getElementById("fill-demo-btn");
+
+    fillDemoBtn.addEventListener("click", () => {
+      loginUsernameInput.value = "Diegob";
+      loginPasswordInput.value = "Caballo2026";
+      loginError.classList.add("hidden");
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawIdentifier = loginUsernameInput.value.trim().toLowerCase();
+      const compactIdentifier = rawIdentifier.replace(/\s+/g, "");
+      const password = loginPasswordInput.value;
+
+      const user = state.users.find(u => {
+        const uName = (u.username || "").toLowerCase().replace(/\s+/g, "");
+        const fullName = (u.name || "").toLowerCase().replace(/\s+/g, "");
+        const email = (u.email || "").toLowerCase();
+        const matchesUser =
+          uName === compactIdentifier ||
+          fullName === compactIdentifier ||
+          email === rawIdentifier ||
+          email === compactIdentifier;
+        return matchesUser && u.password === password;
+      });
+
+      if (!user) {
+        loginError.classList.remove("hidden");
+        return;
+      }
+
+      loginError.classList.add("hidden");
+      currentUser = user;
+      if (user.accountId && state.accounts.some(a => a.id === user.accountId)) {
+        state.activeAccountId = user.accountId;
+      }
+      saveState();
+      enterApp();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      currentUser = null;
+      appShell.classList.add("hidden");
+      loginScreen.classList.remove("hidden");
+      loginPasswordInput.value = "";
+    });
+
+    document.getElementById("reset-demo-btn").addEventListener("click", () => {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderAll();
+    });
+
+    function enterApp() {
+      loginScreen.classList.add("hidden");
+      appShell.classList.remove("hidden");
+      document.getElementById("current-user-name").textContent = currentUser.name;
+      document.getElementById("current-user-role").textContent = `${currentUser.role} · ${currentUser.username || currentUser.email}`;
+      renderAll();
+    }
+
+    function renderAll() {
+      renderAccountSelector();
+      renderSidebar();
+      renderWorkspace();
+      renderChat();
+    }
+
+    function renderAccountSelector() {
+      const sel = document.getElementById("account-selector");
+      sel.innerHTML = state.accounts.map(acc =>
+        `<option value="${acc.id}" ${acc.id === state.activeAccountId ? "selected" : ""}>${acc.name} (${acc.plan})</option>`
+      ).join("");
+      sel.onchange = () => {
+        state.activeAccountId = sel.value;
+        saveState();
+        renderWorkspace();
+      };
+
+      const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+      const metaEl = document.getElementById("account-meta");
+      if (activeAcc && metaEl) {
+        metaEl.textContent = `${activeAcc.clientCode || "CUENTA"} · ${activeAcc.industry || "General"}`;
+      }
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById("sidebar-nav");
+      const pillars = {};
+      state.modules.forEach(m => {
+        if (!pillars[m.pillar]) pillars[m.pillar] = [];
+        pillars[m.pillar].push(m);
+      });
+
+      const systemItems = [
+        { id: "dashboard", label: "Dashboard General" },
+        { id: "cuentas", label: "Cuentas de Clientes" },
+        { id: "usuarios", label: "Usuarios y Accesos" }
+      ];
+
+      let html = `
+        <div>
+          <p class="px-2.5 mb-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Servidor & Clientes</p>
+          <div class="space-y-1">
+            ${systemItems.map(item => navBtnHtml(item.id, item.label)).join("")}
+          </div>
+        </div>
+      `;
+
+      Object.entries(pillars).forEach(([pillar, mods]) => {
+        html += `
+          <div>
+            <p class="px-2.5 mb-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">${pillar}</p>
+            <div class="space-y-1">
+              ${mods.map(m => navBtnHtml(`mod:${m.id}`, m.name)).join("")}
+            </div>
+          </div>
+        `;
+      });
+
+      nav.innerHTML = html;
+      nav.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeSectionId = btn.dataset.nav;
+          saveState();
+          renderWorkspace();
+        });
+      });
+    }
+
+    function navBtnHtml(id, label) {
+      const active = state.activeSectionId === id;
+      return `
+        <button type="button" data-nav="${id}" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition ${
+          active
+            ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
+            : "text-slate-300 hover:bg-kryon-card border border-transparent"
+        }">${label}</button>
+      `;
+    }
+
+    function renderWorkspace() {
+      const area = document.getElementById("workspace-area");
+      const titleEl = document.getElementById("section-title");
+      const badgeEl = document.getElementById("section-pillar-badge");
+      const activeAccount = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+
+      if (state.activeSectionId === "dashboard") {
+        badgeEl.textContent = activeAccount ? activeAccount.name : "Kryon Open Server";
+        titleEl.textContent = "Dashboard General";
+        const totalRecords = state.modules.reduce((acc, m) => acc + (m.records?.length || 0), 0);
+
+        area.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
+              <p class="text-xs text-slate-400">Cuentas Clientes</p>
+              <p class="text-2xl font-bold text-white mt-1">${state.accounts.length}</p>
+            </div>
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
+              <p class="text-xs text-slate-400">Usuarios Activos</p>
+              <p class="text-2xl font-bold text-cyan-400 mt-1">${state.users.length}</p>
+            </div>
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
+              <p class="text-xs text-slate-400">Módulos Operativos</p>
+              <p class="text-2xl font-bold text-indigo-400 mt-1">${state.modules.length}</p>
+            </div>
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
+              <p class="text-xs text-slate-400">Registros Cargados</p>
+              <p class="text-2xl font-bold text-emerald-400 mt-1">${totalRecords}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Gestión y Administración</span>
+              <h3 class="text-base font-bold text-white mt-1">Nexo ERP</h3>
+              <p class="text-xs text-slate-400 mt-1.5">Ventas y facturación, control de stock y depósitos, más producción y agenda de turnos.</p>
+            </div>
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Clientes y Canales Digitales</span>
+              <h3 class="text-base font-bold text-white mt-1">Racha CRM</h3>
+              <p class="text-xs text-slate-400 mt-1.5">WhatsApp e Instagram unificados, agentes IA comerciales, seguimiento y tienda/marketplace.</p>
+            </div>
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Personalización a Medida</span>
+              <h3 class="text-base font-bold text-white mt-1">Open Service</h3>
+              <p class="text-xs text-slate-400 mt-1.5">Creá módulos, campos o reportes propios pidiéndoselo en lenguaje natural al Agente IA.</p>
+            </div>
+          </div>
+
+          <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5">
+            <h3 class="text-sm font-semibold text-white mb-3">Acceso rápido a módulos</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${state.modules.map(m => `
+                <button type="button" data-jump="mod:${m.id}" class="text-left p-4 rounded-xl bg-kryon-bg hover:border-cyan-400 border border-kryon-border transition">
+                  <span class="text-[10px] text-cyan-400 uppercase font-semibold">${m.pillar}</span>
+                  <p class="text-sm font-bold text-white mt-0.5">${m.name}</p>
+                  <p class="text-xs text-slate-400 mt-1 line-clamp-2">${m.description}</p>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        area.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => {
+          state.activeSectionId = b.dataset.jump;
+          saveState();
+          renderWorkspace();
+        });
+        return;
+      }
+
+      if (state.activeSectionId === "cuentas") {
+        badgeEl.textContent = "Administración · Clientes";
+        titleEl.textContent = "Cuentas de Clientes";
+        area.innerHTML = `
+          <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-5">
+            <div>
+              <h3 class="text-sm font-bold text-white">Crear nueva cuenta de cliente</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Cada cuenta representa una pyme, comercio o cliente aislado en el servidor Kryon.</p>
+            </div>
+            <form id="new-account-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input name="name" required placeholder="Nombre del cliente / empresa" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+              <input name="industry" required placeholder="Rubro (ej: Retail, Logística)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+              <input name="plan" required placeholder="Plan (ej: Pyme Pro, Enterprise)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+              <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold rounded-lg px-4 py-2 text-xs">Crear Cuenta Cliente</button>
+            </form>
+            <div class="divide-y divide-kryon-border">
+              ${state.accounts.map(a => {
+                const isSelected = a.id === state.activeAccountId;
+                return `
+                  <div class="py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <p class="font-semibold text-white text-sm">${a.name}</p>
+                        ${isSelected ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px]">Activa</span>` : ""}
+                      </div>
+                      <p class="text-slate-400 mt-0.5">${a.clientCode || "ID"} · ${a.industry || "General"}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-1 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${a.plan}</span>
+                      <button type="button" data-select-acc="${a.id}" class="px-3 py-1 rounded bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-cyan-300">Activar</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("new-account-form").onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const newId = "acc-" + Date.now();
+          const num = String(state.accounts.length + 1).padStart(3, "0");
+          state.accounts.push({
+            id: newId,
+            name: fd.get("name").trim(),
+            clientCode: `KRY-${num}`,
+            industry: fd.get("industry").trim(),
+            plan: fd.get("plan").trim(),
+            contact: currentUser?.name || "Admin"
+          });
+          state.activeAccountId = newId;
+          saveState();
+          renderAll();
+        };
+
+        area.querySelectorAll("[data-select-acc]").forEach(btn => {
+          btn.onclick = () => {
+            state.activeAccountId = btn.dataset.selectAcc;
+            saveState();
+            renderAll();
+          };
+        });
+        return;
+      }
+
+      if (state.activeSectionId === "usuarios") {
+        badgeEl.textContent = "Administración · Accesos";
+        titleEl.textContent = "Usuarios y Roles";
+        area.innerHTML = `
+          <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-5">
+            <div>
+              <h3 class="text-sm font-bold text-white">Crear nuevo usuario</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Asigná usuario, contraseña, rol y cuenta de cliente asociada.</p>
+            </div>
+            <form id="new-user-form" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+              <input name="username" required placeholder="Usuario (ej: Sofia)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+              <input name="password" type="password" required placeholder="Contraseña" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+              <input name="role" required placeholder="Rol (ej: Operador, Cliente)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+              <select name="accountId" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white">
+                ${state.accounts.map(a => `<option value="${a.id}" ${a.id === state.activeAccountId ? "selected" : ""}>${a.name}</option>`).join("")}
+              </select>
+              <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold rounded-lg px-4 py-2 text-xs">Crear Usuario</button>
+            </form>
+            <div class="divide-y divide-kryon-border">
+              ${state.users.map(u => {
+                const acc = state.accounts.find(a => a.id === u.accountId);
+                return `
+                  <div class="py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <p class="font-semibold text-white text-sm">${u.name} <span class="text-cyan-400 font-normal">(@${u.username || u.email})</span></p>
+                      <p class="text-slate-400 mt-0.5">Cuenta cliente: ${acc ? acc.name : "General"} · ${u.email}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">${u.role}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("new-user-form").onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const uname = fd.get("username").trim();
+          state.users.push({
+            id: "usr-" + Date.now(),
+            accountId: fd.get("accountId") || state.activeAccountId,
+            name: uname,
+            username: uname,
+            email: `${uname.toLowerCase().replace(/[^a-z0-9]/g, "")}@kryon.io`,
+            password: fd.get("password"),
+            role: fd.get("role").trim()
+          });
+          saveState();
+          renderWorkspace();
+        };
+        return;
+      }
+
+      if (state.activeSectionId.startsWith("mod:")) {
+        const modId = state.activeSectionId.replace("mod:", "");
+        const mod = state.modules.find(m => m.id === modId);
+        if (!mod) return;
+        badgeEl.textContent = mod.pillar;
+        titleEl.textContent = mod.name;
+
+        area.innerHTML = `
+          <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs text-slate-400">${mod.description}</p>
+              <span class="text-[11px] text-cyan-300">Campos: ${mod.fields.join(" · ")}</span>
+            </div>
+            <form id="add-record-form" class="grid grid-cols-1 sm:grid-cols-${Math.min(mod.fields.length + 1, 5)} gap-2.5">
+              ${mod.fields.map(f => `<input name="${f}" required placeholder="${f}" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />`).join("")}
+              <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold rounded-lg px-3 py-2 text-xs">Guardar registro</button>
+            </form>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-kryon-border text-slate-400">
+                    ${mod.fields.map(f => `<th class="py-2.5 px-3 font-semibold">${f}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-kryon-border">
+                  ${(mod.records || []).map(rec => `
+                    <tr class="hover:bg-kryon-bg/60">
+                      ${mod.fields.map(f => `<td class="py-2.5 px-3 text-slate-200">${rec[f] ?? ""}</td>`).join("")}
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("add-record-form").onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const row = {};
+          mod.fields.forEach(f => { row[f] = fd.get(f) || ""; });
+          mod.records = mod.records || [];
+          mod.records.unshift(row);
+          saveState();
+          renderWorkspace();
+        };
+      }
+    }
+
+    // ==================== AGENTE OPEN SERVICE ====================
+    const agentDrawer = document.getElementById("agent-drawer");
+    document.getElementById("toggle-agent-btn").onclick = () => agentDrawer.classList.toggle("hidden");
+    document.getElementById("close-agent-btn").onclick = () => agentDrawer.classList.add("hidden");
+
+    document.querySelectorAll(".agent-chip").forEach(chip => {
+      chip.onclick = () => {
+        document.getElementById("agent-input").value = chip.dataset.prompt;
+        document.getElementById("agent-form").dispatchEvent(new Event("submit"));
+      };
+    });
+
+    document.getElementById("agent-form").onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("agent-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      state.chatHistory.push({ sender: "user", text });
+
+      const reply = processAgentCommand(text);
+      state.chatHistory.push({ sender: "ai", text: reply });
+      saveState();
+      renderAll();
+    };
+
+    function processAgentCommand(raw) {
+      const lower = raw.toLowerCase();
+
+      // 1. Agregar campo a un módulo existente
+      const fieldMatch = raw.match(/(?:agreg[aá]|sum[aá]|pon[eé])\s+(?:el\s+)?campo\s+([a-záéíóúñ0-9\s]+?)\s+(?:a|en)\s+(?:el\s+m[oó]dulo\s+)?([a-záéíóúñ0-9\s]+)/i);
+      if (fieldMatch) {
+        const fieldName = fieldMatch[1].trim();
+        const formattedField = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
+        const targetQuery = fieldMatch[2].trim().toLowerCase();
+        const mod = state.modules.find(m => m.name.toLowerCase().includes(targetQuery) || m.id.toLowerCase().includes(targetQuery));
+        if (mod) {
+          if (!mod.fields.includes(formattedField)) {
+            mod.fields.push(formattedField);
+          }
+          state.activeSectionId = `mod:${mod.id}`;
+          return `Agregué el campo **${formattedField}** al módulo **${mod.name}**.`;
+        }
+      }
+
+      // 2. Generar reporte propio
+      if (lower.includes("reporte") || lower.includes("informe")) {
+        const activeAcc = state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+        const totalRegs = state.modules.reduce((acc, m) => acc + (m.records?.length || 0), 0);
+        const repMod = state.modules.find(m => m.id === "reportes");
+        if (repMod) {
+          repMod.records.unshift({
+            Reporte: `Reporte ${activeAcc?.name || "General"} (${state.modules.length} módulos)`,
+            "Fuente de Datos": "Nexo ERP + Racha CRM",
+            "Indicador Clave": `${totalRegs} registros activos`,
+            "Última Generación": new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+          });
+          state.activeSectionId = "mod:reportes";
+        }
+        return `Generé un reporte propio para **${activeAcc?.name || "tu cuenta"}** con **${state.modules.length} módulos** y **${totalRegs} registros** cargados.`;
+      }
+
+      // 3. Crear módulo nuevo
+      const modMatch = raw.match(/m[oó]dulo\s+(?:de\s+)?([a-záéíóúñ0-9\s]+?)(?:\s+con\s+campos?\s+(.+))?$/i);
+      if (modMatch) {
+        const name = modMatch[1].trim();
+        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3);
+        const fields = modMatch[2]
+          ? modMatch[2].split(/,| y /i).map(s => s.trim()).filter(Boolean).map(s => s.charAt(0).toUpperCase() + s.slice(1))
+          : ["Nombre", "Referencia", "Estado"];
+
+        state.modules.push({
+          id,
+          pillar: "Open Service",
+          name,
+          description: `Módulo a medida creado con Open Service IA para ${name}.`,
+          fields,
+          records: []
+        });
+        state.activeSectionId = `mod:${id}`;
+        return `Creé el módulo **${name}** en **Open Service** con los campos: ${fields.join(", ")}.`;
+      }
+
+      // 4. Crear cuenta cliente
+      const accMatch = raw.match(/cuenta(?:\s+cliente|\s+empresa)?\s+([a-záéíóúñ0-9\s]+)/i);
+      if (accMatch && lower.includes("cuenta")) {
+        const accName = accMatch[1].trim();
+        const newId = "acc-" + Date.now();
+        const num = String(state.accounts.length + 1).padStart(3, "0");
+        state.accounts.push({
+          id: newId,
+          name: accName,
+          clientCode: `KRY-${num}`,
+          industry: "Cliente Operativo",
+          plan: "Pyme Pro",
+          contact: currentUser?.name || "Admin"
+        });
+        state.activeAccountId = newId;
+        state.activeSectionId = "cuentas";
+        return `Creé la cuenta cliente **${accName}** y la dejé seleccionada como activa.`;
+      }
+
+      // 5. Crear usuario
+      const usrMatch = raw.match(/usuario\s+([a-záéíóúñ0-9_]+)(?:\s+con\s+(?:contrase[ñn]a\s+([a-zA-Z0-9@#$%!_-]+)\s+y\s+)?rol\s+([a-záéíóúñ0-9\s]+))?/i);
+      if (usrMatch && lower.includes("usuario")) {
+        const uname = usrMatch[1].trim();
+        const pass = usrMatch[2] ? usrMatch[2].trim() : "123";
+        const role = (usrMatch[3] || "Operador").trim();
+        state.users.push({
+          id: "usr-" + Date.now(),
+          accountId: state.activeAccountId,
+          name: uname,
+          username: uname,
+          email: `${uname.toLowerCase().replace(/[^a-z0-9]/g, "")}@kryon.io`,
+          password: pass,
+          role
+        });
+        state.activeSectionId = "usuarios";
+        return `Creé el usuario **${uname}** con rol **${role}** (contraseña inicial: *${pass}*).`;
+      }
+
+      return "Entendido. Podés pedirme por ejemplo: *'Creá un módulo de Flota con campos patente, chofer y estado'*, *'Agregá campo vencimiento a Ventas'*, *'Generá un reporte propio'*, *'Creá la cuenta cliente Distribuidora Sur'* o *'Creá el usuario Sofia con rol Operador'*.";
+    }
+
+    function renderChat() {
+      const log = document.getElementById("agent-chat-log");
+      log.innerHTML = state.chatHistory.map(m => `
+        <div class="p-3 rounded-xl ${
+          m.sender === "user"
+            ? "bg-cyan-500/15 border border-cyan-500/30 text-cyan-100 ml-6"
+            : "bg-kryon-bg border border-kryon-border text-slate-300 mr-4"
+        }">${m.text.replace(/\*\*(.*?)\*\*/g, "<strong class='text-white'>$1</strong>").replace(/\*(.*?)\*/g, "<em>$1</em>")}</div>
+      `).join("");
+      log.scrollTop = log.scrollHeight;
+    }
+  </script>
+</body>
+</html>
+       
            
 
    
