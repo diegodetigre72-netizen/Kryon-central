@@ -399,10 +399,19 @@
           ]
         }
       ],
+      brandLogo: "",
+      lastCreatedModuleId: null,
+      hyperlinks: [
+        { id: "lnk-1", label: "Panel Render Kryon", url: "https://kryon-central.onrender.com", category: "Servidor" },
+        { id: "lnk-2", label: "Repositorio GitHub", url: "https://github.com/diegodetigre72-netizen/Kryon-central", category: "Código" }
+      ],
+      devLogs: [
+        { id: "dev-1", time: "Sistema", note: "Espacio Dev habilitado para arquitectura, logos, enlaces y módulos." }
+      ],
       chatHistory: [
         {
           sender: "ai",
-          text: "Bienvenido a **KRYON Open Server**. Podés crear módulos nuevos, sumar campos a cualquier ficha, generar reportes propios, crear **cuentas de clientes** y dar de alta **usuarios** con tus propias palabras."
+          text: "Bienvenido a **KRYON Open Server**. Soy tu Agente IA de arquitectura y resolución: puedo **buscar información en la web**, **armar y modificar módulos**, **agregar o quitar campos y registros**, **resolver problemas operativos**, **crear cuentas y usuarios** y **generar reportes**."
         }
       ],
       clientWorkspaces: {}
@@ -419,8 +428,13 @@
         state.clientWorkspaces[accId] = {
           modules: cloneDefaultModules(),
           activeSectionId: "dashboard",
-          notes: ""
+          notes: "",
+          logo: "",
+          quickLinks: { whatsapp: "", email: "", web: "" }
         };
+      }
+      if (!state.clientWorkspaces[accId].quickLinks) {
+        state.clientWorkspaces[accId].quickLinks = { whatsapp: "", email: "", web: "" };
       }
       return state.clientWorkspaces[accId];
     }
@@ -591,6 +605,7 @@
       if (activeAcc && metaEl) {
         metaEl.textContent = `${activeAcc.clientCode || "CUENTA"} · ${activeAcc.industry || "General"}`;
       }
+      renderCustomBrandLogos();
     }
 
     function renderSidebar() {
@@ -603,10 +618,15 @@
         pillars[m.pillar].push(m);
       });
 
+      const isAdminUser = currentUser && (
+        String(currentUser.role || "").toLowerCase().includes("admin") ||
+        String(currentUser.username || "").toLowerCase() === "diegob"
+      );
       const systemItems = [
         { id: "dashboard", label: "Dashboard General" },
         { id: "cuentas", label: "Cuentas de Clientes" },
-        { id: "usuarios", label: "Usuarios y Accesos" }
+        { id: "usuarios", label: "Usuarios y Accesos" },
+        ...(isAdminUser ? [{ id: "dev", label: "Dev · Arquitectura" }] : [])
       ];
 
       let html = `
@@ -910,6 +930,22 @@
               <p class="text-xs text-slate-400">${mod.description}</p>
               <span class="text-[11px] text-cyan-300">Campos: ${mod.fields.join(" · ")}</span>
             </div>
+            ${(() => {
+              const ql = (ws && ws.quickLinks) || {};
+              const wHref = formatLinkHref(ql.whatsapp, "whatsapp");
+              const mHref = formatLinkHref(ql.email, "email");
+              const uHref = formatLinkHref(ql.web, "web");
+              const extraLinks = (state.hyperlinks || []).slice(0, 3);
+              if (!wHref && !mHref && !uHref && extraLinks.length === 0) return "";
+              return `
+                <div class="flex flex-wrap items-center gap-2 pb-1 border-b border-kryon-border/70">
+                  ${wHref ? `<a href="${wHref}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-medium">💬 WhatsApp</a>` : ""}
+                  ${mHref ? `<a href="${mHref}" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-[11px] font-medium">✉ Correo</a>` : ""}
+                  ${uHref ? `<a href="${uHref}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-[11px] font-medium">🌐 Web</a>` : ""}
+                  ${extraLinks.map(l => `<a href="${formatLinkHref(l.url, "web")}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-slate-300 text-[11px]">🔗 ${l.label}</a>`).join("")}
+                </div>
+              `;
+            })()}
             <form id="add-record-form" class="grid grid-cols-1 sm:grid-cols-${Math.min(mod.fields.length + 1, 5)} gap-2.5">
               ${mod.fields.map(f => `<input name="${f}" required placeholder="${f}" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />`).join("")}
               <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold rounded-lg px-3 py-2 text-xs">Guardar registro</button>
@@ -933,17 +969,371 @@
           </div>
         `;
 
-        document.getElementById("add-record-form").onsubmit = (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const row = {};
-          mod.fields.forEach(f => { row[f] = fd.get(f) || ""; });
-          mod.records = mod.records || [];
-          mod.records.unshift(row);
+        const formEl = document.getElementById("add-record-form");
+        if (formEl) {
+          formEl.onsubmit = (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const row = {};
+            mod.fields.forEach(f => { row[f] = fd.get(f) || ""; });
+            mod.records = mod.records || [];
+            mod.records.unshift(row);
+            saveState();
+            renderWorkspace();
+          };
+        }
+        return;
+      }
+
+      if (currentSection === "dev") {
+        renderDevWorkspace(area, titleEl, badgeEl, activeAccount, ws, clientMods);
+        return;
+      }
+    }
+
+    function renderCustomBrandLogos() {
+      const ws = ensureClientWorkspace(state.activeAccountId);
+      const activeAcc = state.accounts.find(a => a.id === state.activeAccountId);
+      const logoSrc = ws.logo || (activeAcc && activeAcc.logo) || state.brandLogo || "";
+      let badgeContainer = document.getElementById("custom-enterprise-logo-bar");
+      const accBox = document.getElementById("account-meta")?.parentElement;
+      if (!accBox) return;
+      if (!badgeContainer) {
+        badgeContainer = document.createElement("div");
+        badgeContainer.id = "custom-enterprise-logo-bar";
+        badgeContainer.className = "mt-2 flex items-center gap-2";
+        accBox.appendChild(badgeContainer);
+      }
+      if (logoSrc) {
+        badgeContainer.innerHTML = `<img src="${logoSrc}" alt="Logo empresa" class="h-8 max-w-[140px] object-contain rounded bg-kryon-bg p-1 border border-kryon-border" /><span class="text-[10px] text-cyan-300 truncate">Logo activo</span>`;
+      } else {
+        badgeContainer.innerHTML = "";
+      }
+    }
+
+    function formatLinkHref(rawUrl, kind) {
+      const val = (rawUrl || "").trim();
+      if (!val) return "";
+      if (kind === "whatsapp") {
+        if (val.startsWith("http")) return val;
+        const digits = val.replace(/[^0-9]/g, "");
+        return digits ? `https://wa.me/${digits}` : "";
+      }
+      if (kind === "email") {
+        return val.startsWith("mailto:") ? val : `mailto:${val}`;
+      }
+      if (!/^https?:\/\//i.test(val)) return "https://" + val;
+      return val;
+    }
+
+    function renderDevWorkspace(area, titleEl, badgeEl, activeAccount, ws, clientMods) {
+      badgeEl.textContent = "Cuenta Maestra · Modo Dev";
+      titleEl.textContent = "Dev · Arquitectura y Control Total";
+
+      const selectedModId = ws.devSelectedModId || (clientMods[0] && clientMods[0].id) || "";
+      const targetMod = clientMods.find(m => m.id === selectedModId) || clientMods[0] || null;
+      const qLinks = ws.quickLinks || { whatsapp: "", email: "", web: "" };
+      const currentLogo = ws.logo || (activeAccount && activeAccount.logo) || state.brandLogo || "";
+
+      const waHref = formatLinkHref(qLinks.whatsapp, "whatsapp");
+      const mailHref = formatLinkHref(qLinks.email, "email");
+      const webHref = formatLinkHref(qLinks.web, "web");
+
+      area.innerHTML = `
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-kryon-border pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-white">Editor de Módulos, Campos y Acciones</h3>
+                <p class="text-xs text-slate-400">Modificá cualquier módulo, sumá o quitá campos, o agregá/eliminá acciones y registros.</p>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${clientMods.length} módulos</span>
+            </div>
+
+            <div class="flex flex-wrap gap-2 items-center">
+              <label class="text-xs text-slate-400">Módulo a editar:</label>
+              <select id="dev-mod-select" class="flex-1 bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white">
+                ${clientMods.map(m => `<option value="${m.id}" ${targetMod && m.id === targetMod.id ? "selected" : ""}>${m.name} (${m.pillar})</option>`).join("")}
+              </select>
+              <button type="button" id="dev-open-mod-btn" class="px-3 py-2 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-xs text-cyan-300">Abrir módulo</button>
+              <button type="button" id="dev-delete-mod-btn" class="px-3 py-2 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 text-xs text-rose-300">Eliminar módulo</button>
+            </div>
+
+            ${targetMod ? `
+              <form id="dev-edit-mod-form" class="space-y-3 bg-kryon-bg/60 p-4 rounded-xl border border-kryon-border">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Nombre del módulo</label>
+                    <input name="name" value="${targetMod.name.replace(/"/g, "&quot;")}" class="w-full bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Pilar</label>
+                    <select name="pillar" class="w-full bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white">
+                      ${["Nexo ERP", "Racha CRM", "Open Service"].map(p => `<option value="${p}" ${targetMod.pillar === p ? "selected" : ""}>${p}</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Descripción</label>
+                  <input name="description" value="${(targetMod.description || "").replace(/"/g, "&quot;")}" class="w-full bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Campos (separados por coma)</label>
+                  <input name="fieldsCsv" value="${(targetMod.fields || []).join(", ").replace(/"/g, "&quot;")}" class="w-full bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white" />
+                </div>
+                <div class="flex justify-end">
+                  <button type="submit" class="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">Guardar cambios del módulo</button>
+                </div>
+              </form>
+
+              <div class="space-y-2.5 bg-kryon-bg/60 p-4 rounded-xl border border-kryon-border">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-bold text-white">Acciones / Registros del módulo (${(targetMod.records || []).length})</h4>
+                </div>
+                <form id="dev-add-record-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${(targetMod.fields || []).slice(0, 4).map(f => `<input name="${f}" placeholder="${f}" class="bg-kryon-bg border border-kryon-border rounded-lg px-2.5 py-1.5 text-xs text-white" />`).join("")}
+                  <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-xs">+ Agregar acción/registro</button>
+                </form>
+
+                <div class="max-h-48 overflow-y-auto divide-y divide-kryon-border mt-2">
+                  ${(targetMod.records || []).length === 0
+                    ? `<p class="text-[11px] text-slate-400 py-2">Sin registros cargados en este módulo.</p>`
+                    : (targetMod.records || []).map((rec, idx) => {
+                        const summaryLine = (targetMod.fields || []).map(f => `${f}: ${rec[f] ?? "-"}`).join(" · ");
+                        return `
+                          <div class="py-2 flex items-center justify-between gap-2 text-[11px]">
+                            <span class="text-slate-200 truncate">${summaryLine}</span>
+                            <button type="button" data-del-rec="${idx}" class="px-2 py-1 rounded bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-500/30 shrink-0">Eliminar</button>
+                          </div>
+                        `;
+                      }).join("")
+                  }
+                </div>
+              </div>
+            ` : `<p class="text-xs text-slate-400">No hay módulos disponibles en esta cuenta.</p>`}
+          </div>
+
+          <div class="space-y-6">
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-3">
+              <h3 class="text-sm font-bold text-white">Logos e Imágenes Empresariales</h3>
+              <p class="text-xs text-slate-400">Subí una imagen desde tu equipo o pegá una URL de logo para esta cuenta y el sistema.</p>
+
+              <div class="flex flex-wrap items-center gap-4">
+                <div class="w-20 h-20 rounded-xl bg-kryon-bg border border-kryon-border flex items-center justify-center overflow-hidden shrink-0">
+                  ${currentLogo
+                    ? `<img src="${currentLogo}" alt="Logo" class="w-full h-full object-contain p-1" />`
+                    : `<span class="text-[10px] text-slate-500 text-center px-1">Sin logo</span>`
+                  }
+                </div>
+                <div class="flex-1 min-w-[200px] space-y-2">
+                  <label class="inline-flex px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-xs font-semibold cursor-pointer">
+                    Subir logo / imagen
+                    <input id="dev-logo-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <div class="flex gap-2">
+                    <input id="dev-logo-url" type="text" value="${currentLogo.startsWith("data:") ? "" : currentLogo}" placeholder="https://.../logo.png" class="flex-1 bg-kryon-bg border border-kryon-border rounded-lg px-3 py-1.5 text-xs text-white" />
+                    <button type="button" id="dev-save-logo-url" class="px-3 py-1.5 rounded-lg bg-kryon-bg hover:bg-slate-800 border border-kryon-border text-xs text-cyan-300">Usar URL</button>
+                    <button type="button" id="dev-clear-logo" class="px-2.5 py-1.5 rounded-lg bg-kryon-bg hover:bg-rose-950/50 border border-kryon-border text-xs text-rose-300">Quitar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-3">
+              <h3 class="text-sm font-bold text-white">Enlaces de WhatsApp, Correo y Web en Módulos</h3>
+              <p class="text-xs text-slate-400">Configurá accesos directos de contacto y enlaces web para usar desde los módulos de ${activeAccount ? activeAccount.name : "la cuenta"}.</p>
+              <form id="dev-module-links-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input name="whatsapp" value="${(qLinks.whatsapp || "").replace(/"/g, "&quot;")}" placeholder="WhatsApp (ej: 54911...)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+                <input name="email" value="${(qLinks.email || "").replace(/"/g, "&quot;")}" placeholder="Correo (ej: ventas@empresa.com)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+                <input name="web" value="${(qLinks.web || "").replace(/"/g, "&quot;")}" placeholder="Sitio web (ej: https://...)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+                <button type="submit" class="sm:col-span-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-lg px-4 py-2 text-xs">Guardar enlaces de contacto y web</button>
+              </form>
+              <div class="flex flex-wrap gap-2 pt-1">
+                ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-medium">💬 Abrir WhatsApp</a>` : `<span class="text-[11px] text-slate-500">Sin WhatsApp</span>`}
+                ${mailHref ? `<a href="${mailHref}" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/40 text-indigo-300 text-xs font-medium">✉ Enviar Correo</a>` : `<span class="text-[11px] text-slate-500">Sin Correo</span>`}
+                ${webHref ? `<a href="${webHref}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-xs font-medium">🌐 Abrir Web</a>` : `<span class="text-[11px] text-slate-500">Sin Web</span>`}
+              </div>
+            </div>
+
+            <div class="bg-kryon-surface border border-kryon-border rounded-xl p-5 space-y-3">
+              <h3 class="text-sm font-bold text-white">Hipervínculos a Páginas Web</h3>
+              <form id="dev-add-hyperlink-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input name="label" required placeholder="Nombre del enlace (ej: Portal AFIP / Web)" class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+                <input name="url" required placeholder="https://..." class="bg-kryon-bg border border-kryon-border rounded-lg px-3 py-2 text-xs text-white" />
+                <button type="submit" class="bg-indigo-500 hover:bg-indigo-400 text-white font-semibold rounded-lg px-3 py-2 text-xs">+ Agregar hipervínculo</button>
+              </form>
+              <div class="divide-y divide-kryon-border">
+                ${(state.hyperlinks || []).map(lnk => {
+                  const href = formatLinkHref(lnk.url, "web");
+                  return `
+                    <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0">
+                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="font-semibold text-cyan-300 hover:underline block truncate">${lnk.label}</a>
+                        <span class="text-[11px] text-slate-400 block truncate">${href}</span>
+                      </div>
+                      <button type="button" data-del-lnk="${lnk.id}" class="px-2.5 py-1 rounded bg-kryon-bg hover:bg-rose-950/60 border border-kryon-border text-rose-300 text-[11px] shrink-0">Quitar</button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const selMod = document.getElementById("dev-mod-select");
+      if (selMod) {
+        selMod.onchange = () => {
+          ws.devSelectedModId = selMod.value;
           saveState();
           renderWorkspace();
         };
       }
+
+      const openModBtn = document.getElementById("dev-open-mod-btn");
+      if (openModBtn && targetMod) {
+        openModBtn.onclick = () => {
+          ws.activeSectionId = `mod:${targetMod.id}`;
+          state.activeSectionId = `mod:${targetMod.id}`;
+          saveState();
+          renderSidebar();
+          renderWorkspace();
+        };
+      }
+
+      const delModBtn = document.getElementById("dev-delete-mod-btn");
+      if (delModBtn && targetMod) {
+        delModBtn.onclick = () => {
+          const updated = clientMods.filter(m => m.id !== targetMod.id);
+          setActiveModules(updated);
+          ws.devSelectedModId = updated[0] ? updated[0].id : "";
+          saveState();
+          renderAll();
+        };
+      }
+
+      const editModForm = document.getElementById("dev-edit-mod-form");
+      if (editModForm && targetMod) {
+        editModForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          targetMod.name = (fd.get("name") || targetMod.name).trim();
+          targetMod.pillar = fd.get("pillar") || targetMod.pillar;
+          targetMod.description = (fd.get("description") || "").trim();
+          const parsedFields = String(fd.get("fieldsCsv") || "")
+            .split(",")
+            .map(s => s.trim())
+            .filter(Boolean);
+          if (parsedFields.length) targetMod.fields = parsedFields;
+          saveState();
+          renderAll();
+        };
+      }
+
+      const addRecForm = document.getElementById("dev-add-record-form");
+      if (addRecForm && targetMod) {
+        addRecForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const row = {};
+          (targetMod.fields || []).forEach(f => { row[f] = fd.get(f) || ""; });
+          targetMod.records = targetMod.records || [];
+          targetMod.records.unshift(row);
+          saveState();
+          renderWorkspace();
+        };
+      }
+
+      area.querySelectorAll("[data-del-rec]").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.delRec);
+          if (targetMod && Array.isArray(targetMod.records)) {
+            targetMod.records.splice(idx, 1);
+            saveState();
+            renderWorkspace();
+          }
+        };
+      });
+
+      const logoFileInput = document.getElementById("dev-logo-file");
+      if (logoFileInput) {
+        logoFileInput.onchange = (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = String(reader.result || "");
+            ws.logo = dataUrl;
+            state.brandLogo = dataUrl;
+            if (activeAccount) activeAccount.logo = dataUrl;
+            saveState();
+            renderAll();
+          };
+          reader.readAsDataURL(file);
+        };
+      }
+
+      const saveLogoUrlBtn = document.getElementById("dev-save-logo-url");
+      if (saveLogoUrlBtn) {
+        saveLogoUrlBtn.onclick = () => {
+          const urlVal = (document.getElementById("dev-logo-url")?.value || "").trim();
+          if (!urlVal) return;
+          ws.logo = urlVal;
+          state.brandLogo = urlVal;
+          if (activeAccount) activeAccount.logo = urlVal;
+          saveState();
+          renderAll();
+        };
+      }
+
+      const clearLogoBtn = document.getElementById("dev-clear-logo");
+      if (clearLogoBtn) {
+        clearLogoBtn.onclick = () => {
+          ws.logo = "";
+          state.brandLogo = "";
+          if (activeAccount) activeAccount.logo = "";
+          saveState();
+          renderAll();
+        };
+      }
+
+      const linksForm = document.getElementById("dev-module-links-form");
+      if (linksForm) {
+        linksForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          ws.quickLinks = {
+            whatsapp: (fd.get("whatsapp") || "").trim(),
+            email: (fd.get("email") || "").trim(),
+            web: (fd.get("web") || "").trim()
+          };
+          saveState();
+          renderWorkspace();
+        };
+      }
+
+      const addHyperlinkForm = document.getElementById("dev-add-hyperlink-form");
+      if (addHyperlinkForm) {
+        addHyperlinkForm.onsubmit = (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const label = (fd.get("label") || "").trim();
+          const url = (fd.get("url") || "").trim();
+          if (!label || !url) return;
+          state.hyperlinks = state.hyperlinks || [];
+          state.hyperlinks.unshift({ id: "lnk-" + Date.now(), label, url, category: "Web" });
+          saveState();
+          renderWorkspace();
+        };
+      }
+
+      area.querySelectorAll("[data-del-lnk]").forEach(btn => {
+        btn.onclick = () => {
+          state.hyperlinks = (state.hyperlinks || []).filter(l => l.id !== btn.dataset.delLnk);
+          saveState();
+          renderWorkspace();
+        };
+      });
     }
 
     // ==================== CONFIGURACIÓN MOTOR IA GRATUITO ====================
@@ -1015,7 +1405,7 @@ Formato obligatorio de respuesta (JSON puro, sin markdown extra si es posible):
   ]
 }
 
-Podés combinar múltiples acciones en una misma respuesta para armar herramientas completas (módulos + campos + registros iniciales + reportes + cuentas + usuarios) ante cualquier problema complejo. Si el usuario hace una consulta analítica, estratégica o compleja que no requiere cambiar la estructura, devolvé "actions": [] y explicá a fondo en "reply".`
+Podés combinar múltiples acciones en una misma respuesta para armar herramientas completas (módulos + campos + registros iniciales + reportes + cuentas + usuarios + hipervínculos) ante cualquier problema complejo. También podés usar el contexto de resultados web provistos cuando el usuario pida buscar información, datos o referencias en la web para Open Server. Si el usuario hace una consulta analítica, estratégica o compleja que no requiere cambiar la estructura, devolvé "actions": [] y explicá a fondo en "reply".`
     };
 
     let aiConfig = loadAiConfig();
@@ -1154,7 +1544,10 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
         renderAll();
       } catch (err) {
         state.chatHistory.pop();
-        const fallback = executeLocalStructuralAgent(text);
+        const fallback = await (async () => {
+          const wd = needsWebSearch(text) ? await searchWebForOpenServer(text.slice(0, 80)) : { query: "", results: [] };
+          return executeLocalStructuralAgent(text, false, wd);
+        })();
         state.chatHistory.push({
           sender: "ai",
           text: `${fallback}\n\n*(Nota: el proveedor externo no respondió en este momento, así que apliqué los cambios con el motor estructural interno).*`
@@ -1184,9 +1577,78 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
       };
     }
 
+    async function searchWebForOpenServer(query) {
+      const cleanQ = query.trim();
+      if (!cleanQ) return { query: cleanQ, results: [] };
+      const results = [];
+      try {
+        const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQ)}&format=json&no_html=1&skip_disambig=1`;
+        const r1 = await fetch(ddgUrl);
+        if (r1.ok) {
+          const d1 = await r1.json();
+          if (d1.AbstractText) {
+            results.push({
+              title: d1.Heading || cleanQ,
+              snippet: d1.AbstractText,
+              url: d1.AbstractURL || ""
+            });
+          }
+          if (Array.isArray(d1.RelatedTopics)) {
+            for (const item of d1.RelatedTopics) {
+              if (item && item.Text && item.FirstURL) {
+                results.push({
+                  title: item.Text.split(" - ")[0].slice(0, 70),
+                  snippet: item.Text,
+                  url: item.FirstURL
+                });
+                if (results.length >= 4) break;
+              }
+            }
+          }
+        }
+      } catch {}
+
+      try {
+        const wikiUrl = `https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanQ.split(" ").slice(0, 4).join("_"))}`;
+        const r2 = await fetch(wikiUrl);
+        if (r2.ok) {
+          const d2 = await r2.json();
+          if (d2 && d2.extract) {
+            results.push({
+              title: d2.title || cleanQ,
+              snippet: d2.extract,
+              url: d2.content_urls?.desktop?.page || ""
+            });
+          }
+        }
+      } catch {}
+
+      return { query: cleanQ, results: results.slice(0, 5) };
+    }
+
+    function needsWebSearch(promptText) {
+      return /(busc[aá]|investig[aá]|averigu[aá]|naveg[aá]|en la web|internet|normativa|regulaci[oó]n|precio|cotizaci[oó]n|tendencia|referencia|actualidad|2026|2025|qu[eé] es|informaci[oó]n sobre)/i.test(promptText);
+    }
+
     async function runIntelligentAgent(userPrompt) {
+      let webContextText = "";
+      let webSearchData = { query: "", results: [] };
+      if (needsWebSearch(userPrompt)) {
+        const searchTopic = userPrompt
+          .replace(/(busc[aá]|investig[aá]|averigu[aá]|naveg[aá]|en la web|por internet|para el open server|y cre[aá]|y arm[aá])/gi, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 90);
+        webSearchData = await searchWebForOpenServer(searchTopic || userPrompt.slice(0, 90));
+        if (webSearchData.results.length > 0) {
+          webContextText = webSearchData.results
+            .map((item, i) => `[${i + 1}] ${item.title}: ${item.snippet} (${item.url})`)
+            .join("\n");
+        }
+      }
+
       if (aiConfig.provider === "local_only") {
-        return executeLocalStructuralAgent(userPrompt);
+        return executeLocalStructuralAgent(userPrompt, false, webSearchData);
       }
 
       const contextPayload = JSON.stringify(buildSystemContextSnapshot());
@@ -1198,8 +1660,9 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
           content: m.text
         }));
 
+      const webBlock = webContextText ? `\n\nResultados obtenidos en la web:\n${webContextText}` : "";
       const messages = [
-        { role: "system", content: `${aiConfig.systemPrompt}\n\nEstado actual del sistema (JSON):\n${contextPayload}` },
+        { role: "system", content: `${aiConfig.systemPrompt}${webBlock}\n\nEstado actual del sistema (JSON):\n${contextPayload}` },
         ...recentHistory,
         { role: "user", content: userPrompt }
       ];
@@ -1334,6 +1797,7 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
               records
             });
             setActiveModules(cMods);
+            state.lastCreatedModuleId = id;
             cWs.activeSectionId = `mod:${id}`;
             state.activeSectionId = `mod:${id}`;
             notes.push(`módulo **${name}** (${fields.join(", ")})`);
@@ -1436,9 +1900,17 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
       return notes.join(" · ");
     }
 
-    function executeLocalStructuralAgent(raw, silentOnly = false) {
+    function executeLocalStructuralAgent(raw, silentOnly = false, webSearchData = { query: "", results: [] }) {
       const lower = raw.toLowerCase();
       const actions = [];
+
+      if (/(elimin[aá]|borr[aá]|quit[aá])\s+(ese\s+m[oó]dulo|[eé]l\s+[uú]ltimo\s+m[oó]dulo)/i.test(raw)) {
+        const cMods = getActiveModules();
+        const targetId = state.lastCreatedModuleId || (cMods[cMods.length - 1] && cMods[cMods.length - 1].id);
+        if (targetId) {
+          actions.push({ type: "delete_module", moduleId: targetId });
+        }
+      }
 
       // Quitar / eliminar campo
       const removeFieldMatch = raw.match(/(?:quit[aá]|elimin[aá]|borr[aá])\s+(?:el\s+)?campo\s+([a-záéíóúñ0-9\s]+?)\s+(?:de|en|a)\s+(?:el\s+m[oó]dulo\s+)?([a-záéíóúñ0-9\s]+)/i);
@@ -1552,7 +2024,15 @@ Podés combinar múltiples acciones en una misma respuesta para armar herramient
         return `Armé una herramienta a medida para abordar el problema y estructurar la solución (**${sum}**). Podés seguir pidiéndome ajustar campos, sumar registros o conectar otro motor IA gratuito desde **⚙ Motor IA** cuando quieras.`;
       }
 
-      return "Entendí tu consulta. Si querés que use un modelo de IA externo gratuito para razonamientos o instrucciones complejas, tocá **⚙ Motor IA** arriba en este panel y seleccioná **OpenRouter Free Router** o **Pollinations Text API**. También podés pedirme armar herramientas para resolver problemas, crear módulos, sumar o quitar campos, generar reportes, cuentas de clientes o usuarios.";
+      if (webSearchData && Array.isArray(webSearchData.results) && webSearchData.results.length > 0) {
+        const bullets = webSearchData.results
+          .slice(0, 3)
+          .map(r => `• **${r.title}**: ${r.snippet}${r.url ? ` (${r.url})` : ""}`)
+          .join("\n");
+        return `Busqué en la web información sobre **${webSearchData.query || raw}** para Open Server:\n\n${bullets}\n\nSi querés, decime qué módulo, registro o plan querés armar con estos datos y lo creo ahora mismo.`;
+      }
+
+      return "Entendí tu consulta. Puedo buscar datos en la web, diagnosticar y armar planes de resolución para problemas operativos, crear o modificar módulos, agregar/quitar campos o registros, y gestionar cuentas y usuarios. Si querés sumar razonamiento de modelo externo gratuito, tocá **⚙ Motor IA** arriba en este panel.";
     }
 
     function renderChat() {
