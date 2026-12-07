@@ -1,73 +1,74 @@
-function buildDispatchUrls(prof, shareUrl) {
-  const targetName = (prof.assignedUser || prof.appName || 'el integrante').trim();
-  const msg = `Hola ${targetName}, acá tenés tu acceso de Kryon (${prof.appName}): ${shareUrl}`;
-  const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-  const mailUrl = `mailto:?subject=${encodeURIComponent('Acceso Kryon · ' + (prof.appName || targetName))}&body=${encodeURIComponent(msg)}`;
-  return { targetName, msg, waUrl, mailUrl };
-}
+<script>
+  function buildDispatchUrls(prof, shareUrl) {
+    const targetName = (prof.assignedUser || prof.appName || 'el integrante').trim();
+    const msg = `Hola ${targetName}, acá tenés tu acceso de Kryon (${prof.appName}): ${shareUrl}`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    const mailUrl = `mailto:?subject=${encodeURIComponent('Acceso Kryon · ' + (prof.appName || targetName))}&body=${encodeURIComponent(msg)}`;
+    return { targetName, msg, waUrl, mailUrl };
+  }
 
-function revealDispatchBar(pid, waUrl, mailUrl) {
-  const bar = document.getElementById(`dispatch-bar-${pid}`);
-  const waEl = document.getElementById(`dispatch-wa-${pid}`);
-  const mailEl = document.getElementById(`dispatch-mail-${pid}`);
-  if (waEl) waEl.href = waUrl;
-  if (mailEl) mailEl.href = mailUrl;
-  if (bar) bar.classList.remove('hidden');
-}
+  function revealDispatchBar(pid, waUrl, mailUrl) {
+    const bar = document.getElementById(`dispatch-bar-${pid}`);
+    const waEl = document.getElementById(`dispatch-wa-${pid}`);
+    const mailEl = document.getElementById(`dispatch-mail-${pid}`);
+    if (waEl) waEl.href = waUrl;
+    if (mailEl) mailEl.href = mailUrl;
+    if (bar) bar.classList.remove('hidden');
+  }
 
-document.querySelectorAll('[data-emit-share-link]').forEach((btn) => {
-  btn.addEventListener('click', async () => {
-    const pid = btn.getAttribute('data-emit-share-link');
-    const prof = state.appProfiles.find((p) => p.id === pid);
-    if (!prof) return;
-    const bundle = buildFilteredBundleForProfile(prof);
-    const shareUrl = encodeSharedViewToUrl(bundle);
-    const { targetName, waUrl, mailUrl } = buildDispatchUrls(prof, shareUrl);
-    const voiceAlert = `El link de ${targetName} ha sido creado, ¿lo enviamos?`;
-    revealDispatchBar(pid, waUrl, mailUrl);
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-        showToast(`${voiceAlert} (Copiado al portapapeles)`, 'success');
-        speakFemalePhrase(voiceAlert);
-        return;
-      }
-    } catch (_) {}
-    speakFemalePhrase(voiceAlert);
-    prompt('Copiá este link para enviárselo a ' + targetName + ':', shareUrl);
+  document.querySelectorAll('[data-emit-share-link]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const pid = btn.getAttribute('data-emit-share-link');
+      const prof = state.appProfiles.find((p) => p.id === pid);
+      if (!prof) return;
+      const bundle = buildFilteredBundleForProfile(prof);
+      const shareUrl = encodeSharedViewToUrl(bundle);
+      const { targetName, waUrl, mailUrl } = buildDispatchUrls(prof, shareUrl);
+      const voiceAlert = `El link de ${targetName} ha sido creado, ¿lo enviamos?`;
+      revealDispatchBar(pid, waUrl, mailUrl);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast(`${voiceAlert} (Copiado al portapapeles)`, 'success');
+          speakFemalePhrase(voiceAlert);
+          return;
+        }
+      } catch (_) {}
+      speakFemalePhrase(voiceAlert);
+      prompt('Copiá este link para enviárselo a ' + targetName + ':', shareUrl);
+    });
   });
-});
 
-document.querySelectorAll('[data-send-whatsapp]').forEach((btn) => {
-  btn.addEventListener('click', async () => {
-    const pid = btn.getAttribute('data-send-whatsapp');
-    const prof = state.appProfiles.find((p) => p.id === pid);
-    if (!prof) return;
-    const bundle = buildFilteredBundleForProfile(prof);
-    const shareUrl = encodeSharedViewToUrl(bundle);
-    const { waUrl, mailUrl } = buildDispatchUrls(prof, shareUrl);
-    try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(shareUrl); } catch (_) {}
-    revealDispatchBar(pid, waUrl, mailUrl);
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-    showToast(`Abriendo WhatsApp para ${prof.assignedUser || prof.appName}...`, 'success');
+  document.querySelectorAll('[data-send-whatsapp]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const pid = btn.getAttribute('data-send-whatsapp');
+      const prof = state.appProfiles.find((p) => p.id === pid);
+      if (!prof) return;
+      const bundle = buildFilteredBundleForProfile(prof);
+      const shareUrl = encodeSharedViewToUrl(bundle);
+      const { waUrl, mailUrl } = buildDispatchUrls(prof, shareUrl);
+      try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(shareUrl); } catch (_) {}
+      revealDispatchBar(pid, waUrl, mailUrl);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast(`Abriendo WhatsApp para ${prof.assignedUser || prof.appName}...`, 'success');
+    });
   });
-});
 
-document.querySelectorAll('[data-send-email]').forEach((btn) => {
-  btn.addEventListener('click', async () => {
-    const pid = btn.getAttribute('data-send-email');
-    const prof = state.appProfiles.find((p) => p.id === pid);
-    if (!prof) return;
-    const bundle = buildFilteredBundleForProfile(prof);
-    const shareUrl = encodeSharedViewToUrl(bundle);
-    const { waUrl, mailUrl } = buildDispatchUrls(prof, shareUrl);
-    try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(shareUrl); } catch (_) {}
-    revealDispatchBar(pid, waUrl, mailUrl);
-    window.location.href = mailUrl;
-    showToast(`Preparando correo para ${prof.assignedUser || prof.appName}...`, 'success');
+  document.querySelectorAll('[data-send-email]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const pid = btn.getAttribute('data-send-email');
+      const prof = state.appProfiles.find((p) => p.id === pid);
+      if (!prof) return;
+      const bundle = buildFilteredBundleForProfile(prof);
+      const shareUrl = encodeSharedViewToUrl(bundle);
+      const { waUrl, mailUrl } = buildDispatchUrls(prof, shareUrl);
+      try { if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(shareUrl); } catch (_) {}
+      revealDispatchBar(pid, waUrl, mailUrl);
+      window.location.href = mailUrl;
+      showToast(`Preparando correo para ${prof.assignedUser || prof.appName}...`, 'success');
+    });
   });
-});
-
+</script>
          
        
            
