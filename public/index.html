@@ -140,6 +140,21 @@
         .replace(/'/g, '&#39;');
     };
 
+    const TIGRE_NEIGHBORHOODS = [
+      'Tigre Centro',
+      'Rincón de Milberg',
+      'El Talar',
+      'General Pacheco',
+      'Don Torcuato',
+      'Benavídez',
+      'Troncos del Talar',
+      'Ricardo Rojas',
+      'Dique Luján',
+      'Villa La Ñata',
+      'Río Luján',
+      'Islas del Delta de Tigre',
+    ];
+
     function createPublicClientWorkspace(id, name, isTigre = false) {
       return {
         id,
@@ -302,6 +317,104 @@
     let aiSectionHint = 'auto';
     let pendingCandidatePhoto = null;
     let bootTimer = null;
+    let expandedCandidateId = null;
+    let selectedDistrictFilter = 'ALL';
+
+    function buildTigreDemoCandidate() {
+      const neighborhoods = {
+        'Tigre Centro': { pos: 4.5, regPos: 1.4, neg: 2.1, regNeg: 0.8 },
+        'Rincón de Milberg': { pos: 3.2, regPos: 1.1, neg: 1.9, regNeg: 0.7 },
+        'El Talar': { pos: 2.1, regPos: 1.5, neg: 2.8, regNeg: 1.0 },
+        'General Pacheco': { pos: 3.8, regPos: 1.2, neg: 2.2, regNeg: 0.9 },
+        'Don Torcuato': { pos: 2.9, regPos: 1.0, neg: 2.4, regNeg: 0.8 },
+        'Benavídez': { pos: 4.1, regPos: 1.3, neg: 1.7, regNeg: 0.6 },
+        'Troncos del Talar': { pos: 2.6, regPos: 0.9, neg: 2.0, regNeg: 0.7 },
+        'Ricardo Rojas': { pos: 2.4, regPos: 1.1, neg: 2.5, regNeg: 0.9 },
+        'Dique Luján': { pos: 3.5, regPos: 1.0, neg: 1.6, regNeg: 0.5 },
+        'Villa La Ñata': { pos: 3.9, regPos: 1.2, neg: 1.5, regNeg: 0.5 },
+        'Río Luján': { pos: 3.1, regPos: 0.8, neg: 1.8, regNeg: 0.6 },
+        'Islas del Delta de Tigre': { pos: 3.7, regPos: 1.1, neg: 1.4, regNeg: 0.4 },
+      };
+
+      const entries = Object.values(neighborhoods);
+      const count = entries.length || 1;
+      const avgPos = Number((entries.reduce((a, b) => a + Number(b.pos || 0), 0) / count).toFixed(2));
+      const avgRegPos = Number((entries.reduce((a, b) => a + Number(b.regPos || 0), 0) / count).toFixed(2));
+      const avgNeg = Number((entries.reduce((a, b) => a + Number(b.neg || 0), 0) / count).toFixed(2));
+      const avgRegNeg = Number((entries.reduce((a, b) => a + Number(b.regNeg || 0), 0) / count).toFixed(2));
+
+      return {
+        id: 'CAND-DEMO-TIGRE-01',
+        name: 'Demo Candidato · Tigre',
+        party: 'Espacio Territorial Tigre (Demo)',
+        photoDataUrl: null,
+        pos: avgPos,
+        regPos: avgRegPos,
+        neg: avgNeg,
+        regNeg: avgRegNeg,
+        isDemo: true,
+        neighborhoods,
+      };
+    }
+
+    function computeCandidateGeneralMetrics(c) {
+      const nbMap = c.neighborhoods && typeof c.neighborhoods === 'object' ? c.neighborhoods : null;
+      const nbList = nbMap ? Object.entries(nbMap) : [];
+
+      if (nbList.length > 0) {
+        const rows = nbList.map(([barrio, d]) => {
+          const pos = Number(d.pos || 0);
+          const regPos = Number(d.regPos || 0);
+          const neg = Number(d.neg || 0);
+          const regNeg = Number(d.regNeg || 0);
+          const imgPosTotal = pos + regPos;
+          const imgNegTotal = neg + regNeg;
+          const net = imgPosTotal - imgNegTotal;
+          return { barrio, pos, regPos, neg, regNeg, imgPosTotal, imgNegTotal, net };
+        });
+
+        const n = rows.length;
+        const generalPos = rows.reduce((acc, r) => acc + r.pos, 0) / n;
+        const generalRegPos = rows.reduce((acc, r) => acc + r.regPos, 0) / n;
+        const generalNeg = rows.reduce((acc, r) => acc + r.neg, 0) / n;
+        const generalRegNeg = rows.reduce((acc, r) => acc + r.regNeg, 0) / n;
+        const generalImgPos = generalPos + generalRegPos;
+        const generalImgNeg = generalNeg + generalRegNeg;
+        const generalNet = generalImgPos - generalImgNeg;
+
+        return {
+          hasNeighborhoods: true,
+          rows,
+          generalPos,
+          generalRegPos,
+          generalNeg,
+          generalRegNeg,
+          generalImgPos,
+          generalImgNeg,
+          generalNet,
+        };
+      }
+
+      const pos = Number(c.pos || 0);
+      const regPos = Number(c.regPos || 0);
+      const neg = Number(c.neg || 0);
+      const regNeg = Number(c.regNeg || 0);
+      const generalImgPos = pos + regPos;
+      const generalImgNeg = neg + regNeg;
+      const generalNet = generalImgPos - generalImgNeg;
+
+      return {
+        hasNeighborhoods: false,
+        rows: [],
+        generalPos: pos,
+        generalRegPos: regPos,
+        generalNeg: neg,
+        generalRegNeg: regNeg,
+        generalImgPos,
+        generalImgNeg,
+        generalNet,
+      };
+    }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -352,7 +465,7 @@
         return `
           <div class="${dim} kryon-interactive-logo rounded-2xl bg-kryonSurface border border-kryonCyan/60 p-1.5 flex items-center justify-center relative overflow-hidden ${
           interactive ? 'cursor-pointer select-none shadow-lg shadow-kryonCyan/20' : ''
-        }" ${interactive ? 'data-logo-interact="true" title="Tocá para interactuar con el núcleo Kryon"' : ''}>
+        }" ${interactive ? 'data-logo-interact="true" title="Tocá o mové el cursor sobre el logo Kryon"' : ''}>
             <img src="${customImg}" alt="Logo Kryon" class="w-full h-full object-contain rounded-xl ${!state.systemReady && interactive ? 'kryon-core-booting' : ''}" />
           </div>
         `;
@@ -585,9 +698,6 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button type="button" id="btn-copy-source" class="px-3 py-1.5 rounded-xl bg-kryonCyanSoft border border-kryonCyan/60 hover:bg-kryonCyan hover:text-slate-950 text-xs font-semibold text-kryonCyan transition">
-              Copiar código
-            </button>
             <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-xs font-medium text-kryonText">
               Logo
               <input type="file" id="input-custom-logo" accept="image/*" class="hidden" />
@@ -1014,16 +1124,29 @@
     function renderActiveClientSection(client, sec) {
       if (sec === 'image_measurement') {
         const im = client.imageMeasurement || { candidates: [] };
+        const isTigreClient =
+          client.id === 'tigre' || String(client.name || '').toLowerCase().includes('tigre');
+        const hasDemoAlready = (im.candidates || []).some((c) => c.id === 'CAND-DEMO-TIGRE-01');
+
         return `
           <div class="space-y-6">
-            <div class="p-4 rounded-2xl bg-kryonBg border border-kryonBorder space-y-1">
-              <div class="text-xs font-bold text-kryonCyan">MEDICIÓN DE IMAGEN · ${escapeHTML(client.name)} (CANDIDATOS A INTENDENTE)</div>
-              <p class="text-xs text-kryonMuted">
-                Fórmulas automáticas activas: <span class="font-mono text-kryonText">Imagen Total = Positiva + Regular Positiva</span> ·
-                <span class="font-mono text-kryonText">Negativa Total = Negativa + Regular Negativa</span> ·
-                <span class="font-mono text-kryonText">Diferencial Neto = Positiva Total - Negativa Total</span>.
-                Datos cargables en blanco.
-              </p>
+            <div class="p-4 rounded-2xl bg-kryonBg border border-kryonBorder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="text-xs font-bold text-kryonCyan">MEDICIÓN DE IMAGEN · ${escapeHTML(client.name)} (CANDIDATOS A INTENDENTE)</div>
+                <p class="text-xs text-kryonMuted">
+                  Fórmulas automáticas activas: <span class="font-mono text-kryonText">Imagen Total = Positiva + Regular Positiva</span> ·
+                  <span class="font-mono text-kryonText">Negativa Total = Negativa + Regular Negativa</span> ·
+                  <span class="font-mono text-kryonText">Diferencial Neto = Positiva Total - Negativa Total</span>.
+                  Tocá la foto del candidato para desplegar los barrios y el porcentaje general.
+                </p>
+              </div>
+              ${
+                isTigreClient && !hasDemoAlready
+                  ? `<button type="button" id="btn-load-tigre-demo" class="px-3.5 py-2 rounded-xl bg-kryonCyanSoft border border-kryonCyan text-kryonCyan hover:bg-kryonCyan hover:text-slate-950 text-xs font-bold shrink-0 transition">
+                      ✦ Cargar demo barrios Tigre
+                    </button>`
+                  : ''
+              }
             </div>
 
             <form id="form-add-candidate" class="p-4 rounded-2xl bg-kryonBg border border-kryonBorder space-y-4">
@@ -1066,17 +1189,20 @@
               ${
                 !(im.candidates || []).length
                   ? `<div class="md:col-span-2 p-6 rounded-2xl bg-kryonBg border border-kryonBorder text-center text-xs text-kryonMuted">
-                      Tablero listo y en blanco para ${escapeHTML(client.name)}. Cargá la foto y los datos de medición del candidato.
+                      Tablero listo y en blanco para ${escapeHTML(client.name)}. Cargá la foto y los datos de medición del candidato${
+                        isTigreClient ? ' o usá "✦ Cargar demo barrios Tigre" para probar.' : '.'
+                      }
                     </div>`
                   : (im.candidates || [])
                       .map((c) => {
-                        const pos = Number(c.pos || 0);
-                        const regPos = Number(c.regPos || 0);
-                        const neg = Number(c.neg || 0);
-                        const regNeg = Number(c.regNeg || 0);
-                        const totalPos = pos + regPos;
-                        const totalNeg = neg + regNeg;
-                        const netDiff = totalPos - totalNeg;
+                        const metrics = computeCandidateGeneralMetrics(c);
+                        const pos = metrics.generalPos;
+                        const regPos = metrics.generalRegPos;
+                        const neg = metrics.generalNeg;
+                        const regNeg = metrics.generalRegNeg;
+                        const totalPos = metrics.generalImgPos;
+                        const totalNeg = metrics.generalImgNeg;
+                        const netDiff = metrics.generalNet;
                         const totalBase = Math.max(0.0001, totalPos + totalNeg);
                         const sharePosPct = ((totalPos / totalBase) * 100).toFixed(1);
                         const shareNegPct = ((totalNeg / totalBase) * 100).toFixed(1);
@@ -1084,19 +1210,46 @@
                         const regPosBarPct = Math.min(100, (regPos / totalBase) * 100).toFixed(1);
                         const negBarPct = Math.min(100, (neg / totalBase) * 100).toFixed(1);
                         const regNegBarPct = Math.min(100, (regNeg / totalBase) * 100).toFixed(1);
+                        const isExpanded = expandedCandidateId === c.id;
+
+                        const filteredRows =
+                          selectedDistrictFilter === 'ALL'
+                            ? metrics.rows
+                            : metrics.rows.filter((r) => r.barrio === selectedDistrictFilter);
 
                         return `
-                          <div class="p-4 rounded-2xl bg-kryonBg border border-kryonBorder space-y-3">
+                          <div class="p-4 rounded-2xl bg-kryonBg border ${
+                            isExpanded ? 'border-kryonCyan md:col-span-2' : 'border-kryonBorder'
+                          } space-y-3 transition">
                             <div class="flex items-start justify-between gap-3">
                               <div class="flex items-center gap-3">
-                                ${
-                                  c.photoDataUrl
-                                    ? `<img src="${c.photoDataUrl}" alt="${escapeHTML(c.name)}" class="w-12 h-12 rounded-full object-cover border border-kryonCyan" />`
-                                    : `<div class="w-12 h-12 rounded-full bg-kryonCard border border-kryonBorder flex items-center justify-center text-xs font-bold text-kryonCyan">${escapeHTML(c.name.slice(0, 2).toUpperCase())}</div>`
-                                }
+                                <button
+                                  type="button"
+                                  data-toggle-candidate-photo="${escapeHTML(c.id)}"
+                                  title="Tocá la foto para desplegar barrios y porcentaje general"
+                                  class="group relative rounded-full focus:outline-none ring-2 ${
+                                    isExpanded ? 'ring-kryonCyan' : 'ring-kryonCyan/50 hover:ring-kryonCyan'
+                                  } transition shrink-0"
+                                >
+                                  ${
+                                    c.photoDataUrl
+                                      ? `<img src="${c.photoDataUrl}" alt="${escapeHTML(c.name)}" class="w-12 h-12 rounded-full object-cover" />`
+                                      : `<div class="w-12 h-12 rounded-full bg-kryonCard flex items-center justify-center text-xs font-bold text-kryonCyan">${escapeHTML(c.name.slice(0, 2).toUpperCase())}</div>`
+                                  }
+                                  <span class="block text-[9px] font-mono text-kryonCyan mt-0.5">
+                                    ${isExpanded ? '▲ Cerrar' : '▼ Barrios'}
+                                  </span>
+                                </button>
                                 <div>
-                                  <div class="font-bold text-sm text-kryonText">${escapeHTML(c.name)}</div>
-                                  <div class="text-[11px] text-kryonMuted">${escapeHTML(c.party || 'Candidato a Intendente')}</div>
+                                  <div class="font-bold text-sm text-kryonText flex items-center gap-2 flex-wrap">
+                                    <span>${escapeHTML(c.name)}</span>
+                                    ${
+                                      metrics.hasNeighborhoods
+                                        ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-kryonCyanSoft text-kryonCyan border border-kryonCyan/40">${metrics.rows.length} barrios · Gral Pos ${totalPos.toFixed(1)}%</span>`
+                                        : ''
+                                    }
+                                  </div>
+                                  <div class="text-[11px] text-kryonMuted">${escapeHTML(c.party || 'Candidato a Intendente')} · Tocá la foto para ver detalle por barrio</div>
                                 </div>
                               </div>
                               <button type="button" data-delete-candidate="${escapeHTML(c.id)}" class="text-xs text-rose-300 hover:underline">Eliminar</button>
@@ -1104,37 +1257,37 @@
 
                             <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs">
                               <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                                <div class="text-[10px] text-emerald-300">IMAGEN + TOTAL</div>
-                                <div class="font-bold text-emerald-200">${totalPos.toFixed(1)}</div>
+                                <div class="text-[10px] text-emerald-300">${metrics.hasNeighborhoods ? 'GENERAL POS (+)' : 'IMAGEN + TOTAL'}</div>
+                                <div class="font-bold text-emerald-200">${totalPos.toFixed(1)}%</div>
                               </div>
                               <div class="p-2 rounded-xl bg-rose-500/10 border border-rose-500/30">
-                                <div class="text-[10px] text-rose-300">IMAGEN - TOTAL</div>
-                                <div class="font-bold text-rose-200">${totalNeg.toFixed(1)}</div>
+                                <div class="text-[10px] text-rose-300">${metrics.hasNeighborhoods ? 'GENERAL NEG (-)' : 'IMAGEN - TOTAL'}</div>
+                                <div class="font-bold text-rose-200">${totalNeg.toFixed(1)}%</div>
                               </div>
                               <div class="p-2 rounded-xl bg-kryonCard border border-kryonBorder">
-                                <div class="text-[10px] text-kryonCyan">DIFERENCIAL</div>
-                                <div class="font-bold ${netDiff >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${netDiff >= 0 ? '+' : ''}${netDiff.toFixed(1)}</div>
+                                <div class="text-[10px] text-kryonCyan">DIFERENCIAL GENERAL</div>
+                                <div class="font-bold ${netDiff >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${netDiff >= 0 ? '+' : ''}${netDiff.toFixed(1)}%</div>
                               </div>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-3 border-t border-kryonBorder/70 items-center">
                               <div class="sm:col-span-5 grid grid-cols-2 gap-2 items-end">
                                 <div class="space-y-1">
-                                  <div class="text-[10px] font-mono text-lime-300 text-center">IMAGEN + (${totalPos})</div>
+                                  <div class="text-[10px] font-mono text-lime-300 text-center">IMAGEN + (${totalPos.toFixed(1)}%)</div>
                                   <div class="h-24 w-14 mx-auto rounded-xl overflow-hidden bg-kryonSurface border border-kryonBorder flex flex-col justify-end">
-                                    <div style="height:${regPosBarPct}%" class="bg-emerald-500/80 flex items-center justify-center text-[9px] font-mono text-white">${regPos > 0 ? regPos : ''}</div>
-                                    <div style="height:${posBarPct}%" class="bg-lime-500 flex items-center justify-center text-[11px] font-bold font-mono text-slate-950">${pos}</div>
+                                    <div style="height:${regPosBarPct}%" class="bg-emerald-500/80 flex items-center justify-center text-[9px] font-mono text-white">${regPos > 0 ? regPos.toFixed(1) : ''}</div>
+                                    <div style="height:${posBarPct}%" class="bg-lime-500 flex items-center justify-center text-[11px] font-bold font-mono text-slate-950">${pos.toFixed(1)}</div>
                                   </div>
-                                  <div class="text-[10px] font-mono text-kryonMuted text-center">Reg+: ${regPos}</div>
+                                  <div class="text-[10px] font-mono text-kryonMuted text-center">Reg+: ${regPos.toFixed(1)}%</div>
                                 </div>
 
                                 <div class="space-y-1">
-                                  <div class="text-[10px] font-mono text-rose-300 text-center">IMAGEN - (${totalNeg})</div>
+                                  <div class="text-[10px] font-mono text-rose-300 text-center">IMAGEN - (${totalNeg.toFixed(1)}%)</div>
                                   <div class="h-24 w-14 mx-auto rounded-xl overflow-hidden bg-kryonSurface border border-kryonBorder flex flex-col justify-end">
-                                    <div style="height:${regNegBarPct}%" class="bg-rose-800/85 flex items-center justify-center text-[9px] font-mono text-white">${regNeg > 0 ? regNeg : ''}</div>
-                                    <div style="height:${negBarPct}%" class="bg-rose-500 flex items-center justify-center text-[11px] font-bold font-mono text-white">${neg}</div>
+                                    <div style="height:${regNegBarPct}%" class="bg-rose-800/85 flex items-center justify-center text-[9px] font-mono text-white">${regNeg > 0 ? regNeg.toFixed(1) : ''}</div>
+                                    <div style="height:${negBarPct}%" class="bg-rose-500 flex items-center justify-center text-[11px] font-bold font-mono text-white">${neg.toFixed(1)}</div>
                                   </div>
-                                  <div class="text-[10px] font-mono text-kryonMuted text-center">Reg-: ${regNeg}</div>
+                                  <div class="text-[10px] font-mono text-kryonMuted text-center">Reg-: ${regNeg.toFixed(1)}%</div>
                                 </div>
                               </div>
 
@@ -1143,8 +1296,11 @@
                                   <span class="text-rose-300">Neg: ${shareNegPct}%</span>
                                   <span class="text-lime-300">Pos: ${sharePosPct}%</span>
                                 </div>
-                                <div
-                                  class="w-32 h-32 rounded-full flex items-center justify-center p-4 relative border border-white/25"
+                                <button
+                                  type="button"
+                                  data-toggle-candidate-photo="${escapeHTML(c.id)}"
+                                  title="Tocá para desplegar o cerrar medición por barrios"
+                                  class="w-32 h-32 rounded-full flex items-center justify-center p-4 relative border border-white/25 focus:outline-none"
                                   style="background: conic-gradient(#84cc16 0% ${sharePosPct}%, #f43f5e ${sharePosPct}% ${Number(sharePosPct) + Number(shareNegPct)}%, #f59e0b ${Number(sharePosPct) + Number(shareNegPct)}% 100%);"
                                 >
                                   <div class="w-20 h-20 rounded-full bg-kryonBg border-2 border-white overflow-hidden flex items-center justify-center shadow-lg">
@@ -1154,12 +1310,103 @@
                                         : `<span class="text-[10px] font-mono text-kryonMuted text-center px-1">${escapeHTML(c.name)}</span>`
                                     }
                                   </div>
-                                </div>
+                                </button>
                                 <div class="text-[11px] font-mono text-kryonText">
-                                  Total medido: <span class="text-kryonCyan font-bold">${totalBase.toFixed(1)}</span>
+                                  Total medido: <span class="text-kryonCyan font-bold">${totalBase.toFixed(1)}%</span>
                                 </div>
                               </div>
                             </div>
+
+                            ${
+                              isExpanded
+                                ? `
+                              <div class="pt-4 mt-2 border-t border-kryonCyan/40 space-y-4 animate-fade-up">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                  <div>
+                                    <div class="text-xs font-bold font-mono text-kryonCyan">
+                                      DESPLIEGUE POR BARRIOS DE TIGRE · ${escapeHTML(c.name)}
+                                    </div>
+                                    <div class="text-xs text-kryonMuted">
+                                      Porcentaje General Promedio: <strong class="text-emerald-300">Positiva ${totalPos.toFixed(1)}%</strong> ·
+                                      <strong class="text-rose-300">Negativa ${totalNeg.toFixed(1)}%</strong> ·
+                                      <strong class="text-kryonCyan">Neto ${netDiff >= 0 ? '+' : ''}${netDiff.toFixed(1)}%</strong>
+                                    </div>
+                                  </div>
+
+                                  ${
+                                    metrics.hasNeighborhoods
+                                      ? `<select id="select-district-filter" class="rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-1.5 text-xs text-kryonText">
+                                          <option value="ALL" ${selectedDistrictFilter === 'ALL' ? 'selected' : ''}>Todos los barrios (${metrics.rows.length})</option>
+                                          ${metrics.rows
+                                            .map(
+                                              (r) => `<option value="${escapeHTML(r.barrio)}" ${selectedDistrictFilter === r.barrio ? 'selected' : ''}>${escapeHTML(r.barrio)}</option>`
+                                            )
+                                            .join('')}
+                                        </select>`
+                                      : ''
+                                  }
+                                </div>
+
+                                ${
+                                  metrics.hasNeighborhoods
+                                    ? `
+                                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                    ${filteredRows
+                                      .map(
+                                        (r) => `
+                                      <div class="p-3 rounded-xl bg-kryonSurface border border-kryonBorder flex items-center justify-between gap-2 text-xs">
+                                        <div>
+                                          <div class="font-bold text-kryonText">${escapeHTML(r.barrio)}</div>
+                                          <div class="text-[11px] font-mono text-kryonMuted">
+                                            Pos: <span class="text-lime-300 font-semibold">${r.pos.toFixed(1)}%</span> · Reg+: ${r.regPos.toFixed(1)}%
+                                          </div>
+                                          <div class="text-[11px] font-mono text-kryonMuted">
+                                            Neg: <span class="text-rose-300 font-semibold">${r.neg.toFixed(1)}%</span> · Reg-: ${r.regNeg.toFixed(1)}%
+                                          </div>
+                                        </div>
+                                        <div class="text-right font-mono">
+                                          <div class="text-[10px] text-kryonCyan">TOTAL +</div>
+                                          <div class="font-bold text-sm text-emerald-300">${r.imgPosTotal.toFixed(1)}%</div>
+                                          <div class="text-[10px] ${r.net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">Neto ${r.net >= 0 ? '+' : ''}${r.net.toFixed(1)}%</div>
+                                        </div>
+                                      </div>
+                                    `
+                                      )
+                                      .join('')}
+                                  </div>
+                                `
+                                    : `<div class="p-3 rounded-xl bg-kryonSurface border border-kryonBorder text-xs text-kryonMuted">
+                                        Este candidato fue cargado con medición general (${totalPos.toFixed(1)}% positiva total). Cargá o actualizá barrios abajo para desglosar.
+                                      </div>`
+                                }
+
+                                <form data-save-neighborhood-score="${escapeHTML(c.id)}" class="p-3.5 rounded-xl bg-kryonSurface border border-kryonBorder grid grid-cols-1 sm:grid-cols-6 gap-2 items-end">
+                                  <div class="sm:col-span-2">
+                                    <label class="block text-[10px] font-mono text-kryonMuted mb-1">Barrio de Tigre</label>
+                                    <select name="barrio" class="w-full rounded-lg bg-kryonBg border border-kryonBorder px-2.5 py-2 text-xs text-kryonText">
+                                      ${TIGRE_NEIGHBORHOODS.map((b) => `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`).join('')}
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label class="block text-[10px] font-mono text-kryonMuted mb-1">Pos %</label>
+                                    <input type="number" step="0.1" name="pos" required placeholder="3.2" class="w-full rounded-lg bg-kryonBg border border-kryonBorder px-2 py-2 text-xs text-kryonText" />
+                                  </div>
+                                  <div>
+                                    <label class="block text-[10px] font-mono text-kryonMuted mb-1">Reg+ %</label>
+                                    <input type="number" step="0.1" name="regPos" placeholder="1.0" class="w-full rounded-lg bg-kryonBg border border-kryonBorder px-2 py-2 text-xs text-kryonText" />
+                                  </div>
+                                  <div>
+                                    <label class="block text-[10px] font-mono text-kryonMuted mb-1">Neg %</label>
+                                    <input type="number" step="0.1" name="neg" placeholder="2.0" class="w-full rounded-lg bg-kryonBg border border-kryonBorder px-2 py-2 text-xs text-kryonText" />
+                                  </div>
+                                  <button type="submit" class="rounded-lg bg-kryonCyan text-slate-950 font-bold text-xs py-2 px-3">
+                                    Actualizar barrio
+                                  </button>
+                                </form>
+                              </div>
+                            `
+                                : ''
+                            }
                           </div>
                         `;
                       })
@@ -1437,8 +1684,17 @@
         state.activeNav = 'public_management';
         const tigre = state.publicClients.find((c) => c.id === 'tigre');
         if (tigre) {
-          if (lower.includes('medición') || lower.includes('medicion') || lower.includes('imagen')) {
+          if (lower.includes('medición') || lower.includes('medicion') || lower.includes('imagen') || lower.includes('barrio')) {
             tigre.activeSection = 'image_measurement';
+            tigre.imageMeasurement = tigre.imageMeasurement || { candidates: [] };
+            tigre.imageMeasurement.candidates = tigre.imageMeasurement.candidates || [];
+            let demoCand = tigre.imageMeasurement.candidates.find((c) => c.id === 'CAND-DEMO-TIGRE-01');
+            if (!demoCand) {
+              demoCand = buildTigreDemoCandidate();
+              tigre.imageMeasurement.candidates.unshift(demoCand);
+            }
+            expandedCandidateId = demoCand.id;
+            selectedDistrictFilter = 'ALL';
           } else if (lower.includes('planificación') || lower.includes('planificacion') || lower.includes('agenda') || lower.includes('whatsapp')) {
             tigre.activeSection = 'planning';
           } else {
@@ -1477,7 +1733,6 @@
         const validUser =
           u === String(state.auth.username || 'admin').toLowerCase() ||
           u === String(state.auth.email || '').toLowerCase();
-
         if (validUser && p === String(state.auth.password || 'Perro 2026')) {
           state.auth.isAuthenticated = true;
           state.systemReady = false;
@@ -1550,25 +1805,6 @@
 
       document.getElementById('btn-confirm-ready')?.addEventListener('click', triggerSystemReadyConfirmation);
       document.getElementById('btn-speak-welcome')?.addEventListener('click', speakWelcomeDiego);
-
-      document.getElementById('btn-copy-source')?.addEventListener('click', () => {
-        try {
-          const fullSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-          const tempArea = document.createElement('textarea');
-          tempArea.value = fullSource;
-          tempArea.setAttribute('readonly', '');
-          tempArea.style.position = 'fixed';
-          tempArea.style.opacity = '0';
-          document.body.appendChild(tempArea);
-          tempArea.select();
-          document.execCommand('copy');
-          document.body.removeChild(tempArea);
-          showToast('Código completo copiado al portapapeles.', 'success');
-        } catch (err) {
-          console.error('Error al copiar el código:', err);
-          showToast('No se pudo copiar automáticamente.', 'error');
-        }
-      });
 
       document.getElementById('btn-logout')?.addEventListener('click', () => {
         state.auth.isAuthenticated = false;
@@ -1775,6 +2011,7 @@
           format: ext,
           size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
           date: new Date().toISOString().slice(0, 10),
+          notes: 'Importado en Módulos de trabajo',
         });
         saveState(state);
         showToast(`"${file.name}" importado en ${client.name}.`, 'success');
@@ -1845,12 +2082,62 @@
         });
       });
 
-      document.querySelectorAll('[data-delete-client-doc]').forEach((btn) => {
+      document.getElementById('btn-load-tigre-demo')?.addEventListener('click', () => {
+        const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
+        if (!client) return;
+        client.imageMeasurement = client.imageMeasurement || { candidates: [] };
+        client.imageMeasurement.candidates = client.imageMeasurement.candidates || [];
+        const demoCand = buildTigreDemoCandidate();
+        if (!client.imageMeasurement.candidates.some((c) => c.id === demoCand.id)) {
+          client.imageMeasurement.candidates.unshift(demoCand);
+        }
+        expandedCandidateId = demoCand.id;
+        selectedDistrictFilter = 'ALL';
+        saveState(state);
+        showToast('Demo de barrios de Tigre cargado. Tocá la foto del candidato para desplegar.', 'success');
+        render();
+      });
+
+      document.querySelectorAll('[data-toggle-candidate-photo]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          const cid = btn.getAttribute('data-toggle-candidate-photo');
+          expandedCandidateId = expandedCandidateId === cid ? null : cid;
+          selectedDistrictFilter = 'ALL';
+          render();
+        });
+      });
+
+      document.getElementById('select-district-filter')?.addEventListener('change', (e) => {
+        selectedDistrictFilter = e.target.value;
+        render();
+      });
+
+      document.querySelectorAll('[data-save-neighborhood-score]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const cid = form.getAttribute('data-save-neighborhood-score');
           const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-          if (!client) return;
-          client.documents = (client.documents || []).filter((d) => d.id !== btn.getAttribute('data-delete-client-doc'));
+          const cand = client?.imageMeasurement?.candidates?.find((c) => c.id === cid);
+          if (!cand) return;
+
+          const fd = new FormData(form);
+          const barrio = String(fd.get('barrio') || 'Tigre Centro');
+          const pos = Number(fd.get('pos') || 0);
+          const regPos = Number(fd.get('regPos') || 0);
+          const neg = Number(fd.get('neg') || 0);
+          const regNeg = Number(cand.neighborhoods?.[barrio]?.regNeg || 0);
+
+          cand.neighborhoods = cand.neighborhoods || {};
+          cand.neighborhoods[barrio] = { pos, regPos, neg, regNeg };
+
+          const metrics = computeCandidateGeneralMetrics(cand);
+          cand.pos = Number(metrics.generalPos.toFixed(2));
+          cand.regPos = Number(metrics.generalRegPos.toFixed(2));
+          cand.neg = Number(metrics.generalNeg.toFixed(2));
+          cand.regNeg = Number(metrics.generalRegNeg.toFixed(2));
+
           saveState(state);
+          showToast(`Barrio "${barrio}" actualizado y porcentaje general recalculado.`, 'success');
           render();
         });
       });
@@ -1896,8 +2183,10 @@
         btn.addEventListener('click', () => {
           const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
           if (!client) return;
+          const delId = btn.getAttribute('data-delete-candidate');
+          if (expandedCandidateId === delId) expandedCandidateId = null;
           client.imageMeasurement.candidates = (client.imageMeasurement.candidates || []).filter(
-            (c) => c.id !== btn.getAttribute('data-delete-candidate')
+            (c) => c.id !== delId
           );
           saveState(state);
           render();
@@ -2084,6 +2373,7 @@
   </script>
 </body>
 </html>
+
        
            
 
