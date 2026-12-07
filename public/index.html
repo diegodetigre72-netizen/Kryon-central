@@ -5,10 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kryon Open Server · Comando Central</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Tipografías -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -103,15 +101,18 @@
   </style>
 </head>
 <body class="bg-kryonBg text-kryonText antialiased selection:bg-kryonCyan selection:text-slate-950">
-  <div id="app" class="min-h-screen flex flex-col"></div>
+  <div id="app" class="min-h-screen flex flex-col">
+    <div class="m-auto text-center p-6 space-y-2">
+      <div class="text-xs font-mono text-kryonCyan">KRYON OPEN SERVER</div>
+      <div class="text-sm text-kryonMuted">Cargando interfaz...</div>
+    </div>
+  </div>
 
-  <!-- Toast flotante -->
   <div
     id="toast-container"
     class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"
   ></div>
 
-  <!-- Modal -->
   <div
     id="modal-backdrop"
     class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4"
@@ -123,21 +124,39 @@
   </div>
 
   <script>
-    /**
-     * =========================================================================
-     * KRYON OPEN SERVER · COMANDO CENTRAL + AGENTE IA + GESTIÓN PÚBLICA
-     * =========================================================================
-     */
-    const STORAGE_KEY = 'kryon_openserver_diego_v2';
+    window.addEventListener('error', (event) => {
+      const root = document.getElementById('app');
+      if (root) {
+        root.innerHTML = `
+          <div class="m-auto max-w-xl w-full p-6">
+            <div class="bg-kryonSurface border border-rose-500/50 rounded-2xl p-5 space-y-2">
+              <div class="text-xs font-mono uppercase text-rose-400">Error de ejecución detectado</div>
+              <div class="text-sm font-bold text-kryonText">${String(event.message || 'Error inesperado').replace(/</g, '&lt;')}</div>
+              <div class="text-xs font-mono text-kryonMuted">Línea: ${event.lineno || '?'} · Columna: ${event.colno || '?'}</div>
+            </div>
+          </div>
+        `;
+      }
+    });
 
-    const escapeHTML = (str) => {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    const STORAGE_KEY = 'kryon_openserver_diego_v5';
+
+    const ALL_SECTIONS = [
+      { key: 'command_center', label: 'Comando Central' },
+      { key: 'candidates_measurement', label: 'Medición Candidatos (Equipo)' },
+      { key: 'public_management', label: 'Gestión Pública' },
+      { key: 'documents_vault', label: 'Documentos (Importar / Exportar)' },
+      { key: 'roles_access', label: 'Roles y Visibilidad de Usuarios' },
+      { key: 'app_apk_studio', label: 'Estudio App / APK y Emisión' },
+      { key: 'dev_architecture', label: 'Cap Dev · Agente IA' },
+      { key: 'investigations', label: 'Investigaciones' },
+    ];
+
+    const ROLE_PRESETS = {
+      Administrador: ALL_SECTIONS.map((s) => s.key),
+      Coordinador: ['command_center', 'candidates_measurement', 'public_management', 'documents_vault', 'investigations'],
+      Analista: ['candidates_measurement', 'public_management', 'documents_vault', 'investigations'],
+      'Equipo de Campo': ['command_center', 'candidates_measurement', 'documents_vault'],
     };
 
     const TIGRE_NEIGHBORHOODS = [
@@ -155,170 +174,22 @@
       'Islas del Delta de Tigre',
     ];
 
-    function createPublicClientWorkspace(id, name, isTigre = false) {
-      return {
-        id,
-        name,
-        activeSection: 'work_modules',
-        documents: isTigre
-          ? [
-              {
-                id: 'DOC-TIG-01',
-                name: 'Carpeta_Base_Tigre_Gestion_Publica.txt',
-                format: 'TXT / DOC',
-                size: '4 KB',
-                date: new Date().toISOString().slice(0, 10),
-                notes: 'Espacio listo para importar y exportar PDF, Word, Excel e imágenes.',
-              },
-            ]
-          : [],
-        imageMeasurement: {
-          district: name,
-          roleTarget: 'Candidato a Intendente',
-          candidates: [],
-        },
-        planning: {
-          month: new Date().toISOString().slice(0, 7),
-          teamMembers: [
-            { id: 'TM-1', name: 'Coordinación Operativa', whatsapp: '', email: '' },
-            { id: 'TM-2', name: 'Análisis y Datos', whatsapp: '', email: '' },
-          ],
-          orders: [],
-        },
-        customTools: [],
-      };
-    }
+    const escapeHTML = (str) => {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    };
 
-    function createInitialState() {
-      return {
-        auth: {
-          isAuthenticated: false,
-          userName: 'Diego',
-          username: 'admin',
-          email: 'diego@kryon.ar',
-          password: 'Perro 2026',
-          resetNotice: '',
-        },
-        branding: {
-          customLogoDataUrl: null,
-          logoPulseClicks: 0,
-        },
-        systemReady: false,
-        systemStatusText: 'INICIALIZANDO NÚCLEO KRYON...',
-        activeNav: 'command_center',
-        activePublicClientId: 'tigre',
-        publicClients: [
-          createPublicClientWorkspace('tigre', 'TIGRE', true),
-          createPublicClientWorkspace('suncho-corral', 'Suncho Corral', false),
-          createPublicClientWorkspace('garza', 'Garza', false),
-          createPublicClientWorkspace('lugones', 'Lugones', false),
-        ],
-        customModules: [
-          {
-            id: 'mod-kpi-operativo',
-            name: 'Tablero KPI & Fórmulas',
-            description: 'Modelo de tablero de control con fórmulas automáticas y seguimiento de indicadores.',
-            fields: ['Indicador / KPI', 'Meta', 'Valor Actual', 'Fórmula / Observación'],
-            records: [
-              {
-                id: 'KPI-01',
-                values: {
-                  'Indicador / KPI': 'Avance de Gestión Pública',
-                  Meta: '100',
-                  'Valor Actual': '0',
-                  'Fórmula / Observación': 'Cumplimiento (%) = (Actual / Meta) * 100',
-                },
-              },
-            ],
-          },
-        ],
-        researchPages: [
-          {
-            id: 'WEB-01',
-            title: 'Municipalidad de Tigre (Sitio Oficial)',
-            url: 'https://www.tigre.gob.ar/',
-            category: 'Gestión Pública · Tigre',
-            notes: 'Consulta de ordenanzas, áreas y novedades locales.',
-          },
-          {
-            id: 'WEB-02',
-            title: 'Boletín Oficial de la República Argentina',
-            url: 'https://www.boletinoficial.gob.ar/',
-            category: 'Normativa y Marco Legal',
-            notes: 'Revisión de resoluciones y normativas vigentes.',
-          },
-        ],
-        aiAgent: {
-          providerName: 'Kryon Free Reasoning Engine (Open Web + Local)',
-          messages: [
-            {
-              role: 'assistant',
-              text: 'Bienvenido Diego. Soy tu Agente IA único de Kryon Open Server. Puedo crear módulos completos, calcular fórmulas y KPIs, leer imágenes o capturas que subas para ubicar en qué sección trabajar, incorporar información de referencia y gestionar Gestión Pública (TIGRE, Suncho Corral, Garza, Lugones y nuevos clientes) o Investigaciones.',
-              imageDataUrl: null,
-              sectionTag: 'Comando Central',
-            },
-          ],
-        },
-      };
+    function formatBytes(bytes = 0) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const fallback = createInitialState();
-        if (!raw) {
-          saveState(fallback);
-          return fallback;
-        }
-        const parsed = JSON.parse(raw);
-        return {
-          ...fallback,
-          ...parsed,
-          auth: {
-            ...fallback.auth,
-            ...(parsed.auth || {}),
-            isAuthenticated: false,
-          },
-          branding: { ...fallback.branding, ...(parsed.branding || {}) },
-          publicClients:
-            Array.isArray(parsed.publicClients) && parsed.publicClients.length
-              ? parsed.publicClients
-              : fallback.publicClients,
-          customModules: Array.isArray(parsed.customModules) ? parsed.customModules : fallback.customModules,
-          researchPages: Array.isArray(parsed.researchPages) ? parsed.researchPages : fallback.researchPages,
-          aiAgent: {
-            ...fallback.aiAgent,
-            ...(parsed.aiAgent || {}),
-            messages:
-              Array.isArray(parsed.aiAgent?.messages) && parsed.aiAgent.messages.length
-                ? parsed.aiAgent.messages
-                : fallback.aiAgent.messages,
-          },
-        };
-      } catch (err) {
-        console.error('Error al cargar estado de Kryon:', err);
-        return createInitialState();
-      }
-    }
-
-    function saveState(next) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch (err) {
-        console.error('Error al guardar en localStorage:', err);
-      }
-    }
-
-    let state = loadState();
-    let authScreenMode = 'login';
-    let mobileMenuOpen = false;
-    let aiDraft = '';
-    let aiPendingImage = null;
-    let aiSectionHint = 'auto';
-    let pendingCandidatePhoto = null;
-    let bootTimer = null;
-    let expandedCandidateId = null;
-    let selectedDistrictFilter = 'ALL';
 
     function buildTigreDemoCandidate() {
       const neighborhoods = {
@@ -347,7 +218,6 @@
         id: 'CAND-DEMO-TIGRE-01',
         name: 'Demo Candidato · Tigre',
         party: 'Espacio Territorial Tigre (Demo)',
-        photoDataUrl: null,
         pos: avgPos,
         regPos: avgRegPos,
         neg: avgNeg,
@@ -355,6 +225,273 @@
         isDemo: true,
         neighborhoods,
       };
+    }
+
+    function createPublicClientWorkspace(id, name, isTigre = false) {
+      return {
+        id,
+        name,
+        documents: isTigre
+          ? [
+              {
+                id: 'DOC-TIG-01',
+                name: 'Carpeta_Base_Tigre_Gestion_Publica.txt',
+                mimeType: 'text/plain;charset=utf-8',
+                sizeLabel: '1 KB',
+                date: new Date().toISOString().slice(0, 10),
+                notes: 'Documento base listo para descargar o subir cualquier archivo.',
+                dataUrl:
+                  'data:text/plain;charset=utf-8,' +
+                  encodeURIComponent('Carpeta Base - Gestión Pública Tigre\nGenerado desde Kryon Open Server.'),
+              },
+            ]
+          : [],
+        imageMeasurement: {
+          district: name,
+          roleTarget: 'Candidato a Intendente',
+          candidates: isTigre ? [buildTigreDemoCandidate()] : [],
+        },
+      };
+    }
+
+    function createInitialState() {
+      return {
+        auth: {
+          isAuthenticated: false,
+          activeUserId: 'usr-diego',
+          userName: 'Diego',
+          username: 'admin',
+          email: 'diego@kryon.ar',
+          password: 'Perro 2026',
+          resetNotice: '',
+        },
+        users: [
+          {
+            id: 'usr-diego',
+            name: 'Diego',
+            username: 'admin',
+            email: 'diego@kryon.ar',
+            role: 'Administrador',
+            allowedSections: ALL_SECTIONS.map((s) => s.key),
+          },
+          {
+            id: 'usr-campo',
+            name: 'Equipo Campo Tigre',
+            username: 'campo',
+            email: 'campo@kryon.ar',
+            role: 'Equipo de Campo',
+            allowedSections: ['command_center', 'candidates_measurement', 'documents_vault'],
+          },
+        ],
+        branding: {
+          customLogoDataUrl: null,
+          logoPulseClicks: 0,
+        },
+        systemReady: false,
+        activeNav: 'command_center',
+        activePublicClientId: 'tigre',
+        publicClients: [
+          createPublicClientWorkspace('tigre', 'TIGRE', true),
+          createPublicClientWorkspace('suncho-corral', 'Suncho Corral', false),
+          createPublicClientWorkspace('garza', 'Garza', false),
+          createPublicClientWorkspace('lugones', 'Lugones', false),
+        ],
+        globalDocuments: [],
+        customModules: [
+          {
+            id: 'mod-kpi-operativo',
+            name: 'Tablero KPI & Fórmulas',
+            description: 'Modelo de tablero de control con fórmulas automáticas y seguimiento de indicadores.',
+          },
+        ],
+        researchPages: [
+          {
+            id: 'WEB-01',
+            title: 'Municipalidad de Tigre (Sitio Oficial)',
+            url: 'https://www.tigre.gob.ar/',
+            category: 'Gestión Pública · Tigre',
+            notes: 'Consulta de ordenanzas, áreas y novedades locales.',
+          },
+          {
+            id: 'WEB-02',
+            title: 'Boletín Oficial de la República Argentina',
+            url: 'https://www.boletinoficial.gob.ar/',
+            category: 'Normativa y Marco Legal',
+            notes: 'Revisión de resoluciones y normativas vigentes.',
+          },
+        ],
+        appBuilder: {
+          appName: 'Kryon Equipo Campo',
+          packageName: 'ar.kryon.equipo.campo',
+          version: '1.0.0',
+          targetUrl: 'https://kryon-central.onrender.com/',
+          teamRole: 'Equipo de Campo',
+          iconDataUrl: null,
+          enabledSections: ['command_center', 'candidates_measurement', 'documents_vault'],
+          notes: 'App configurada para medición de candidatos, consulta de documentos y avisos centrales.',
+          builds: [
+            {
+              id: 'APK-01',
+              name: 'Kryon Equipo Campo v1.0.0',
+              packageName: 'ar.kryon.equipo.campo',
+              version: '1.0.0',
+              teamRole: 'Equipo de Campo',
+              format: 'APK / PWA Bundle',
+              iconDataUrl: null,
+              enabledSections: ['command_center', 'candidates_measurement', 'documents_vault'],
+              createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+              notes: 'Compilación inicial habilitada para el equipo.',
+            },
+          ],
+        },
+        centralEmissions: [
+          {
+            id: 'EMI-01',
+            title: 'Sincronización de Medición de Candidatos · Tigre',
+            channel: 'Equipo Territorial + App APK',
+            priority: 'Alta',
+            message: 'Verificar carga barrial de imagen positiva/negativa y descargar documentación actualizada.',
+            timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          },
+        ],
+        aiAgent: {
+          messages: [
+            {
+              role: 'assistant',
+              text: 'Bienvenido Diego. Ya podés subir y descargar cualquier documento alojado, configurar roles y secciones visibles por usuario, y editar/emitir la App o APK con su imagen, nombre y secciones.',
+            },
+          ],
+        },
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const fallback = createInitialState();
+        if (!raw) {
+          saveState(fallback);
+          return fallback;
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          ...fallback,
+          ...parsed,
+          auth: {
+            ...fallback.auth,
+            ...(parsed.auth || {}),
+            isAuthenticated: false,
+          },
+          users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : fallback.users,
+          branding: { ...fallback.branding, ...(parsed.branding || {}) },
+          publicClients:
+            Array.isArray(parsed.publicClients) && parsed.publicClients.length
+              ? parsed.publicClients
+              : fallback.publicClients,
+          globalDocuments: Array.isArray(parsed.globalDocuments) ? parsed.globalDocuments : fallback.globalDocuments,
+          customModules: Array.isArray(parsed.customModules) ? parsed.customModules : fallback.customModules,
+          researchPages: Array.isArray(parsed.researchPages) ? parsed.researchPages : fallback.researchPages,
+          appBuilder: {
+            ...fallback.appBuilder,
+            ...(parsed.appBuilder || {}),
+            enabledSections: Array.isArray(parsed.appBuilder?.enabledSections)
+              ? parsed.appBuilder.enabledSections
+              : fallback.appBuilder.enabledSections,
+            builds: Array.isArray(parsed.appBuilder?.builds) ? parsed.appBuilder.builds : fallback.appBuilder.builds,
+          },
+          centralEmissions: Array.isArray(parsed.centralEmissions)
+            ? parsed.centralEmissions
+            : fallback.centralEmissions,
+          aiAgent: {
+            ...fallback.aiAgent,
+            ...(parsed.aiAgent || {}),
+            messages:
+              Array.isArray(parsed.aiAgent?.messages) && parsed.aiAgent.messages.length
+                ? parsed.aiAgent.messages
+                : fallback.aiAgent.messages,
+          },
+        };
+      } catch (err) {
+        console.error('Error al cargar estado de Kryon:', err);
+        return createInitialState();
+      }
+    }
+
+    function saveState(next) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch (err) {
+        console.error('Error al guardar en localStorage:', err);
+        showToast('Aviso: el archivo supera el límite de almacenamiento local.', 'warning');
+      }
+    }
+
+    let state = loadState();
+    let authScreenMode = 'login';
+    let mobileMenuOpen = false;
+    let bootTimer = null;
+    let editingBuildId = null;
+    let draftAppIconDataUrl = null;
+
+    function getCurrentUser() {
+      return state.users.find((u) => u.id === state.auth.activeUserId) || state.users[0];
+    }
+
+    function canAccessSection(sectionKey) {
+      const user = getCurrentUser();
+      if (!user) return true;
+      if (user.role === 'Administrador') return true;
+      return Array.isArray(user.allowedSections) && user.allowedSections.includes(sectionKey);
+    }
+
+    function getAllDocuments() {
+      const list = [];
+      (state.globalDocuments || []).forEach((doc) => {
+        list.push({ ...doc, scopeLabel: 'General / Sistema', clientId: null });
+      });
+      (state.publicClients || []).forEach((pc) => {
+        (pc.documents || []).forEach((doc) => {
+          list.push({ ...doc, scopeLabel: `Gestión Pública · ${pc.name}`, clientId: pc.id });
+        });
+      });
+      return list;
+    }
+
+    function triggerDownloadDocument(doc) {
+      if (!doc) return;
+      if (doc.dataUrl) {
+        const a = document.createElement('a');
+        a.href = doc.dataUrl;
+        a.download = doc.name || 'documento';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Descargando "${doc.name}"...`, 'success');
+        return;
+      }
+      const fallbackContent = `Documento: ${doc.name}\nOrigen: ${doc.scopeLabel || 'Kryon'}\nNotas: ${doc.notes || ''}`;
+      const blob = new Blob([fallbackContent], { type: doc.mimeType || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = doc.name || 'documento.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Descargando "${doc.name}"...`, 'success');
+    }
+
+    function downloadJsonFile(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     }
 
     function computeCandidateGeneralMetrics(c) {
@@ -382,17 +519,7 @@
         const generalImgNeg = generalNeg + generalRegNeg;
         const generalNet = generalImgPos - generalImgNeg;
 
-        return {
-          hasNeighborhoods: true,
-          rows,
-          generalPos,
-          generalRegPos,
-          generalNeg,
-          generalRegNeg,
-          generalImgPos,
-          generalImgNeg,
-          generalNet,
-        };
+        return { hasNeighborhoods: true, rows, generalPos, generalRegPos, generalNeg, generalRegNeg, generalImgPos, generalImgNeg, generalNet };
       }
 
       const pos = Number(c.pos || 0);
@@ -435,28 +562,6 @@
       }, 3600);
     }
 
-    function openModal(html) {
-      const b = document.getElementById('modal-backdrop');
-      const p = document.getElementById('modal-panel');
-      if (!b || !p) return;
-      p.innerHTML = html;
-      b.classList.remove('hidden');
-      b.classList.add('flex');
-    }
-
-    function closeModal() {
-      const b = document.getElementById('modal-backdrop');
-      const p = document.getElementById('modal-panel');
-      if (!b || !p) return;
-      p.innerHTML = '';
-      b.classList.add('hidden');
-      b.classList.remove('flex');
-    }
-
-    document.addEventListener('click', (e) => {
-      if (e.target === document.getElementById('modal-backdrop')) closeModal();
-    });
-
     function renderKryonLogo(size = 'md', interactive = false) {
       const dim = size === 'sm' ? 'w-11 h-11' : size === 'lg' ? 'w-32 h-32' : 'w-16 h-16';
       const customImg = state.branding?.customLogoDataUrl;
@@ -465,7 +570,7 @@
         return `
           <div class="${dim} kryon-interactive-logo rounded-2xl bg-kryonSurface border border-kryonCyan/60 p-1.5 flex items-center justify-center relative overflow-hidden ${
           interactive ? 'cursor-pointer select-none shadow-lg shadow-kryonCyan/20' : ''
-        }" ${interactive ? 'data-logo-interact="true" title="Tocá o mové el cursor sobre el logo Kryon"' : ''}>
+        }" ${interactive ? 'data-logo-interact="true" title="Tocá para interactuar con el núcleo Kryon"' : ''}>
             <img src="${customImg}" alt="Logo Kryon" class="w-full h-full object-contain rounded-xl ${!state.systemReady && interactive ? 'kryon-core-booting' : ''}" />
           </div>
         `;
@@ -502,65 +607,9 @@
       `;
     }
 
-    function speakWelcomeDiego() {
-      try {
-        if (!('speechSynthesis' in window)) return;
-        const targetName = String(state.auth?.userName || 'Diego').trim() || 'Diego';
-        const phrase = `Bienvenido ${targetName}`;
-
-        const runSpeak = () => {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(phrase);
-          utter.lang = 'es-AR';
-          utter.pitch = 1.28;
-          utter.rate = 0.96;
-
-          const voices = window.speechSynthesis.getVoices() || [];
-          const femaleEsVoice =
-            voices.find(
-              (v) =>
-                /es(-|_)?(ar|mx|es|us|419)?/i.test(v.lang) &&
-                /(female|mujer|femenina|paulina|luciana|camila|sofia|sofía|helena|mia|mía|sabina|catalina|isabela|google español)/i.test(
-                  v.name
-                )
-            ) ||
-            voices.find((v) => /es(-|_)?/i.test(v.lang)) ||
-            voices.find((v) => /female/i.test(v.name));
-
-          if (femaleEsVoice) {
-            utter.voice = femaleEsVoice;
-            utter.lang = femaleEsVoice.lang;
-          }
-          window.speechSynthesis.speak(utter);
-        };
-
-        const existingVoices = window.speechSynthesis.getVoices() || [];
-        if (existingVoices.length > 0) {
-          runSpeak();
-        } else {
-          window.speechSynthesis.onvoiceschanged = () => {
-            window.speechSynthesis.onvoiceschanged = null;
-            runSpeak();
-          };
-          setTimeout(runSpeak, 180);
-        }
-      } catch (err) {
-        console.warn('No se pudo reproducir la voz de bienvenida:', err);
-      }
-    }
-
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.getVoices();
-      window.speechSynthesis.onvoiceschanged = () => {
-        window.speechSynthesis.getVoices();
-      };
-    }
-
     function triggerSystemReadyConfirmation() {
       state.systemReady = true;
-      state.systemStatusText = 'SISTEMA CONFIRMADO · LISTO PARA TRABAJAR';
       saveState(state);
-      speakWelcomeDiego();
       showToast('Sistema Kryon confirmado: LISTO PARA TRABAJAR.', 'success');
       render();
     }
@@ -570,12 +619,12 @@
         clearTimeout(bootTimer);
         bootTimer = null;
       }
-      if (state.auth.isAuthenticated && state.activeNav === 'command_center' && !state.systemReady) {
+      if (state.auth.isAuthenticated && !state.systemReady) {
         bootTimer = setTimeout(() => {
           if (state.auth.isAuthenticated && !state.systemReady) {
             triggerSystemReadyConfirmation();
           }
-        }, 2200);
+        }, 1200);
       }
     }
 
@@ -674,197 +723,17 @@
       `;
     }
 
-    function render() {
-      const root = document.getElementById('app');
-      if (!root) return;
-
-      if (!state.auth.isAuthenticated) {
-        root.innerHTML = renderAuthScreen();
-        attachAuthEvents();
-        return;
-      }
-
-      root.innerHTML = `
-        <header class="h-16 bg-kryonSurface border-b border-kryonBorder px-4 flex items-center justify-between gap-3 sticky top-0 z-30">
-          <div class="flex items-center gap-3 min-w-0">
-            <button type="button" id="btn-mobile-menu" class="lg:hidden px-2.5 py-2 rounded-xl bg-kryonCard border border-kryonBorder text-xs font-bold">☰</button>
-            ${renderKryonLogo('sm', true)}
-            <div class="min-w-0">
-              <div class="font-display font-bold text-sm text-kryonText truncate">KRYON OPEN SERVER</div>
-              <div class="text-[11px] font-mono text-kryonCyan truncate">
-                ${state.systemReady ? '● LISTO PARA TRABAJAR' : '◌ INICIALIZANDO...'} · ${escapeHTML(state.auth.email)}
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-xs font-medium text-kryonText">
-              Logo
-              <input type="file" id="input-custom-logo" accept="image/*" class="hidden" />
-            </label>
-            <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 hover:bg-rose-500/25 text-xs font-semibold">
-              Salir
-            </button>
-          </div>
-        </header>
-
-        <div class="flex-1 flex flex-col lg:flex-row min-h-0">
-          <aside class="${mobileMenuOpen ? 'block' : 'hidden'} lg:block w-full lg:w-64 bg-kryonSurface border-b lg:border-b-0 lg:border-r border-kryonBorder p-4 space-y-5 shrink-0">
-            <div class="space-y-1">
-              <div class="px-2 text-[10px] font-mono uppercase tracking-wider text-kryonMuted">Panel de Control</div>
-              ${renderNavButton('command_center', 'Comando Central')}
-              ${renderNavButton('dev_architecture', 'Cap Dev · Arquitectura')}
-              ${renderNavButton('public_management', 'Gestión Pública')}
-              ${renderNavButton('investigations', 'Investigaciones')}
-            </div>
-
-            <div class="space-y-1.5 pt-3 border-t border-kryonBorder">
-              <div class="px-2 text-[10px] font-mono uppercase tracking-wider text-kryonMuted">Clientes Gestión Pública</div>
-              ${state.publicClients
-                .map(
-                  (pc) => `
-                <div class="flex items-center gap-1">
-                  <button
-                    type="button"
-                    data-open-public-client="${escapeHTML(pc.id)}"
-                    class="flex-1 text-left px-3 py-2 rounded-xl text-xs font-semibold transition truncate ${
-                      state.activeNav === 'public_management' && state.activePublicClientId === pc.id
-                        ? 'bg-kryonCyan text-slate-950'
-                        : 'bg-kryonBg/70 text-kryonText hover:bg-kryonCard border border-kryonBorder/60'
-                    }"
-                  >
-                    ${escapeHTML(pc.name)}
-                  </button>
-                  <button
-                    type="button"
-                    data-delete-public-client="${escapeHTML(pc.id)}"
-                    title="Eliminar cliente"
-                    class="px-2 py-2 rounded-xl text-xs text-rose-300 hover:bg-rose-500/20"
-                  >✕</button>
-                </div>
-              `
-                )
-                .join('')}
-            </div>
-
-            ${
-              state.customModules.length
-                ? `
-              <div class="space-y-1 pt-3 border-t border-kryonBorder">
-                <div class="px-2 text-[10px] font-mono uppercase tracking-wider text-kryonMuted">Módulos Creados</div>
-                ${state.customModules
-                  .map(
-                    (cm) => `
-                  <div class="flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg bg-kryonBg/60 border border-kryonBorder/50 text-xs">
-                    <span class="truncate text-kryonText">${escapeHTML(cm.name)}</span>
-                    <button type="button" data-delete-custom-module="${escapeHTML(cm.id)}" class="text-rose-300 hover:text-rose-200 px-1">✕</button>
-                  </div>
-                `
-                  )
-                  .join('')}
-              </div>
-            `
-                : ''
-            }
-          </aside>
-
-          <main class="flex-1 p-4 sm:p-6 overflow-y-auto min-w-0">
-            ${renderMainWorkspace()}
-          </main>
-
-          <aside class="w-full lg:w-96 bg-kryonSurface border-t lg:border-t-0 lg:border-l border-kryonBorder flex flex-col shrink-0">
-            <div class="p-4 border-b border-kryonBorder flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-bold text-kryonCyan flex items-center gap-1.5">
-                  <span>✦</span>
-                  <span>Agente IA Único · Kryon</span>
-                </div>
-                <div class="text-[10px] font-mono text-kryonMuted truncate">${escapeHTML(state.aiAgent.providerName)}</div>
-              </div>
-              <button type="button" id="btn-clear-ai-chat" class="px-2.5 py-1 rounded-lg bg-kryonCard border border-kryonBorder text-[11px] text-kryonMuted hover:text-kryonText">
-                Limpiar
-              </button>
-            </div>
-
-            <div id="ai-chat-feed" class="flex-1 p-4 space-y-3 overflow-y-auto max-h-[420px] lg:max-h-[calc(100vh-280px)]">
-              ${state.aiAgent.messages
-                .map(
-                  (m) => `
-                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
-                  <div class="max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line space-y-2 ${
-                    m.role === 'user'
-                      ? 'bg-kryonCyanSoft border border-kryonCyan/50 text-kryonText'
-                      : 'bg-kryonCard border border-kryonBorder text-kryonText'
-                  }">
-                    ${m.sectionTag ? `<div class="text-[10px] font-mono text-kryonCyan">Sección: ${escapeHTML(m.sectionTag)}</div>` : ''}
-                    ${m.imageDataUrl ? `<img src="${m.imageDataUrl}" alt="Imagen subida" class="rounded-lg max-h-36 w-auto object-contain border border-kryonBorder" />` : ''}
-                    <div>${escapeHTML(m.text)}</div>
-                  </div>
-                </div>
-              `
-                )
-                .join('')}
-            </div>
-
-            <div class="p-3 border-t border-kryonBorder bg-kryonBg space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-[11px] font-semibold text-kryonCyan">
-                  🖼 Subir imagen / captura
-                  <input type="file" id="ai-image-input" accept="image/*" class="hidden" />
-                </label>
-                <select id="ai-section-select" class="rounded-lg bg-kryonCard border border-kryonBorder px-2 py-1 text-[11px] text-kryonText">
-                  <option value="auto" ${aiSectionHint === 'auto' ? 'selected' : ''}>Detectar sección</option>
-                  <option value="command_center" ${aiSectionHint === 'command_center' ? 'selected' : ''}>Comando Central</option>
-                  <option value="dev_architecture" ${aiSectionHint === 'dev_architecture' ? 'selected' : ''}>Cap Dev · Arquitectura</option>
-                  <option value="public_management" ${aiSectionHint === 'public_management' ? 'selected' : ''}>Gestión Pública</option>
-                  <option value="investigations" ${aiSectionHint === 'investigations' ? 'selected' : ''}>Investigaciones</option>
-                </select>
-              </div>
-
-              ${
-                aiPendingImage
-                  ? `
-                <div class="p-2 rounded-xl bg-kryonCard border border-kryonCyan/40 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <img src="${aiPendingImage.dataUrl}" alt="Vista previa" class="w-9 h-9 rounded object-cover border border-kryonBorder" />
-                    <span class="text-[11px] text-kryonCyan truncate">${escapeHTML(aiPendingImage.name)}</span>
-                  </div>
-                  <button type="button" id="btn-remove-ai-image" class="text-[11px] text-rose-300 px-2 py-0.5 rounded bg-rose-500/15">Quitar</button>
-                </div>
-              `
-                  : ''
-              }
-
-              <form id="form-ai-chat" class="flex gap-2">
-                <input
-                  type="text"
-                  id="ai-prompt-input"
-                  required
-                  value="${escapeHTML(aiDraft)}"
-                  placeholder="Pedí módulos, fórmulas, KPIs o pegá imagen (Ctrl+V)..."
-                  class="flex-1 rounded-xl bg-kryonCard border border-kryonBorder px-3 py-2 text-xs text-kryonText focus:outline-none focus:border-kryonCyan"
-                />
-                <button type="submit" class="px-3.5 py-2 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold shrink-0">
-                  Enviar
-                </button>
-              </form>
-            </div>
-          </aside>
-        </div>
-      `;
-
-      attachWorkspaceEvents();
-      scheduleBootConfirmationIfNeeded();
-    }
-
     function renderNavButton(navKey, label) {
+      if (!canAccessSection(navKey)) return '';
       const active = state.activeNav === navKey;
       return `
         <button
           type="button"
-          data-nav="${escapeHTML(navKey)}"
+          data-nav="${navKey}"
           class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition ${
-            active ? 'bg-kryonCyan text-slate-950' : 'text-kryonText hover:bg-kryonCard'
+            active
+              ? 'bg-kryonCyan text-slate-950'
+              : 'text-kryonText hover:bg-kryonCard border border-transparent hover:border-kryonBorder'
           }"
         >
           ${escapeHTML(label)}
@@ -872,756 +741,627 @@
       `;
     }
 
-    function renderMainWorkspace() {
-      if (state.activeNav === 'dev_architecture') return renderDevArchitectureView();
-      if (state.activeNav === 'investigations') return renderInvestigationsView();
-      if (state.activeNav === 'public_management') return renderPublicManagementView();
-      return renderCommandCenterView();
-    }
-
     function renderCommandCenterView() {
+      const docsCount = getAllDocuments().length;
+      const candidatesCount = state.publicClients.reduce(
+        (sum, pc) => sum + (pc.imageMeasurement?.candidates?.length || 0),
+        0
+      );
+
       return `
         <div class="space-y-6 animate-fade-up">
-          <section class="bg-kryonSurface border border-kryonBorder rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
-              ${renderKryonLogo('lg', true)}
-              <div class="space-y-1.5">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono ${
-                  state.systemReady
-                    ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
-                    : 'bg-kryonCyanSoft border border-kryonCyan/40 text-kryonCyan'
-                }">
-                  <span>${state.systemReady ? '● LISTO PARA TRABAJAR' : '◌ MOVIMIENTO INTERACTIVO ACTIVO'}</span>
-                </div>
-                <h1 class="font-display font-bold text-2xl sm:text-3xl text-kryonText">
-                  Bienvenido ${escapeHTML(state.auth.userName || 'Diego')}
-                </h1>
-                <div class="pt-1">
-                  <button
-                    type="button"
-                    id="btn-speak-welcome"
-                    class="px-3 py-1 rounded-lg bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-[11px] font-mono text-kryonCyan"
-                  >
-                    🔊 Escuchar saludo (Voz femenina)
-                  </button>
-                </div>
-                <p class="text-sm text-kryonMuted max-w-xl">
-                  Tocá o pasá el cursor sobre el logo Kryon para interactuar. El sistema confirma cuando está listo para trabajar.
-                </p>
-                <div class="text-xs font-mono text-kryonMuted">
-                  Estado: <span class="text-kryonText">${escapeHTML(state.systemStatusText)}</span> · Interacciones: ${state.branding.logoPulseClicks || 0}
-                </div>
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-kryonSurface border border-kryonBorder rounded-2xl p-5">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-kryonCyan">Comando Central · Emisión y Control</div>
+              <h1 class="font-display font-bold text-xl sm:text-2xl text-kryonText mt-1">
+                Centro Operativo de Kryon Open Server
+              </h1>
+              <p class="text-xs text-kryonMuted mt-1">
+                Emití avisos al equipo, administrá documentos descargables, definí roles/visibilidad y editá la App/APK.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${
+                canAccessSection('roles_access')
+                  ? `<button type="button" data-nav="roles_access" class="px-3.5 py-2.5 rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-xs font-semibold">
+                      Roles y Visibilidad (${state.users.length})
+                    </button>`
+                  : ''
+              }
+              ${
+                canAccessSection('app_apk_studio')
+                  ? `<button type="button" data-nav="app_apk_studio" class="px-4 py-2.5 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold hover:opacity-95">
+                      Estudio App / APK
+                    </button>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-4">
+              <div class="text-xs text-kryonMuted">Documentos Alojados</div>
+              <div class="text-2xl font-display font-bold text-kryonText mt-1">${docsCount}</div>
+            </div>
+            <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-4">
+              <div class="text-xs text-kryonMuted">Candidatos en Medición</div>
+              <div class="text-2xl font-display font-bold text-kryonCyan mt-1">${candidatesCount}</div>
+            </div>
+            <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-4">
+              <div class="text-xs text-kryonMuted">Paquetes App / APK</div>
+              <div class="text-2xl font-display font-bold text-kryonText mt-1">${state.appBuilder.builds.length}</div>
+            </div>
+          </div>
+
+          <section class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-display font-bold text-base text-kryonText">Emitir desde Comando Central</h2>
+                <p class="text-xs text-kryonMuted">Despachá consignas, reportes o novedades para los equipos y la app.</p>
               </div>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-kryonCyanSoft text-kryonCyan border border-kryonCyan/30">
+                ${state.centralEmissions.length} emitidas
+              </span>
             </div>
 
-            ${
-              !state.systemReady
-                ? `<button type="button" id="btn-confirm-ready" class="px-4 py-2.5 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold shrink-0">
-                    Confirmar listo ahora
-                  </button>`
-                : `<button type="button" data-nav="public_management" class="px-4 py-2.5 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold shrink-0">
-                    Ir a Gestión Pública →
-                  </button>`
-            }
-          </section>
+            <form id="form-central-emission" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="text" name="title" required placeholder="Asunto o directiva..." class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+                <select name="channel" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText">
+                  <option value="Equipo Territorial + App APK">Equipo Territorial + App APK</option>
+                  <option value="Gestión Pública (Tigre / Municipios)">Gestión Pública (Tigre / Municipios)</option>
+                  <option value="Análisis y Medición de Candidatos">Análisis y Medición de Candidatos</option>
+                  <option value="Difusión General">Difusión General</option>
+                </select>
+              </div>
+              <textarea name="message" rows="2" required placeholder="Mensaje o información para el equipo..." class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText"></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <select name="priority" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText">
+                  <option value="Normal">Prioridad: Normal</option>
+                  <option value="Alta">Prioridad: Alta</option>
+                  <option value="Urgente">Prioridad: Urgente</option>
+                </select>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold hover:opacity-95">
+                  Emitir ahora
+                </button>
+              </div>
+            </form>
 
-          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-2">
-              <div class="text-xs font-mono text-kryonCyan">GESTIÓN PÚBLICA</div>
-              <div class="text-xl font-bold text-kryonText">${state.publicClients.length} clientes activos</div>
-              <p class="text-xs text-kryonMuted">TIGRE, Suncho Corral, Garza, Lugones y nuevos clientes con centros de trabajo propios.</p>
-              <button type="button" data-nav="public_management" class="pt-2 text-xs font-semibold text-kryonCyan hover:underline">Abrir centro →</button>
-            </div>
-
-            <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-2">
-              <div class="text-xs font-mono text-kryonCyan">CAP DEV · ARQUITECTURA</div>
-              <div class="text-xl font-bold text-kryonText">${state.customModules.length} módulo(s) diseñados</div>
-              <p class="text-xs text-kryonMuted">Diseñá módulos propios, KPIs y fórmulas o eliminá los que no necesites.</p>
-              <button type="button" data-nav="dev_architecture" class="pt-2 text-xs font-semibold text-kryonCyan hover:underline">Diseñar módulos →</button>
-            </div>
-
-            <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-2">
-              <div class="text-xs font-mono text-kryonCyan">INVESTIGACIONES</div>
-              <div class="text-xl font-bold text-kryonText">${state.researchPages.length} sitio(s) guardado(s)</div>
-              <p class="text-xs text-kryonMuted">Accedé rápidamente a las páginas web cargadas previamente para investigación.</p>
-              <button type="button" data-nav="investigations" class="pt-2 text-xs font-semibold text-kryonCyan hover:underline">Ver sitios →</button>
+            <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+              ${state.centralEmissions
+                .map(
+                  (em) => `
+                <div class="p-3 rounded-xl bg-kryonBg border border-kryonBorder/80 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-kryonText">${escapeHTML(em.title)}</span>
+                    <span class="text-[10px] font-mono text-kryonCyan">${escapeHTML(em.timestamp)}</span>
+                  </div>
+                  <div class="text-[11px] text-kryonMuted">${escapeHTML(em.channel)} · ${escapeHTML(em.priority)}</div>
+                  <p class="text-xs text-kryonText/90">${escapeHTML(em.message)}</p>
+                </div>
+              `
+                )
+                .join('')}
             </div>
           </section>
         </div>
       `;
     }
 
-    function renderDevArchitectureView() {
+    function renderDocumentsVaultView() {
+      const docs = getAllDocuments();
+
       return `
         <div class="space-y-6 animate-fade-up">
-          <div>
-            <h1 class="font-display font-bold text-2xl text-kryonText">Cap Dev · Arquitectura</h1>
-            <p class="text-sm text-kryonMuted">Diseñá módulos completos, definí campos/fórmulas o eliminá módulos existentes.</p>
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-kryonSurface border border-kryonBorder rounded-2xl p-5">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-kryonCyan">Repositorio de Archivos</div>
+              <h1 class="font-display font-bold text-xl sm:text-2xl text-kryonText mt-1">
+                Importar y Exportar Cualquier Documento
+              </h1>
+              <p class="text-xs text-kryonMuted mt-1">
+                Subí cualquier documento (PDF, Word, Excel, CSV, TXT, imágenes, etc.) y descargalo cuando quieras.
+              </p>
+            </div>
+            <button type="button" id="btn-export-all-docs-bundle" class="px-4 py-2.5 rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-xs font-semibold">
+              Exportar índice de documentos (JSON)
+            </button>
           </div>
 
-          <form id="form-dev-create-module" class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-4">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-kryonCyan">Nuevo Módulo en Cap Dev</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <form id="form-upload-document" class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label class="block text-xs text-kryonMuted mb-1">Nombre del módulo *</label>
-                <input type="text" name="name" required placeholder="Ej: Presupuestos y KPIs" class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-sm text-kryonText" />
+                <label class="block text-xs text-kryonMuted mb-1">Destino del documento</label>
+                <select name="targetScope" class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText">
+                  <option value="global">General / Sistema</option>
+                  ${state.publicClients
+                    .map((pc) => `<option value="client:${escapeHTML(pc.id)}">Gestión Pública · ${escapeHTML(pc.name)}</option>`)
+                    .join('')}
+                </select>
               </div>
               <div>
-                <label class="block text-xs text-kryonMuted mb-1">Campos / Fórmulas (separados por coma) *</label>
-                <input type="text" name="fields" required value="Concepto, Cantidad, Valor Unitario, Total (=Cantidad*Valor)" class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-sm text-kryonText" />
+                <label class="block text-xs text-kryonMuted mb-1">Seleccionar archivo</label>
+                <input id="input-doc-file" type="file" required class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-1.5 text-xs text-kryonText file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-kryonCyan file:text-slate-950 file:font-bold" />
               </div>
+              <div>
+                <label class="block text-xs text-kryonMuted mb-1">Observación / Nota</label>
+                <input type="text" name="notes" placeholder="Ej: Informe territorial o planilla..." class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold hover:opacity-95">
+                + Importar y alojar documento
+              </button>
+            </div>
+          </form>
+
+          <div class="bg-kryonSurface border border-kryonBorder rounded-2xl overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-kryonBg/80 border-b border-kryonBorder text-kryonMuted uppercase font-mono text-[11px]">
+                <tr>
+                  <th class="py-3 px-4">Documento</th>
+                  <th class="py-3 px-4">Espacio</th>
+                  <th class="py-3 px-4">Tamaño</th>
+                  <th class="py-3 px-4">Fecha</th>
+                  <th class="py-3 px-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-kryonBorder/60">
+                ${
+                  docs.length
+                    ? docs
+                        .map(
+                          (d) => `
+                        <tr class="hover:bg-kryonCard/40">
+                          <td class="py-3 px-4">
+                            <div class="font-bold text-kryonText">${escapeHTML(d.name)}</div>
+                            ${d.notes ? `<div class="text-[11px] text-kryonMuted">${escapeHTML(d.notes)}</div>` : ''}
+                          </td>
+                          <td class="py-3 px-4 text-kryonCyan">${escapeHTML(d.scopeLabel)}</td>
+                          <td class="py-3 px-4 font-mono text-kryonMuted">${escapeHTML(d.sizeLabel || '—')}</td>
+                          <td class="py-3 px-4 font-mono text-kryonMuted">${escapeHTML(d.date || '—')}</td>
+                          <td class="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                            <button
+                              type="button"
+                              data-download-doc-id="${escapeHTML(d.id)}"
+                              data-download-doc-client="${escapeHTML(d.clientId || '')}"
+                              class="px-3 py-1.5 rounded-lg bg-kryonCyan text-slate-950 font-bold text-[11px] hover:opacity-95"
+                            >
+                              Descargar
+                            </button>
+                            <button
+                              type="button"
+                              data-delete-doc-id="${escapeHTML(d.id)}"
+                              data-delete-doc-client="${escapeHTML(d.clientId || '')}"
+                              class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[11px]"
+                            >
+                              Eliminar
+                            </button>
+                          </td>
+                        </tr>
+                      `
+                        )
+                        .join('')
+                    : `<tr><td colspan="5" class="py-6 px-4 text-center text-kryonMuted">No hay documentos alojados todavía. Subí uno arriba.</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRolesAndAccessView() {
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5">
+            <div class="text-xs font-mono uppercase tracking-wider text-kryonCyan">Control de Acceso</div>
+            <h1 class="font-display font-bold text-xl sm:text-2xl text-kryonText mt-1">
+              Roles y Visibilidad por Usuario
+            </h1>
+            <p class="text-xs text-kryonMuted mt-1">
+              Definí el rol de cada usuario y marcá exactamente qué secciones puede ver o no ver antes de emitir la app/APK.
+            </p>
+          </div>
+
+          <form id="form-add-user" class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-4">
+            <h2 class="font-display font-bold text-sm text-kryonText">Crear Nuevo Usuario / Integrante</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input type="text" name="name" required placeholder="Nombre y apellido" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+              <input type="text" name="username" required placeholder="Usuario (ej: analista1)" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+              <input type="email" name="email" placeholder="correo@equipo.ar" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+              <select name="role" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText">
+                <option value="Equipo de Campo">Equipo de Campo</option>
+                <option value="Analista">Analista</option>
+                <option value="Coordinador">Coordinador</option>
+                <option value="Administrador">Administrador</option>
+              </select>
             </div>
             <div>
-              <label class="block text-xs text-kryonMuted mb-1">Descripción</label>
-              <input type="text" name="description" placeholder="Para qué se utiliza este módulo" class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-sm text-kryonText" />
+              <div class="text-xs text-kryonMuted mb-2">Secciones visibles para este usuario:</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                ${ALL_SECTIONS.map(
+                  (sec) => `
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-kryonBg border border-kryonBorder/80 text-xs cursor-pointer">
+                    <input type="checkbox" name="sections" value="${sec.key}" ${
+                    sec.key === 'command_center' || sec.key === 'candidates_measurement' ? 'checked' : ''
+                  } class="accent-[#38BDF8]" />
+                    <span>${escapeHTML(sec.label)}</span>
+                  </label>
+                `
+                ).join('')}
+              </div>
             </div>
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">
-              + Crear módulo en Arquitectura
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">
+                + Guardar usuario
+              </button>
+            </div>
+          </form>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${state.users
+              .map((u) => {
+                const isActive = u.id === state.auth.activeUserId;
+                return `
+                  <div class="bg-kryonSurface border ${
+                    isActive ? 'border-kryonCyan' : 'border-kryonBorder'
+                  } rounded-2xl p-5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="text-sm font-bold text-kryonText">${escapeHTML(u.name)} ${
+                  isActive ? '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-kryonCyanSoft text-kryonCyan ml-1">ACTIVO</span>' : ''
+                }</div>
+                        <div class="text-xs text-kryonMuted font-mono">@${escapeHTML(u.username)} · Rol: <span class="text-kryonCyan">${escapeHTML(u.role)}</span></div>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" data-impersonate-user="${escapeHTML(u.id)}" class="px-2.5 py-1 rounded-lg bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-[11px] font-semibold">
+                          Probar vista
+                        </button>
+                        ${
+                          u.id !== 'usr-diego'
+                            ? `<button type="button" data-delete-user="${escapeHTML(u.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[11px]">✕</button>`
+                            : ''
+                        }
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-2 border-t border-kryonBorder/60">
+                      ${ALL_SECTIONS.map((sec) => {
+                        const checked = u.role === 'Administrador' || (u.allowedSections || []).includes(sec.key);
+                        return `
+                          <label class="flex items-center gap-2 text-xs text-kryonText/90 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              data-toggle-user-sec="${escapeHTML(u.id)}"
+                              data-sec-key="${sec.key}"
+                              ${checked ? 'checked' : ''}
+                              ${u.role === 'Administrador' ? 'disabled' : ''}
+                              class="accent-[#38BDF8]"
+                            />
+                            <span class="truncate">${escapeHTML(sec.label)}</span>
+                          </label>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAppApkStudioView() {
+      const ab = state.appBuilder;
+      const editingBuild = editingBuildId ? ab.builds.find((b) => b.id === editingBuildId) : null;
+      const currentName = editingBuild ? editingBuild.name.replace(/\s+v[\d.]+$/i, '') : ab.appName;
+      const currentPkg = editingBuild ? editingBuild.packageName : ab.packageName;
+      const currentVer = editingBuild ? editingBuild.version || ab.version : ab.version;
+      const currentRole = editingBuild ? editingBuild.teamRole || ab.teamRole : ab.teamRole;
+      const currentNotes = editingBuild ? editingBuild.notes || '' : ab.notes || '';
+      const currentSections = editingBuild
+        ? editingBuild.enabledSections || ab.enabledSections
+        : ab.enabledSections;
+      const previewIcon =
+        draftAppIconDataUrl !== null
+          ? draftAppIconDataUrl
+          : editingBuild
+          ? editingBuild.iconDataUrl
+          : ab.iconDataUrl;
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-kryonCyan">Emisor y Editor de Aplicación</div>
+              <h1 class="font-display font-bold text-xl sm:text-2xl text-kryonText mt-1">
+                Estudio de App / APK para el Equipo
+              </h1>
+              <p class="text-xs text-kryonMuted mt-1">
+                Asigná imagen, nombre, paquete, rol y secciones habilitadas; editá cualquier compilación y emitila.
+              </p>
+            </div>
+            ${
+              editingBuild
+                ? `<button type="button" id="btn-cancel-edit-build" class="px-3.5 py-2 rounded-xl bg-kryonCard border border-kryonBorder text-xs font-semibold">
+                    Cancelar edición (${escapeHTML(editingBuild.id)})
+                  </button>`
+                : ''
+            }
+          </div>
+
+          <form id="form-app-apk-studio" class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center gap-4">
+              <div class="w-20 h-20 rounded-2xl bg-kryonBg border border-kryonCyan/50 flex items-center justify-center overflow-hidden shrink-0">
+                ${
+                  previewIcon
+                    ? `<img src="${previewIcon}" alt="Ícono de App" class="w-full h-full object-cover" />`
+                    : `<span class="text-[11px] font-mono text-kryonCyan text-center px-1">SIN IMAGEN</span>`
+                }
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-kryonText">Imagen / Ícono de la App o APK</div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-xs font-semibold">
+                    Subir imagen
+                    <input id="input-app-icon" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button type="button" id="btn-clear-app-icon" class="px-3 py-1.5 rounded-xl bg-kryonBg border border-kryonBorder text-xs text-kryonMuted hover:text-kryonText">
+                    Quitar imagen
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs text-kryonMuted mb-1">Nombre de la App</label>
+                <input type="text" name="appName" required value="${escapeHTML(currentName)}" class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+              </div>
+              <div>
+                <label class="block text-xs text-kryonMuted mb-1">Package ID (APK)</label>
+                <input type="text" name="packageName" required value="${escapeHTML(currentPkg)}" class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs font-mono text-kryonText" />
+              </div>
+              <div>
+                <label class="block text-xs text-kryonMuted mb-1">Versión</label>
+                <input type="text" name="version" required value="${escapeHTML(currentVer)}" class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs font-mono text-kryonText" />
+              </div>
+              <div>
+                <label class="block text-xs text-kryonMuted mb-1">Rol destino</label>
+                <select name="teamRole" class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText">
+                  ${Object.keys(ROLE_PRESETS)
+                    .map(
+                      (r) => `<option value="${escapeHTML(r)}" ${currentRole === r ? 'selected' : ''}>${escapeHTML(r)}</option>`
+                    )
+                    .join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs text-kryonMuted mb-2">Secciones incluidas y visibles en la App / APK:</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                ${ALL_SECTIONS.map(
+                  (sec) => `
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-kryonBg border border-kryonBorder/80 text-xs cursor-pointer">
+                    <input type="checkbox" name="appSections" value="${sec.key}" ${
+                    (currentSections || []).includes(sec.key) ? 'checked' : ''
+                  } class="accent-[#38BDF8]" />
+                    <span>${escapeHTML(sec.label)}</span>
+                  </label>
+                `
+                ).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-kryonMuted mb-1">Notas de compilación / emisión</label>
+              <textarea name="notes" rows="2" class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText">${escapeHTML(currentNotes)}</textarea>
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold hover:opacity-95">
+                ${editingBuild ? 'Guardar cambios y re-emitir APK' : 'Emitir y descargar paquete App / APK'}
+              </button>
+            </div>
+          </form>
+
+          <section class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-3">
+            <h2 class="font-display font-bold text-base text-kryonText">Compilaciones Emitidas (${ab.builds.length})</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${ab.builds
+                .map(
+                  (b) => `
+                <div class="p-4 rounded-xl bg-kryonBg border border-kryonBorder flex items-start justify-between gap-3">
+                  <div class="flex items-start gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-xl bg-kryonCard border border-kryonBorder flex items-center justify-center overflow-hidden shrink-0">
+                      ${
+                        b.iconDataUrl
+                          ? `<img src="${b.iconDataUrl}" alt="${escapeHTML(b.name)}" class="w-full h-full object-cover" />`
+                          : `<span class="text-[10px] font-mono text-kryonCyan">APK</span>`
+                      }
+                    </div>
+                    <div class="min-w-0 space-y-1">
+                      <div class="text-xs font-bold text-kryonText truncate">${escapeHTML(b.name)}</div>
+                      <div class="text-[11px] font-mono text-kryonCyan truncate">${escapeHTML(b.packageName)} · ${escapeHTML(b.teamRole || 'Equipo')}</div>
+                      <div class="text-[11px] text-kryonMuted">${(b.enabledSections || []).length} secciones · ${escapeHTML(b.createdAt)}</div>
+                      ${b.notes ? `<p class="text-xs text-kryonText/80">${escapeHTML(b.notes)}</p>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-1.5 shrink-0">
+                    <button type="button" data-edit-build="${escapeHTML(b.id)}" class="px-2.5 py-1 rounded-lg bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-[11px] font-semibold">
+                      Editar
+                    </button>
+                    <button type="button" data-download-build="${escapeHTML(b.id)}" class="px-2.5 py-1 rounded-lg bg-kryonCyan text-slate-950 text-[11px] font-bold">
+                      Emitir JSON
+                    </button>
+                  </div>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCandidatesMeasurementView() {
+      const rows = [];
+      state.publicClients.forEach((pc) => {
+        (pc.imageMeasurement?.candidates || []).forEach((c) => {
+          const m = computeCandidateGeneralMetrics(c);
+          rows.push({ clientName: pc.name, candidate: c, metrics: m });
+        });
+      });
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-wider text-kryonCyan">Equipo · Medición de Candidatos</div>
+              <h1 class="font-display font-bold text-xl sm:text-2xl text-kryonText mt-1">
+                Tablero de Medición de Candidatos
+              </h1>
+              <p class="text-xs text-kryonMuted mt-1">
+                Visualización consolidada para el equipo con imagen positiva, negativa, diferencial neto y exportación.
+              </p>
+            </div>
+            <button type="button" id="btn-export-candidates-json" class="px-4 py-2.5 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">
+              Exportar medición (JSON)
+            </button>
+          </div>
+
+          <form id="form-quick-candidate" class="bg-kryonSurface border border-kryonBorder rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-6 gap-2.5">
+            <select name="clientId" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText">
+              ${state.publicClients.map((pc) => `<option value="${escapeHTML(pc.id)}">${escapeHTML(pc.name)}</option>`).join('')}
+            </select>
+            <input type="text" name="name" required placeholder="Nombre candidato" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+            <input type="number" step="0.1" name="pos" required placeholder="Positiva %" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+            <input type="number" step="0.1" name="regPos" value="0" placeholder="Regular + %" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+            <input type="number" step="0.1" name="neg" required placeholder="Negativa %" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+            <button type="submit" class="rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold px-3 py-2">
+              + Sumar medición
             </button>
           </form>
 
-          <div class="space-y-4">
-            ${state.customModules
-              .map(
-                (mod) => `
-              <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-4">
-                <div class="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 class="font-bold text-base text-kryonText">${escapeHTML(mod.name)}</h3>
-                    <p class="text-xs text-kryonMuted">${escapeHTML(mod.description || '')}</p>
-                    <div class="text-[11px] font-mono text-kryonCyan mt-1">Campos: ${(mod.fields || []).map(escapeHTML).join(' · ')}</div>
-                  </div>
-                  <button type="button" data-delete-custom-module="${escapeHTML(mod.id)}" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold">
-                    Eliminar módulo
-                  </button>
-                </div>
-
-                <form data-dev-add-record="${escapeHTML(mod.id)}" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                  ${(mod.fields || ['Dato'])
-                    .map(
-                      (f) =>
-                        `<input type="text" name="f_${escapeHTML(f)}" required placeholder="${escapeHTML(f)}" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />`
-                    )
-                    .join('')}
-                  <button type="submit" class="rounded-xl bg-kryonCard border border-kryonCyan/50 text-kryonCyan text-xs font-bold px-3 py-2">
-                    + Cargar fila
-                  </button>
-                </form>
-
-                <div class="space-y-2">
-                  ${(mod.records || [])
-                    .map(
-                      (r) => `
-                    <div class="p-3 rounded-xl bg-kryonBg border border-kryonBorder flex items-center justify-between gap-2 text-xs">
-                      <div class="flex flex-wrap gap-4">
-                        ${Object.entries(r.values || {})
-                          .map(([k, v]) => `<span><strong class="text-kryonMuted">${escapeHTML(k)}:</strong> ${escapeHTML(v)}</span>`)
-                          .join('')}
-                      </div>
-                      <button type="button" data-delete-dev-record="${escapeHTML(mod.id)}" data-rec-id="${escapeHTML(r.id)}" class="text-rose-300 hover:underline">
-                        Eliminar
-                      </button>
-                    </div>
-                  `
-                    )
-                    .join('')}
-                </div>
-              </div>
-            `
-              )
-              .join('')}
+          <div class="bg-kryonSurface border border-kryonBorder rounded-2xl overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-kryonBg/80 border-b border-kryonBorder text-kryonMuted uppercase font-mono text-[11px]">
+                <tr>
+                  <th class="py-3 px-4">Espacio</th>
+                  <th class="py-3 px-4">Candidato</th>
+                  <th class="py-3 px-4">Imagen + Total</th>
+                  <th class="py-3 px-4">Imagen - Total</th>
+                  <th class="py-3 px-4">Neto</th>
+                  <th class="py-3 px-4">Cobertura</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-kryonBorder/60">
+                ${
+                  rows.length
+                    ? rows
+                        .map(({ clientName, candidate, metrics }) => {
+                          const netSign = metrics.generalNet > 0 ? '+' : '';
+                          const netColor =
+                            metrics.generalNet > 0
+                              ? 'text-emerald-400'
+                              : metrics.generalNet < 0
+                              ? 'text-rose-400'
+                              : 'text-kryonMuted';
+                          return `
+                            <tr class="hover:bg-kryonCard/40">
+                              <td class="py-3 px-4 font-medium text-kryonCyan">${escapeHTML(clientName)}</td>
+                              <td class="py-3 px-4 font-bold text-kryonText">${escapeHTML(candidate.name)}</td>
+                              <td class="py-3 px-4 font-mono text-emerald-300">${metrics.generalImgPos.toFixed(1)}%</td>
+                              <td class="py-3 px-4 font-mono text-rose-300">${metrics.generalImgNeg.toFixed(1)}%</td>
+                              <td class="py-3 px-4 font-mono font-bold ${netColor}">${netSign}${metrics.generalNet.toFixed(1)}%</td>
+                              <td class="py-3 px-4 text-kryonMuted">${metrics.hasNeighborhoods ? `${metrics.rows.length} barrios` : 'General'}</td>
+                            </tr>
+                          `;
+                        })
+                        .join('')
+                    : `<tr><td colspan="6" class="py-6 px-4 text-center text-kryonMuted">Sin mediciones cargadas todavía.</td></tr>`
+                }
+              </tbody>
+            </table>
           </div>
         </div>
       `;
     }
 
     function renderPublicManagementView() {
-      const activeClient =
-        state.publicClients.find((c) => c.id === state.activePublicClientId) || state.publicClients[0];
-      const sec = activeClient.activeSection || 'work_modules';
-
+      const client = state.publicClients.find((c) => c.id === state.activePublicClientId) || state.publicClients[0];
       return `
         <div class="space-y-6 animate-fade-up">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-kryonSurface border border-kryonBorder rounded-2xl p-5">
+          <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div class="text-xs font-mono text-kryonCyan">MÓDULO · GESTIÓN PÚBLICA</div>
-              <h1 class="font-display font-bold text-2xl text-kryonText">Centros de Trabajo por Cliente</h1>
-              <p class="text-xs text-kryonMuted">Seleccioná un cliente para abrir su centro de trabajo o agregá nuevos clientes.</p>
+              <div class="text-xs font-mono uppercase tracking-wider text-kryonCyan">Gestión Pública</div>
+              <h1 class="font-display font-bold text-xl sm:text-2xl text-kryonText mt-1">Espacio: ${escapeHTML(client?.name || '')}</h1>
+              <p class="text-xs text-kryonMuted mt-1">Barrios de referencia: ${TIGRE_NEIGHBORHOODS.slice(0, 6).join(', ')}...</p>
             </div>
-
-            <form id="form-add-public-client" class="flex gap-2">
-              <input type="text" name="clientName" required placeholder="Nuevo cliente (ej: San Fernando)..." class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-              <button type="submit" class="px-3.5 py-2 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold shrink-0">
-                + Agregar cliente
-              </button>
-            </form>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            ${state.publicClients
-              .map(
-                (pc) => `
-              <button
-                type="button"
-                data-open-public-client="${escapeHTML(pc.id)}"
-                class="px-4 py-2.5 rounded-xl text-xs font-bold border transition ${
-                  pc.id === activeClient.id
-                    ? 'bg-kryonCyan text-slate-950 border-kryonCyan'
-                    : 'bg-kryonSurface text-kryonText border-kryonBorder hover:border-kryonCyan'
-                }"
-              >
-                ${escapeHTML(pc.name)}
-              </button>
-            `
-              )
-              .join('')}
-          </div>
-
-          <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 sm:p-6 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-kryonBorder pb-4">
-              <div>
-                <h2 class="font-display font-bold text-xl text-kryonText">Centro de Trabajo · ${escapeHTML(activeClient.name)}</h2>
-                <p class="text-xs text-kryonMuted">Formato estandarizado con herramientas extensibles y eliminación disponible.</p>
-              </div>
-              <button type="button" data-delete-public-client="${escapeHTML(activeClient.id)}" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold">
-                Eliminar cliente ${escapeHTML(activeClient.name)}
-              </button>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-              ${renderClientSectionTab('work_modules', 'Módulos de trabajo', sec)}
-              ${renderClientSectionTab('image_measurement', 'Medición de imagen', sec)}
-              ${renderClientSectionTab('planning', 'Planificación de trabajos', sec)}
-              ${(activeClient.customTools || [])
-                .map((tool) => renderClientSectionTab(`tool:${tool.id}`, tool.name, sec))
-                .join('')}
-              <button type="button" id="btn-open-add-client-tool" class="px-3 py-2 rounded-xl bg-kryonCard border border-dashed border-kryonCyan/60 text-kryonCyan text-xs font-semibold">
-                + Agregar herramienta de trabajo
-              </button>
-            </div>
-
-            ${renderActiveClientSection(activeClient, sec)}
+            <button type="button" id="btn-add-public-client" class="px-4 py-2.5 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">
+              + Nuevo cliente público
+            </button>
           </div>
         </div>
       `;
     }
 
-    function renderClientSectionTab(key, label, activeSec) {
-      const isAct = key === activeSec;
+    function renderDevAndAiView() {
       return `
-        <button
-          type="button"
-          data-client-section="${escapeHTML(key)}"
-          class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
-            isAct ? 'bg-kryonCyanSoft text-kryonCyan border border-kryonCyan' : 'bg-kryonBg text-kryonMuted border border-kryonBorder hover:text-kryonText'
-          }"
-        >
-          ${escapeHTML(label)}
-        </button>
-      `;
-    }
-
-    function renderActiveClientSection(client, sec) {
-      if (sec === 'image_measurement') {
-        const im = client.imageMeasurement || { candidates: [] };
-        const isTigreClient =
-          client.id === 'tigre' || String(client.name || '').toLowerCase().includes('tigre');
-        const hasDemoAlready = (im.candidates || []).some((c) => c.id === 'CAND-DEMO-TIGRE-01');
-
-        return `
-          <div class="space-y-6">
-            <div class="p-4 rounded-2xl bg-kryonBg border border-kryonBorder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="space-y-1">
-                <div class="text-xs font-bold text-kryonCyan">MEDICIÓN DE IMAGEN · ${escapeHTML(client.name)} (CANDIDATOS A INTENDENTE)</div>
-                <p class="text-xs text-kryonMuted">
-                  Fórmulas automáticas activas: <span class="font-mono text-kryonText">Imagen Total = Positiva + Regular Positiva</span> ·
-                  <span class="font-mono text-kryonText">Negativa Total = Negativa + Regular Negativa</span> ·
-                  <span class="font-mono text-kryonText">Diferencial Neto = Positiva Total - Negativa Total</span>.
-                  Tocá la foto del candidato para desplegar los barrios y el porcentaje general.
-                </p>
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 animate-fade-up">
+          <section class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-3">
+            <h2 class="font-display font-bold text-base text-kryonText">Cap Dev · Módulos</h2>
+            ${state.customModules
+              .map(
+                (m) => `
+              <div class="p-3.5 rounded-xl bg-kryonBg border border-kryonBorder">
+                <div class="text-xs font-bold text-kryonCyan">${escapeHTML(m.name)}</div>
+                <p class="text-xs text-kryonMuted mt-1">${escapeHTML(m.description)}</p>
               </div>
-              ${
-                isTigreClient && !hasDemoAlready
-                  ? `<button type="button" id="btn-load-tigre-demo" class="px-3.5 py-2 rounded-xl bg-kryonCyanSoft border border-kryonCyan text-kryonCyan hover:bg-kryonCyan hover:text-slate-950 text-xs font-bold shrink-0 transition">
-                      ✦ Cargar demo barrios Tigre
-                    </button>`
-                  : ''
-              }
-            </div>
+            `
+              )
+              .join('')}
+          </section>
 
-            <form id="form-add-candidate" class="p-4 rounded-2xl bg-kryonBg border border-kryonBorder space-y-4">
-              <div class="text-xs font-bold uppercase tracking-wider text-kryonText">Cargar Candidato / Político (Datos en blanco)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input type="text" name="candName" required placeholder="Nombre del candidato..." class="rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-                <input type="text" name="candParty" placeholder="Espacio / Frente..." class="rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-                <label class="cursor-pointer rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan px-3 py-2 text-xs text-kryonCyan font-semibold flex items-center justify-center">
-                  📷 Cargar foto del político
-                  <input type="file" name="candPhoto" id="input-candidate-photo" accept="image/*" class="hidden" />
-                </label>
-              </div>
-              <div id="candidate-photo-preview-tag" class="text-[11px] font-mono text-kryonMuted">Sin foto cargada aún</div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div>
-                  <label class="block text-[11px] text-kryonMuted mb-1">Positiva (% o votos)</label>
-                  <input type="number" step="0.1" name="pos" placeholder="0" class="w-full rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-                </div>
-                <div>
-                  <label class="block text-[11px] text-kryonMuted mb-1">Regular Positiva</label>
-                  <input type="number" step="0.1" name="regPos" placeholder="0" class="w-full rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-                </div>
-                <div>
-                  <label class="block text-[11px] text-kryonMuted mb-1">Negativa</label>
-                  <input type="number" step="0.1" name="neg" placeholder="0" class="w-full rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-                </div>
-                <div>
-                  <label class="block text-[11px] text-kryonMuted mb-1">Regular Negativa</label>
-                  <input type="number" step="0.1" name="regNeg" placeholder="0" class="w-full rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-                </div>
-              </div>
-
-              <button type="submit" class="px-4 py-2 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">
-                + Calcular y agregar candidato
-              </button>
-            </form>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              ${
-                !(im.candidates || []).length
-                  ? `<div class="md:col-span-2 p-6 rounded-2xl bg-kryonBg border border-kryonBorder text-center text-xs text-kryonMuted">
-                      Tablero listo y en blanco para ${escapeHTML(client.name)}. Cargá la foto y los datos de medición del candidato${
-                        isTigreClient ? ' o usá "✦ Cargar demo barrios Tigre" para probar.' : '.'
-                      }
-                    </div>`
-                  : (im.candidates || [])
-                      .map((c) => {
-                        const metrics = computeCandidateGeneralMetrics(c);
-                        const pos = metrics.generalPos;
-                        const regPos = metrics.generalRegPos;
-                        const neg = metrics.generalNeg;
-                        const regNeg = metrics.generalRegNeg;
-                        const totalPos = metrics.generalImgPos;
-                        const totalNeg = metrics.generalImgNeg;
-                        const netDiff = metrics.generalNet;
-                        const totalBase = Math.max(0.0001, totalPos + totalNeg);
-                        const sharePosPct = ((totalPos / totalBase) * 100).toFixed(1);
-                        const shareNegPct = ((totalNeg / totalBase) * 100).toFixed(1);
-                        const posBarPct = Math.min(100, (pos / totalBase) * 100).toFixed(1);
-                        const regPosBarPct = Math.min(100, (regPos / totalBase) * 100).toFixed(1);
-                        const negBarPct = Math.min(100, (neg / totalBase) * 100).toFixed(1);
-                        const regNegBarPct = Math.min(100, (regNeg / totalBase) * 100).toFixed(1);
-                        const isExpanded = expandedCandidateId === c.id;
-
-                        const filteredRows =
-                          selectedDistrictFilter === 'ALL'
-                            ? metrics.rows
-                            : metrics.rows.filter((r) => r.barrio === selectedDistrictFilter);
-
-                        return `
-                          <div class="p-4 rounded-2xl bg-kryonBg border ${
-                            isExpanded ? 'border-kryonCyan md:col-span-2' : 'border-kryonBorder'
-                          } space-y-3 transition">
-                            <div class="flex items-start justify-between gap-3">
-                              <div class="flex items-center gap-3">
-                                <button
-                                  type="button"
-                                  data-toggle-candidate-photo="${escapeHTML(c.id)}"
-                                  title="Tocá la foto para desplegar barrios y porcentaje general"
-                                  class="group relative rounded-full focus:outline-none ring-2 ${
-                                    isExpanded ? 'ring-kryonCyan' : 'ring-kryonCyan/50 hover:ring-kryonCyan'
-                                  } transition shrink-0"
-                                >
-                                  ${
-                                    c.photoDataUrl
-                                      ? `<img src="${c.photoDataUrl}" alt="${escapeHTML(c.name)}" class="w-12 h-12 rounded-full object-cover" />`
-                                      : `<div class="w-12 h-12 rounded-full bg-kryonCard flex items-center justify-center text-xs font-bold text-kryonCyan">${escapeHTML(c.name.slice(0, 2).toUpperCase())}</div>`
-                                  }
-                                  <span class="block text-[9px] font-mono text-kryonCyan mt-0.5">
-                                    ${isExpanded ? '▲ Cerrar' : '▼ Barrios'}
-                                  </span>
-                                </button>
-                                <div>
-                                  <div class="font-bold text-sm text-kryonText flex items-center gap-2 flex-wrap">
-                                    <span>${escapeHTML(c.name)}</span>
-                                    ${
-                                      metrics.hasNeighborhoods
-                                        ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-kryonCyanSoft text-kryonCyan border border-kryonCyan/40">${metrics.rows.length} barrios · Gral Pos ${totalPos.toFixed(1)}%</span>`
-                                        : ''
-                                    }
-                                  </div>
-                                  <div class="text-[11px] text-kryonMuted">${escapeHTML(c.party || 'Candidato a Intendente')} · Tocá la foto para ver detalle por barrio</div>
-                                </div>
-                              </div>
-                              <button type="button" data-delete-candidate="${escapeHTML(c.id)}" class="text-xs text-rose-300 hover:underline">Eliminar</button>
-                            </div>
-
-                            <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs">
-                              <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                                <div class="text-[10px] text-emerald-300">${metrics.hasNeighborhoods ? 'GENERAL POS (+)' : 'IMAGEN + TOTAL'}</div>
-                                <div class="font-bold text-emerald-200">${totalPos.toFixed(1)}%</div>
-                              </div>
-                              <div class="p-2 rounded-xl bg-rose-500/10 border border-rose-500/30">
-                                <div class="text-[10px] text-rose-300">${metrics.hasNeighborhoods ? 'GENERAL NEG (-)' : 'IMAGEN - TOTAL'}</div>
-                                <div class="font-bold text-rose-200">${totalNeg.toFixed(1)}%</div>
-                              </div>
-                              <div class="p-2 rounded-xl bg-kryonCard border border-kryonBorder">
-                                <div class="text-[10px] text-kryonCyan">DIFERENCIAL GENERAL</div>
-                                <div class="font-bold ${netDiff >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${netDiff >= 0 ? '+' : ''}${netDiff.toFixed(1)}%</div>
-                              </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-3 border-t border-kryonBorder/70 items-center">
-                              <div class="sm:col-span-5 grid grid-cols-2 gap-2 items-end">
-                                <div class="space-y-1">
-                                  <div class="text-[10px] font-mono text-lime-300 text-center">IMAGEN + (${totalPos.toFixed(1)}%)</div>
-                                  <div class="h-24 w-14 mx-auto rounded-xl overflow-hidden bg-kryonSurface border border-kryonBorder flex flex-col justify-end">
-                                    <div style="height:${regPosBarPct}%" class="bg-emerald-500/80 flex items-center justify-center text-[9px] font-mono text-white">${regPos > 0 ? regPos.toFixed(1) : ''}</div>
-                                    <div style="height:${posBarPct}%" class="bg-lime-500 flex items-center justify-center text-[11px] font-bold font-mono text-slate-950">${pos.toFixed(1)}</div>
-                                  </div>
-                                  <div class="text-[10px] font-mono text-kryonMuted text-center">Reg+: ${regPos.toFixed(1)}%</div>
-                                </div>
-
-                                <div class="space-y-1">
-                                  <div class="text-[10px] font-mono text-rose-300 text-center">IMAGEN - (${totalNeg.toFixed(1)}%)</div>
-                                  <div class="h-24 w-14 mx-auto rounded-xl overflow-hidden bg-kryonSurface border border-kryonBorder flex flex-col justify-end">
-                                    <div style="height:${regNegBarPct}%" class="bg-rose-800/85 flex items-center justify-center text-[9px] font-mono text-white">${regNeg > 0 ? regNeg.toFixed(1) : ''}</div>
-                                    <div style="height:${negBarPct}%" class="bg-rose-500 flex items-center justify-center text-[11px] font-bold font-mono text-white">${neg.toFixed(1)}</div>
-                                  </div>
-                                  <div class="text-[10px] font-mono text-kryonMuted text-center">Reg-: ${regNeg.toFixed(1)}%</div>
-                                </div>
-                              </div>
-
-                              <div class="sm:col-span-7 flex flex-col items-center justify-center space-y-2">
-                                <div class="w-full flex items-center justify-between text-[10px] font-mono px-1">
-                                  <span class="text-rose-300">Neg: ${shareNegPct}%</span>
-                                  <span class="text-lime-300">Pos: ${sharePosPct}%</span>
-                                </div>
-                                <button
-                                  type="button"
-                                  data-toggle-candidate-photo="${escapeHTML(c.id)}"
-                                  title="Tocá para desplegar o cerrar medición por barrios"
-                                  class="w-32 h-32 rounded-full flex items-center justify-center p-4 relative border border-white/25 focus:outline-none"
-                                  style="background: conic-gradient(#84cc16 0% ${sharePosPct}%, #f43f5e ${sharePosPct}% ${Number(sharePosPct) + Number(shareNegPct)}%, #f59e0b ${Number(sharePosPct) + Number(shareNegPct)}% 100%);"
-                                >
-                                  <div class="w-20 h-20 rounded-full bg-kryonBg border-2 border-white overflow-hidden flex items-center justify-center shadow-lg">
-                                    ${
-                                      c.photoDataUrl
-                                        ? `<img src="${c.photoDataUrl}" alt="${escapeHTML(c.name)}" class="w-full h-full object-cover" />`
-                                        : `<span class="text-[10px] font-mono text-kryonMuted text-center px-1">${escapeHTML(c.name)}</span>`
-                                    }
-                                  </div>
-                                </button>
-                                <div class="text-[11px] font-mono text-kryonText">
-                                  Total medido: <span class="text-kryonCyan font-bold">${totalBase.toFixed(1)}%</span>
-                                </div>
-                              </div>
-                            </div>
-
-                            ${
-                              isExpanded
-                                ? `
-                              <div class="pt-4 mt-2 border-t border-kryonCyan/40 space-y-4 animate-fade-up">
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                  <div>
-                                    <div class="text-xs font-bold font-mono text-kryonCyan">
-                                      DESPLIEGUE POR BARRIOS DE TIGRE · ${escapeHTML(c.name)}
-                                    </div>
-                                    <div class="text-xs text-kryonMuted">
-                                      Porcentaje General Promedio: <strong class="text-emerald-300">Positiva ${totalPos.toFixed(1)}%</strong> ·
-                                      <strong class="text-rose-300">Negativa ${totalNeg.toFixed(1)}%</strong> ·
-                                      <strong class="text-kryonCyan">Neto ${netDiff >= 0 ? '+' : ''}${netDiff.toFixed(1)}%</strong>
-                                    </div>
-                                  </div>
-
-                                  ${
-                                    metrics.hasNeighborhoods
-                                      ? `<select id="select-district-filter" class="rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-1.5 text-xs text-kryonText">
-                                          <option value="ALL" ${selectedDistrictFilter === 'ALL' ? 'selected' : ''}>Todos los barrios (${metrics.rows.length})</option>
-                                          ${metrics.rows
-                                            .map(
-                                              (r) => `<option value="${escapeHTML(r.barrio)}" ${selectedDistrictFilter === r.barrio ? 'selected' : ''}>${escapeHTML(r.barrio)}</option>`
-                                            )
-                                            .join('')}
-                                        </select>`
-                                      : ''
-                                  }
-                                </div>
-
-                                ${
-                                  metrics.hasNeighborhoods
-                                    ? `
-                                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                                    ${filteredRows
-                                      .map(
-                                        (r) => `
-                                      <div class="p-3 rounded-xl bg-kryonSurface border border-kryonBorder flex items-center justify-between gap-2 text-xs">
-                                        <div>
-                                          <div class="font-bold text-kryonText">${escapeHTML(r.barrio)}</div>
-                                          <div class="text-[11px] font-mono text-kryonMuted">
-                                            Pos: <span class="text-lime-300 font-semibold">${r.pos.toFixed(1)}%</span> · Reg+: ${r.regPos.toFixed(1)}%
-                                          </div>
-                                          <div class="text-[11px] font-mono text-kryonMuted">
-                                            Neg: <span class="text-rose-300 font-semibold">${r.neg.toFixed(1)}%</span> · Reg-: ${r.regNeg.toFixed(1)}%
-                                          </div>
-                                        </div>
-                                        <div class="text-right font-mono">
-                                          <div class="text-[10px] text-kryonCyan">TOTAL +</div>
-                                          <div class="font-bold text-sm text-emerald-300">${r.imgPosTotal.toFixed(1)}%</div>
-                                          <div class="text-[10px] ${r.net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">Neto ${r.net >= 0 ? '+' : ''}${r.net.toFixed(1)}%</div>
-                                        </div>
-                                      </div>
-                                    `
-                                      )
-                                      .join('')}
-                                  </div>
-                                `
-                                    : `<div class="p-3 rounded-xl bg-kryonSurface border border-kryonBorder text-xs text-kryonMuted">
-                                        Este candidato fue cargado con medición general (${totalPos.toFixed(1)}% positiva total). Cargá o actualizá barrios abajo para desglosar.
-                                      </div>`
-                                }
-
-                                <form data-save-neighborhood-score="${escapeHTML(c.id)}" class="p-3.5 rounded-xl bg-kryonSurface border border-kryonBorder grid grid-cols-1 sm:grid-cols-6 gap-2 items-end">
-                                  <div class="sm:col-span-2">
-                                    <label class="block text-[10px] font-mono text-kryonMuted mb-1">Barrio de Tigre</label>
-                                    <select name="barrio" class="w-full rounded-lg bg-kryonBg border border-kryonBorder px-2.5 py-2 text-xs text-kryonText">
-                                      ${TIGRE_NEIGHBORHOODS.map((b) => `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`).join('')}
-                                    </select>
-                                  </div>
-                                  <div>
-                                    <label class="block text-[10px] font-mono text-kryonMuted mb-1">Pos %</label>
-                                    <input type="number" step="0.1" name="pos" required placeholder="3.2" class="w-full rounded-lg bg-kryonBg border border-kryonBorder px-2 py-2 text-xs text-kryonText" />
-                                  </div>
-                                  <div>
-                                    <label class="block text-[10px] font-mono text-kryonMuted mb-1">Reg+ %</label>
-                                    <input type="number" step="0.1" name="regPos" placeholder="1.0" class="w-full rounded-lg bg-kryonBg border border-kryonBorder px-2 py-2 text-xs text-kryonText" />
-                                  </div>
-                                  <div>
-                                    <label class="block text-[10px] font-mono text-kryonMuted mb-1">Neg %</label>
-                                    <input type="number" step="0.1" name="neg" placeholder="2.0" class="w-full rounded-lg bg-kryonBg border border-kryonBorder px-2 py-2 text-xs text-kryonText" />
-                                  </div>
-                                  <button type="submit" class="rounded-lg bg-kryonCyan text-slate-950 font-bold text-xs py-2 px-3">
-                                    Actualizar barrio
-                                  </button>
-                                </form>
-                              </div>
-                            `
-                                : ''
-                            }
-                          </div>
-                        `;
-                      })
-                      .join('')
-              }
-            </div>
-          </div>
-        `;
-      }
-
-      if (sec === 'planning') {
-        const pl = client.planning || { month: new Date().toISOString().slice(0, 7), teamMembers: [], orders: [] };
-        return `
-          <div class="space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div class="p-4 rounded-2xl bg-kryonBg border border-kryonBorder space-y-3">
-                <div class="text-xs font-bold text-kryonCyan">AGENDA MENSUAL · ${escapeHTML(client.name)}</div>
-                <input type="month" id="input-planning-month" value="${escapeHTML(pl.month)}" class="rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-                <p class="text-xs text-kryonMuted">Emití órdenes de trabajo por fecha y enviálas por WhatsApp o E-mail a los miembros del equipo.</p>
-              </div>
-
-              <form id="form-add-team-member" class="p-4 rounded-2xl bg-kryonBg border border-kryonBorder space-y-2.5">
-                <div class="text-xs font-bold text-kryonCyan">Equipo de Trabajo (${escapeHTML(client.name)})</div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <input type="text" name="memberName" required placeholder="Nombre integrante" class="rounded-xl bg-kryonSurface border border-kryonBorder px-2.5 py-2 text-xs text-kryonText" />
-                  <input type="text" name="whatsapp" placeholder="WhatsApp (ej: 54911...)" class="rounded-xl bg-kryonSurface border border-kryonBorder px-2.5 py-2 text-xs text-kryonText" />
-                  <input type="email" name="email" placeholder="Correo electrónico" class="rounded-xl bg-kryonSurface border border-kryonBorder px-2.5 py-2 text-xs text-kryonText" />
-                </div>
-                <button type="submit" class="px-3 py-1.5 rounded-xl bg-kryonCard border border-kryonCyan/50 text-kryonCyan text-xs font-bold">+ Agregar integrante</button>
-                <div class="flex flex-wrap gap-1.5 pt-1">
-                  ${(pl.teamMembers || [])
-                    .map(
-                      (tm) => `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-kryonSurface border border-kryonBorder text-[11px]">
-                      <span>${escapeHTML(tm.name)}</span>
-                      <button type="button" data-delete-team-member="${escapeHTML(tm.id)}" class="text-rose-300">×</button>
-                    </span>
-                  `
-                    )
-                    .join('')}
-                </div>
-              </form>
-            </div>
-
-            <form id="form-emit-work-order" class="p-4 rounded-2xl bg-kryonBg border border-kryonBorder space-y-3">
-              <div class="text-xs font-bold uppercase tracking-wider text-kryonText">Emitir Orden de Trabajo</div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input type="date" name="date" required value="${escapeHTML(pl.month)}-10" class="rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-                <select name="memberId" class="rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-2 text-xs text-kryonText">
-                  ${(pl.teamMembers || [])
-                    .map((tm) => `<option value="${escapeHTML(tm.id)}">${escapeHTML(tm.name)} (${escapeHTML(tm.whatsapp || tm.email || 'Sin contacto')})</option>`)
-                    .join('')}
-                </select>
-                <input type="text" name="taskTitle" required placeholder="Orden de trabajo a ejecutar..." class="rounded-xl bg-kryonSurface border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-              </div>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">
-                + Registrar orden de trabajo
-              </button>
-            </form>
-
-            <div class="space-y-2.5">
-              ${(pl.orders || [])
-                .map((ord) => {
-                  const member = (pl.teamMembers || []).find((m) => m.id === ord.memberId) || {};
-                  const msgText = encodeURIComponent(
-                    `Orden de Trabajo · ${client.name}\nFecha: ${ord.date}\nAsignado a: ${member.name || 'Equipo'}\nTarea: ${ord.taskTitle}`
-                  );
-                  const waHref = member.whatsapp
-                    ? `https://wa.me/${String(member.whatsapp).replace(/\D/g, '')}?text=${msgText}`
-                    : `https://wa.me/?text=${msgText}`;
-                  const mailHref = `mailto:${encodeURIComponent(member.email || '')}?subject=${encodeURIComponent(
-                    `Orden de Trabajo - ${client.name} (${ord.date})`
-                  )}&body=${msgText}`;
-
-                  return `
-                    <div class="p-3.5 rounded-xl bg-kryonBg border border-kryonBorder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div class="text-xs space-y-0.5">
-                        <div class="font-mono text-kryonCyan">${escapeHTML(ord.date)} · ${escapeHTML(member.name || 'Equipo')}</div>
-                        <div class="font-semibold text-sm text-kryonText">${escapeHTML(ord.taskTitle)}</div>
-                      </div>
-                      <div class="flex items-center gap-2 shrink-0">
-                        <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-xs font-semibold">
-                          WhatsApp ↗
-                        </a>
-                        <a href="${mailHref}" class="px-3 py-1.5 rounded-lg bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-kryonCyan text-xs font-semibold">
-                          E-mail ✉
-                        </a>
-                        <button type="button" data-delete-work-order="${escapeHTML(ord.id)}" class="px-2 py-1.5 text-xs text-rose-300">✕</button>
-                      </div>
-                    </div>
-                  `;
-                })
-                .join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      if (String(sec).startsWith('tool:')) {
-        const toolId = String(sec).slice(5);
-        const tool = (client.customTools || []).find((t) => t.id === toolId);
-        if (!tool) return `<p class="text-xs text-kryonMuted">Herramienta no encontrada.</p>`;
-        return `
-          <div class="space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h3 class="font-bold text-base text-kryonText">${escapeHTML(tool.name)}</h3>
-                <p class="text-xs text-kryonMuted">${escapeHTML(tool.description || '')}</p>
-              </div>
-              <button type="button" data-delete-client-tool="${escapeHTML(tool.id)}" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold">
-                Eliminar herramienta
-              </button>
-            </div>
-            <form data-add-tool-item="${escapeHTML(tool.id)}" class="flex gap-2">
-              <input type="text" name="itemText" required placeholder="Agregar registro a ${escapeHTML(tool.name)}..." class="flex-1 rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">+ Guardar</button>
-            </form>
-            <div class="space-y-2">
-              ${(tool.items || [])
+          <section class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-3">
+            <h2 class="font-display font-bold text-base text-kryonText">Agente IA · Kryon</h2>
+            <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+              ${state.aiAgent.messages
                 .map(
-                  (it) => `
-                <div class="p-3 rounded-xl bg-kryonBg border border-kryonBorder flex items-center justify-between text-xs">
-                  <span>${escapeHTML(it.text)}</span>
-                  <button type="button" data-delete-tool-item="${escapeHTML(tool.id)}" data-item-id="${escapeHTML(it.id)}" class="text-rose-300">✕</button>
+                  (msg) => `
+                <div class="p-3 rounded-xl bg-kryonBg border border-kryonBorder text-xs">
+                  <span class="font-mono text-[10px] uppercase text-kryonCyan block mb-0.5">${escapeHTML(msg.role)}</span>
+                  <span>${escapeHTML(msg.text)}</span>
                 </div>
               `
                 )
                 .join('')}
             </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-kryonBg border border-kryonBorder">
-            <div>
-              <div class="text-xs font-bold text-kryonCyan">MÓDULOS DE TRABAJO · ${escapeHTML(client.name)}</div>
-              <p class="text-xs text-kryonMuted">Importá y exportá documentación en PDF, Word, Excel/CSV e imágenes.</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <label class="cursor-pointer px-3 py-2 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">
-                + Importar archivo
-                <input type="file" id="input-client-doc-import" accept=".pdf,.doc,.docx,.csv,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.txt" class="hidden" />
-              </label>
-              <button type="button" data-client-export="word" class="px-3 py-2 rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-xs font-semibold">Word (.doc)</button>
-              <button type="button" data-client-export="excel" class="px-3 py-2 rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-xs font-semibold">Excel (.csv)</button>
-              <button type="button" data-client-export="pdf" class="px-3 py-2 rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-xs font-semibold">PDF</button>
-              <button type="button" data-client-export="image" class="px-3 py-2 rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-xs font-semibold">Imagen (.png)</button>
-            </div>
-          </div>
-
-          <div class="space-y-2.5">
-            ${
-              !(client.documents || []).length
-                ? `<div class="p-6 rounded-2xl bg-kryonBg border border-kryonBorder text-center text-xs text-kryonMuted">
-                    Sin documentos cargados todavía en ${escapeHTML(client.name)}. Usá "+ Importar archivo" o exportá un reporte.
-                  </div>`
-                : (client.documents || [])
-                    .map(
-                      (doc) => `
-                  <div class="p-3.5 rounded-xl bg-kryonBg border border-kryonBorder flex items-center justify-between gap-3 text-xs">
-                    <div>
-                      <div class="font-bold text-kryonText">${escapeHTML(doc.name)}</div>
-                      <div class="text-kryonMuted">${escapeHTML(doc.format)} · ${escapeHTML(doc.size)} · ${escapeHTML(doc.date)}</div>
-                    </div>
-                    <button type="button" data-delete-client-doc="${escapeHTML(doc.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-200">
-                      Eliminar
-                    </button>
-                  </div>
-                `
-                    )
-                    .join('')
-            }
-          </div>
+            <form id="form-ai-chat" class="flex gap-2">
+              <input id="input-ai-draft" type="text" required placeholder="Escribí una instrucción o consulta..." class="flex-1 rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">Enviar</button>
+            </form>
+          </section>
         </div>
       `;
     }
 
     function renderInvestigationsView() {
       return `
-        <div class="space-y-6 animate-fade-up">
-          <div>
-            <h1 class="font-display font-bold text-2xl text-kryonText">Investigaciones</h1>
-            <p class="text-sm text-kryonMuted">Cargá páginas web previamente y entrá directamente a investigar.</p>
-          </div>
-
-          <form id="form-add-research-page" class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <input type="text" name="title" required placeholder="Título del sitio web..." class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-            <input type="url" name="url" required placeholder="https://ejemplo.gob.ar" class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-            <input type="text" name="category" placeholder="Tema / Categoría..." class="rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-xs text-kryonText" />
-            <button type="submit" class="rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold px-4 py-2">
-              + Guardar página web
-            </button>
-          </form>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 space-y-4 animate-fade-up">
+          <h2 class="font-display font-bold text-lg text-kryonText">Investigaciones y Fuentes</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             ${state.researchPages
               .map(
-                (pg) => `
-              <div class="bg-kryonSurface border border-kryonBorder rounded-2xl p-5 flex flex-col justify-between gap-4">
-                <div class="space-y-1">
-                  <div class="text-[11px] font-mono text-kryonCyan">${escapeHTML(pg.category || 'Investigación Web')}</div>
-                  <h2 class="font-bold text-base text-kryonText">${escapeHTML(pg.title)}</h2>
-                  <p class="text-xs font-mono text-kryonMuted break-all">${escapeHTML(pg.url)}</p>
-                  ${pg.notes ? `<p class="text-xs text-kryonMuted pt-1">${escapeHTML(pg.notes)}</p>` : ''}
-                </div>
-                <div class="flex items-center justify-between gap-2 pt-3 border-t border-kryonBorder">
-                  <a href="${escapeHTML(pg.url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">
-                    Entrar a la página ↗
-                  </a>
-                  <button type="button" data-delete-research-page="${escapeHTML(pg.id)}" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-200 text-xs font-semibold">
-                    Eliminar
-                  </button>
-                </div>
+                (r) => `
+              <div class="p-4 rounded-xl bg-kryonBg border border-kryonBorder space-y-1">
+                <div class="text-xs font-bold text-kryonCyan">${escapeHTML(r.title)}</div>
+                <div class="text-[11px] font-mono text-kryonMuted break-all">${escapeHTML(r.url)}</div>
+                <p class="text-xs text-kryonText/90 pt-1">${escapeHTML(r.notes)}</p>
               </div>
             `
               )
@@ -1631,89 +1371,127 @@
       `;
     }
 
-    function evaluateFormulaText(expr) {
-      try {
-        const clean = expr.replace(/^=/, '').trim();
-        if (!/^[0-9+\-*/().\s]+$/.test(clean)) return null;
-        const val = Function(`"use strict"; return (${clean});`)();
-        return typeof val === 'number' && Number.isFinite(val) ? val : null;
-      } catch (_) {
-        return null;
+    function renderMainContent() {
+      if (!canAccessSection(state.activeNav)) {
+        const firstAllowed = ALL_SECTIONS.find((s) => canAccessSection(s.key))?.key || 'command_center';
+        state.activeNav = firstAllowed;
       }
+      if (state.activeNav === 'documents_vault') return renderDocumentsVaultView();
+      if (state.activeNav === 'roles_access') return renderRolesAndAccessView();
+      if (state.activeNav === 'app_apk_studio') return renderAppApkStudioView();
+      if (state.activeNav === 'candidates_measurement') return renderCandidatesMeasurementView();
+      if (state.activeNav === 'public_management') return renderPublicManagementView();
+      if (state.activeNav === 'dev_architecture') return renderDevAndAiView();
+      if (state.activeNav === 'investigations') return renderInvestigationsView();
+      return renderCommandCenterView();
     }
 
-    function processAiOrder(rawText, attachedImage, sectionHint) {
-      const text = rawText.trim();
-      const lower = text.toLowerCase();
-      const imgNote = attachedImage ? `[Imagen recibida: ${attachedImage.name}] ` : '';
+    function render() {
+      const root = document.getElementById('app');
+      if (!root) return;
 
-      const mathMatch = text.match(/([-+]?[0-9]*\.?[0-9]+(?:\s*[+\-*/]\s*[-+]?[0-9]*\.?[0-9]+)+)/);
-      const calcResult = mathMatch ? evaluateFormulaText(mathMatch[1]) : null;
-
-      if (sectionHint !== 'auto') {
-        state.activeNav = sectionHint;
-      }
-
-      if (lower.includes('creá un módulo') || lower.includes('crea un módulo') || lower.includes('creame un modulo') || lower.includes('nuevo módulo')) {
-        const m = text.match(/m[oó]dulo\s+(?:llamado\s+|de\s+)?([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s]+)/i);
-        const modName = m ? m[1].split(',')[0].trim() : 'Módulo IA';
-        state.customModules.push({
-          id: `mod-${Date.now().toString().slice(-5)}`,
-          name: modName,
-          description: `Creado por Agente IA: ${text}`,
-          fields: ['Ítem / KPI', 'Meta / Referencia', 'Resultado / Fórmula'],
-          records: [],
-        });
-        state.activeNav = 'dev_architecture';
-        return `${imgNote}Listo Diego: creé el módulo "${modName}" en Cap Dev · Arquitectura y abrí la sección.`;
-      }
-
-      const newClientMatch = text.match(/(?:agreg[aá]|cre[aá])\s+(?:el\s+)?cliente\s+(?:de\s+gesti[oó]n\s+p[uú]blica\s+)?([a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s]+)/i);
-      if (newClientMatch && (lower.includes('gestión pública') || lower.includes('gestion publica') || lower.includes('cliente'))) {
-        const cName = newClientMatch[1].trim();
-        const exists = state.publicClients.find((c) => c.name.toLowerCase() === cName.toLowerCase());
-        const target = exists || createPublicClientWorkspace(cName.toLowerCase().replace(/[^a-z0-9]+/g, '-'), cName, false);
-        if (!exists) state.publicClients.push(target);
-        state.activePublicClientId = target.id;
-        state.activeNav = 'public_management';
-        return `${imgNote}Listo Diego: habilité el centro de trabajo para "${target.name}" dentro de Gestión Pública y lo abrí.`;
-      }
-
-      if (lower.includes('tigre')) {
-        state.activePublicClientId = 'tigre';
-        state.activeNav = 'public_management';
-        const tigre = state.publicClients.find((c) => c.id === 'tigre');
-        if (tigre) {
-          if (lower.includes('medición') || lower.includes('medicion') || lower.includes('imagen') || lower.includes('barrio')) {
-            tigre.activeSection = 'image_measurement';
-            tigre.imageMeasurement = tigre.imageMeasurement || { candidates: [] };
-            tigre.imageMeasurement.candidates = tigre.imageMeasurement.candidates || [];
-            let demoCand = tigre.imageMeasurement.candidates.find((c) => c.id === 'CAND-DEMO-TIGRE-01');
-            if (!demoCand) {
-              demoCand = buildTigreDemoCandidate();
-              tigre.imageMeasurement.candidates.unshift(demoCand);
-            }
-            expandedCandidateId = demoCand.id;
-            selectedDistrictFilter = 'ALL';
-          } else if (lower.includes('planificación') || lower.includes('planificacion') || lower.includes('agenda') || lower.includes('whatsapp')) {
-            tigre.activeSection = 'planning';
-          } else {
-            tigre.activeSection = 'work_modules';
-          }
+      try {
+        if (!state.auth.isAuthenticated) {
+          root.innerHTML = renderAuthScreen();
+          attachAuthEvents();
+          return;
         }
-        return `${imgNote}Ubicado en Gestión Pública → TIGRE (${tigre?.activeSection || 'work_modules'}).`;
-      }
 
-      if (lower.includes('investigacion') || lower.includes('página web') || lower.includes('pagina web')) {
-        state.activeNav = 'investigations';
-        return `${imgNote}Abrí el módulo Investigaciones para cargar o entrar a páginas web.`;
-      }
+        const currentUser = getCurrentUser();
 
-      if (calcResult !== null) {
-        return `${imgNote}Resultado de fórmula (${mathMatch[1].trim()}): ${calcResult}.`;
-      }
+        root.innerHTML = `
+          <header class="h-16 bg-kryonSurface border-b border-kryonBorder px-4 flex items-center justify-between gap-3 sticky top-0 z-30">
+            <div class="flex items-center gap-3 min-w-0">
+              <button type="button" id="btn-mobile-menu" class="lg:hidden px-2.5 py-2 rounded-xl bg-kryonCard border border-kryonBorder text-xs font-bold">☰</button>
+              ${renderKryonLogo('sm', true)}
+              <div class="min-w-0">
+                <div class="font-display font-bold text-sm text-kryonText truncate">KRYON OPEN SERVER</div>
+                <div class="text-[11px] font-mono text-kryonCyan truncate">
+                  ${state.systemReady ? '● LISTO PARA TRABAJAR' : '◌ INICIALIZANDO...'} · ${escapeHTML(currentUser?.name || 'Diego')} (${escapeHTML(currentUser?.role || 'Admin')})
+                </div>
+              </div>
+            </div>
 
-      return `${imgNote}Orden analizada para ${state.auth.userName || 'Diego'}: "${text}". Sección activa: ${state.activeNav}.`;
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-kryonCard border border-kryonBorder hover:border-kryonCyan text-xs font-medium text-kryonText">
+                Logo
+                <input type="file" id="input-custom-logo" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 hover:bg-rose-500/25 text-xs font-semibold">
+                Salir
+              </button>
+            </div>
+          </header>
+
+          <div class="flex-1 flex flex-col lg:flex-row min-h-0">
+            <aside class="${mobileMenuOpen ? 'block' : 'hidden'} lg:block w-full lg:w-64 bg-kryonSurface border-b lg:border-b-0 lg:border-r border-kryonBorder p-4 space-y-5 shrink-0">
+              <div class="space-y-1">
+                <div class="px-2 text-[10px] font-mono uppercase tracking-wider text-kryonMuted">Secciones Habilitadas</div>
+                ${renderNavButton('command_center', 'Comando Central')}
+                ${renderNavButton('candidates_measurement', 'Medición Candidatos (Equipo)')}
+                ${renderNavButton('documents_vault', 'Documentos (Import/Export)')}
+                ${renderNavButton('roles_access', 'Roles y Visibilidad')}
+                ${renderNavButton('app_apk_studio', 'Estudio App / APK')}
+                ${renderNavButton('public_management', 'Gestión Pública')}
+                ${renderNavButton('dev_architecture', 'Cap Dev · Agente IA')}
+                ${renderNavButton('investigations', 'Investigaciones')}
+              </div>
+
+              ${
+                canAccessSection('public_management')
+                  ? `
+                <div class="space-y-1.5 pt-3 border-t border-kryonBorder">
+                  <div class="px-2 text-[10px] font-mono uppercase tracking-wider text-kryonMuted">Clientes Gestión Pública</div>
+                  ${state.publicClients
+                    .map(
+                      (pc) => `
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        data-open-public-client="${escapeHTML(pc.id)}"
+                        class="flex-1 text-left px-3 py-2 rounded-xl text-xs font-semibold transition truncate ${
+                          state.activeNav === 'public_management' && state.activePublicClientId === pc.id
+                            ? 'bg-kryonCyan text-slate-950'
+                            : 'bg-kryonBg/70 text-kryonText hover:bg-kryonCard border border-kryonBorder/60'
+                        }"
+                      >
+                        ${escapeHTML(pc.name)}
+                      </button>
+                      <button
+                        type="button"
+                        data-delete-public-client="${escapeHTML(pc.id)}"
+                        title="Eliminar cliente"
+                        class="px-2 py-2 rounded-xl text-xs text-rose-300 hover:bg-rose-500/20"
+                      >✕</button>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+              `
+                  : ''
+              }
+            </aside>
+
+            <main class="flex-1 p-4 sm:p-6 overflow-y-auto">
+              ${renderMainContent()}
+            </main>
+          </div>
+        `;
+
+        attachMainEvents();
+        scheduleBootConfirmationIfNeeded();
+      } catch (err) {
+        console.error('Error al renderizar:', err);
+        root.innerHTML = `
+          <div class="m-auto max-w-xl w-full p-6">
+            <div class="bg-kryonSurface border border-rose-500/50 rounded-2xl p-5 space-y-2">
+              <div class="text-xs font-mono uppercase text-rose-400">Error de renderizado</div>
+              <div class="text-sm text-kryonText">${escapeHTML(err.message || String(err))}</div>
+            </div>
+          </div>
+        `;
+      }
     }
 
     function attachAuthEvents() {
@@ -1724,87 +1502,68 @@
         });
       });
 
-      document.getElementById('form-login')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const u = String(fd.get('username') || '').trim().toLowerCase();
-        const p = String(fd.get('password') || '');
+      const loginForm = document.getElementById('form-login');
+      if (loginForm) {
+        loginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(loginForm);
+          const idInput = String(fd.get('username') || '').trim().toLowerCase();
+          const passInput = String(fd.get('password') || '');
+          const validId =
+            idInput === String(state.auth.username || '').toLowerCase() ||
+            idInput === String(state.auth.email || '').toLowerCase();
+          if (validId && passInput === String(state.auth.password || '')) {
+            state.auth.isAuthenticated = true;
+            state.auth.activeUserId = 'usr-diego';
+            state.systemReady = false;
+            saveState(state);
+            render();
+          } else {
+            showToast('Usuario o contraseña incorrectos.', 'error');
+          }
+        });
+      }
 
-        const validUser =
-          u === String(state.auth.username || 'admin').toLowerCase() ||
-          u === String(state.auth.email || '').toLowerCase();
-        if (validUser && p === String(state.auth.password || 'Perro 2026')) {
-          state.auth.isAuthenticated = true;
+      const regForm = document.getElementById('form-register');
+      if (regForm) {
+        regForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(regForm);
+          state.auth = {
+            ...state.auth,
+            isAuthenticated: true,
+            activeUserId: 'usr-diego',
+            userName: String(fd.get('userName') || 'Diego').trim(),
+            email: String(fd.get('email') || '').trim(),
+            username: String(fd.get('username') || '').trim(),
+            password: String(fd.get('password') || ''),
+            resetNotice: '',
+          };
           state.systemReady = false;
-          state.systemStatusText = 'SINCRONIZANDO NÚCLEO KRYON...';
           saveState(state);
-          speakWelcomeDiego();
-          showToast(`Bienvenido ${state.auth.userName || 'Diego'}.`, 'success');
           render();
-        } else {
-          showToast('Usuario o contraseña incorrectos.', 'error');
-        }
-      });
+        });
+      }
 
-      document.getElementById('form-register')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        state.auth.userName = String(fd.get('userName') || 'Diego').trim() || 'Diego';
-        state.auth.email = String(fd.get('email') || '').trim();
-        state.auth.username = String(fd.get('username') || 'admin').trim();
-        state.auth.password = String(fd.get('password') || 'Perro 2026');
-        state.auth.isAuthenticated = true;
-        state.systemReady = false;
-        saveState(state);
-        speakWelcomeDiego();
-        showToast(`Cuenta registrada. Bienvenido ${state.auth.userName}.`, 'success');
-        render();
-      });
-
-      document.getElementById('form-reset-password')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const newPass = String(fd.get('newPassword') || '');
-        if (!newPass) return;
-        state.auth.password = newPass;
-        state.auth.resetNotice = `Contraseña actualizada para ${state.auth.email || state.auth.username}. Ya podés iniciar sesión.`;
-        saveState(state);
-        authScreenMode = 'login';
-        showToast('Contraseña restablecida.', 'success');
-        render();
-      });
+      const resetForm = document.getElementById('form-reset-password');
+      if (resetForm) {
+        resetForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(resetForm);
+          state.auth.password = String(fd.get('newPassword') || '');
+          state.auth.resetNotice = 'Contraseña actualizada. Ya podés iniciar sesión.';
+          authScreenMode = 'login';
+          saveState(state);
+          render();
+        });
+      }
     }
 
-    function attachWorkspaceEvents() {
+    function attachMainEvents() {
       document.getElementById('btn-mobile-menu')?.addEventListener('click', () => {
         mobileMenuOpen = !mobileMenuOpen;
         render();
       });
-
-      document.querySelectorAll('[data-nav]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.activeNav = btn.getAttribute('data-nav');
-          mobileMenuOpen = false;
-          saveState(state);
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-logo-interact]').forEach((el) => {
-        el.addEventListener('click', () => {
-          state.branding.logoPulseClicks = Number(state.branding.logoPulseClicks || 0) + 1;
-          if (!state.systemReady) {
-            triggerSystemReadyConfirmation();
-          } else {
-            saveState(state);
-            showToast('Núcleo Kryon activo y listo para trabajar.', 'info');
-            render();
-          }
-        });
-      });
-
-      document.getElementById('btn-confirm-ready')?.addEventListener('click', triggerSystemReadyConfirmation);
-      document.getElementById('btn-speak-welcome')?.addEventListener('click', speakWelcomeDiego);
 
       document.getElementById('btn-logout')?.addEventListener('click', () => {
         state.auth.isAuthenticated = false;
@@ -1812,568 +1571,13 @@
         render();
       });
 
-      document.getElementById('input-custom-logo')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const r = new FileReader();
-        r.onload = () => {
-          state.branding.customLogoDataUrl = r.result;
-          saveState(state);
-          showToast('Logo Kryon actualizado.', 'success');
-          render();
-        };
-        r.readAsDataURL(file);
-      });
-
-      document.getElementById('form-dev-create-module')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const name = String(fd.get('name') || '').trim();
-        const fields = String(fd.get('fields') || '').split(',').map((s) => s.trim()).filter(Boolean);
-        if (!name || !fields.length) return;
-        state.customModules.push({
-          id: `mod-${Date.now().toString().slice(-5)}`,
-          name,
-          description: String(fd.get('description') || '').trim(),
-          fields,
-          records: [],
-        });
-        saveState(state);
-        showToast(`Módulo "${name}" creado.`, 'success');
-        render();
-      });
-
-      document.querySelectorAll('[data-delete-custom-module]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-delete-custom-module');
-          state.customModules = state.customModules.filter((m) => m.id !== id);
-          saveState(state);
-          showToast('Módulo eliminado.', 'info');
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-dev-add-record]').forEach((form) => {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const modId = form.getAttribute('data-dev-add-record');
-          const mod = state.customModules.find((m) => m.id === modId);
-          if (!mod) return;
-          const fd = new FormData(form);
-          const values = {};
-          (mod.fields || []).forEach((f) => {
-            values[f] = String(fd.get(`f_${f}`) || '').trim();
-          });
-          mod.records = mod.records || [];
-          mod.records.unshift({ id: `REC-${Date.now().toString().slice(-4)}`, values });
-          saveState(state);
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-delete-dev-record]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mod = state.customModules.find((m) => m.id === btn.getAttribute('data-delete-dev-record'));
-          if (!mod) return;
-          mod.records = (mod.records || []).filter((r) => r.id !== btn.getAttribute('data-rec-id'));
-          saveState(state);
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-open-public-client]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.activePublicClientId = btn.getAttribute('data-open-public-client');
-          state.activeNav = 'public_management';
-          mobileMenuOpen = false;
-          saveState(state);
-          render();
-        });
-      });
-
-      document.getElementById('form-add-public-client')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = String(new FormData(e.target).get('clientName') || '').trim();
-        if (!name) return;
-        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString().slice(-3);
-        state.publicClients.push(createPublicClientWorkspace(id, name, false));
-        state.activePublicClientId = id;
-        state.activeNav = 'public_management';
-        saveState(state);
-        showToast(`Cliente "${name}" agregado a Gestión Pública.`, 'success');
-        render();
-      });
-
-      document.querySelectorAll('[data-delete-public-client]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-delete-public-client');
-          state.publicClients = state.publicClients.filter((c) => c.id !== id);
-          if (!state.publicClients.length) {
-            state.publicClients.push(createPublicClientWorkspace('tigre', 'TIGRE', true));
-          }
-          state.activePublicClientId = state.publicClients[0].id;
-          saveState(state);
-          showToast('Cliente eliminado de Gestión Pública.', 'info');
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-client-section]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-          if (!client) return;
-          client.activeSection = btn.getAttribute('data-client-section');
-          saveState(state);
-          render();
-        });
-      });
-
-      document.getElementById('btn-open-add-client-tool')?.addEventListener('click', () => {
-        const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-        if (!client) return;
-        openModal(`
-          <form id="form-modal-add-tool" class="space-y-4">
-            <h3 class="font-bold text-base text-kryonText">Nueva herramienta para ${escapeHTML(client.name)}</h3>
-            <input type="text" name="toolName" required placeholder="Nombre de la herramienta..." class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-sm text-kryonText" />
-            <input type="text" name="toolDesc" placeholder="Descripción corta..." class="w-full rounded-xl bg-kryonBg border border-kryonBorder px-3 py-2 text-sm text-kryonText" />
-            <div class="flex justify-end gap-2">
-              <button type="button" id="btn-cancel-modal" class="px-3 py-1.5 rounded-xl bg-kryonCard text-xs">Cancelar</button>
-              <button type="submit" class="px-4 py-1.5 rounded-xl bg-kryonCyan text-slate-950 text-xs font-bold">Agregar</button>
-            </div>
-          </form>
-        `);
-        document.getElementById('btn-cancel-modal')?.addEventListener('click', closeModal);
-        document.getElementById('form-modal-add-tool')?.addEventListener('submit', (ev) => {
-          ev.preventDefault();
-          const fd = new FormData(ev.target);
-          const tName = String(fd.get('toolName') || '').trim();
-          if (!tName) return;
-          const newToolId = `tool-${Date.now().toString().slice(-5)}`;
-          client.customTools = client.customTools || [];
-          client.customTools.push({
-            id: newToolId,
-            name: tName,
-            description: String(fd.get('toolDesc') || '').trim(),
-            items: [],
-          });
-          client.activeSection = `tool:${newToolId}`;
-          saveState(state);
-          closeModal();
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-delete-client-tool]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-          if (!client) return;
-          client.customTools = (client.customTools || []).filter((t) => t.id !== btn.getAttribute('data-delete-client-tool'));
-          client.activeSection = 'work_modules';
-          saveState(state);
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-add-tool-item]').forEach((form) => {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-          const tool = client?.customTools?.find((t) => t.id === form.getAttribute('data-add-tool-item'));
-          if (!tool) return;
-          const txt = String(new FormData(form).get('itemText') || '').trim();
-          if (!txt) return;
-          tool.items.unshift({ id: `TI-${Date.now().toString().slice(-4)}`, text: txt });
-          saveState(state);
-          render();
-        });
-      });
-
-      document.querySelectorAll('[data-delete-tool-item]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-          const tool = client?.customTools?.find((t) => t.id === btn.getAttribute('data-delete-tool-item'));
-          if (!tool) return;
-          tool.items = (tool.items || []).filter((i) => i.id !== btn.getAttribute('data-item-id'));
-          saveState(state);
-          render();
-        });
-      });
-
-      document.getElementById('input-client-doc-import')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-        if (!file || !client) return;
-        const ext = (file.name.split('.').pop() || 'ARCHIVO').toUpperCase();
-        client.documents = client.documents || [];
-        client.documents.unshift({
-          id: `DOC-${Date.now().toString().slice(-5)}`,
-          name: file.name,
-          format: ext,
-          size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
-          date: new Date().toISOString().slice(0, 10),
-          notes: 'Importado en Módulos de trabajo',
-        });
-        saveState(state);
-        showToast(`"${file.name}" importado en ${client.name}.`, 'success');
-        render();
-      });
-
-      document.querySelectorAll('[data-client-export]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const kind = btn.getAttribute('data-client-export');
-          const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-          if (!client) return;
-          const dateStr = new Date().toISOString().slice(0, 10);
-
-          if (kind === 'pdf') {
-            window.print();
-            return;
-          }
-          if (kind === 'image') {
-            const canvas = document.createElement('canvas');
-            canvas.width = 720;
-            canvas.height = 320;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#070B14';
-            ctx.fillRect(0, 0, 720, 320);
-            ctx.fillStyle = '#38BDF8';
-            ctx.font = 'bold 24px sans-serif';
-            ctx.fillText(`KRYON · GESTIÓN PÚBLICA · ${client.name}`, 32, 70);
-            ctx.fillStyle = '#F1F5F9';
-            ctx.font = '15px sans-serif';
-            ctx.fillText(`Documentos: ${(client.documents || []).length} · Candidatos medidos: ${(client.imageMeasurement?.candidates || []).length}`, 32, 120);
-            canvas.toBlob((blob) => {
-              if (!blob) return;
-              const u = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = u;
-              a.download = `${client.name}_${dateStr}.png`;
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              setTimeout(() => URL.revokeObjectURL(u), 1000);
-            }, 'image/png');
-            showToast('Imagen PNG exportada.', 'success');
-            return;
-          }
-
-          let blob = null;
-          let filename = `${client.name}_${dateStr}.txt`;
-          if (kind === 'word') {
-            blob = new Blob(['\ufeff', `<html><body><h1>${escapeHTML(client.name)} · Gestión Pública</h1></body></html>`], { type: 'application/msword' });
-            filename = `${client.name}_${dateStr}.doc`;
-          } else if (kind === 'excel') {
-            const rows = ['Documento,Formato,Fecha'].concat((client.documents || []).map((d) => `"${d.name}","${d.format}","${d.date}"`));
-            blob = new Blob(['\ufeff', rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-            filename = `${client.name}_${dateStr}.csv`;
-          }
-
-          if (blob) {
-            const u = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = u;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(u), 1000);
-            showToast(`Exportado: ${filename}`, 'success');
-          }
-        });
-      });
-
-      document.getElementById('btn-load-tigre-demo')?.addEventListener('click', () => {
-        const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-        if (!client) return;
-        client.imageMeasurement = client.imageMeasurement || { candidates: [] };
-        client.imageMeasurement.candidates = client.imageMeasurement.candidates || [];
-        const demoCand = buildTigreDemoCandidate();
-        if (!client.imageMeasurement.candidates.some((c) => c.id === demoCand.id)) {
-          client.imageMeasurement.candidates.unshift(demoCand);
-        }
-        expandedCandidateId = demoCand.id;
-        selectedDistrictFilter = 'ALL';
-        saveState(state);
-        showToast('Demo de barrios de Tigre cargado. Tocá la foto del candidato para desplegar.', 'success');
-        render();
-      });
-
-      document.querySelectorAll('[data-toggle-candidate-photo]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const cid = btn.getAttribute('data-toggle-candidate-photo');
-          expandedCandidateId = expandedCandidateId === cid ? null : cid;
-          selectedDistrictFilter = 'ALL';
-          render();
-        });
-      });
-
-      document.getElementById('select-district-filter')?.addEventListener('change', (e) => {
-        selectedDistrictFilter = e.target.value;
-        render();
-      });
-
-      document.querySelectorAll('[data-save-neighborhood-score]').forEach((form) => {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const cid = form.getAttribute('data-save-neighborhood-score');
-          const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-          const cand = client?.imageMeasurement?.candidates?.find((c) => c.id === cid);
-          if (!cand) return;
-
-          const fd = new FormData(form);
-          const barrio = String(fd.get('barrio') || 'Tigre Centro');
-          const pos = Number(fd.get('pos') || 0);
-          const regPos = Number(fd.get('regPos') || 0);
-          const neg = Number(fd.get('neg') || 0);
-          const regNeg = Number(cand.neighborhoods?.[barrio]?.regNeg || 0);
-
-          cand.neighborhoods = cand.neighborhoods || {};
-          cand.neighborhoods[barrio] = { pos, regPos, neg, regNeg };
-
-          const metrics = computeCandidateGeneralMetrics(cand);
-          cand.pos = Number(metrics.generalPos.toFixed(2));
-          cand.regPos = Number(metrics.generalRegPos.toFixed(2));
-          cand.neg = Number(metrics.generalNeg.toFixed(2));
-          cand.regNeg = Number(metrics.generalRegNeg.toFixed(2));
-
-          saveState(state);
-          showToast(`Barrio "${barrio}" actualizado y porcentaje general recalculado.`, 'success');
-          render();
-        });
-      });
-
-      document.getElementById('input-candidate-photo')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const r = new FileReader();
-        r.onload = () => {
-          pendingCandidatePhoto = r.result;
-          const tag = document.getElementById('candidate-photo-preview-tag');
-          if (tag) tag.textContent = `Foto lista: ${file.name}`;
-        };
-        r.readAsDataURL(file);
-      });
-
-      document.getElementById('form-add-candidate')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-        if (!client) return;
-        const fd = new FormData(e.target);
-        const name = String(fd.get('candName') || '').trim();
-        if (!name) return;
-
-        client.imageMeasurement.candidates = client.imageMeasurement.candidates || [];
-        client.imageMeasurement.candidates.unshift({
-          id: `CAND-${Date.now().toString().slice(-5)}`,
-          name,
-          party: String(fd.get('candParty') || '').trim(),
-          photoDataUrl: pendingCandidatePhoto,
-          pos: Number(fd.get('pos') || 0),
-          regPos: Number(fd.get('regPos') || 0),
-          neg: Number(fd.get('neg') || 0),
-          regNeg: Number(fd.get('regNeg') || 0),
-        });
-        pendingCandidatePhoto = null;
-        saveState(state);
-        showToast(`Candidato "${name}" agregado con fórmulas calculadas.`, 'success');
-        render();
-      });
-
-      document.querySelectorAll('[data-delete-candidate]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-          if (!client) return;
-          const delId = btn.getAttribute('data-delete-candidate');
-          if (expandedCandidateId === delId) expandedCandidateId = null;
-          client.imageMeasurement.candidates = (client.imageMeasurement.candidates || []).filter(
-            (c) => c.id !== delId
-          );
-          saveState(state);
-          render();
-        });
-      });
-
-      document.getElementById('input-planning-month')?.addEventListener('change', (e) => {
-        const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-        if (!client) return;
-        client.planning.month = e.target.value;
-        saveState(state);
-        render();
-      });
-
-      document.getElementById('form-add-team-member')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-        if (!client) return;
-        const fd = new FormData(e.target);
-        const name = String(fd.get('memberName') || '').trim();
-        if (!name) return;
-        client.planning.teamMembers.push({
-          id: `TM-${Date.now().toString().slice(-4)}`,
-          name,
-          whatsapp: String(fd.get('whatsapp') || '').trim(),
-          email: String(fd.get('email') || '').trim(),
-        });
-        saveState(state);
-        render();
-      });
-
-      document.querySelectorAll('[data-delete-team-member]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-          if (!client) return;
-          client.planning.teamMembers = (client.planning.teamMembers || []).filter(
-            (m) => m.id !== btn.getAttribute('data-delete-team-member')
-          );
-          saveState(state);
-          render();
-        });
-      });
-
-      document.getElementById('form-emit-work-order')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-        if (!client) return;
-        const fd = new FormData(e.target);
-        const taskTitle = String(fd.get('taskTitle') || '').trim();
-        if (!taskTitle) return;
-        client.planning.orders.unshift({
-          id: `ORD-${Date.now().toString().slice(-5)}`,
-          date: String(fd.get('date') || ''),
-          memberId: String(fd.get('memberId') || ''),
-          taskTitle,
-        });
-        saveState(state);
-        showToast('Orden de trabajo registrada.', 'success');
-        render();
-      });
-
-      document.querySelectorAll('[data-delete-work-order]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const client = state.publicClients.find((c) => c.id === state.activePublicClientId);
-          if (!client) return;
-          client.planning.orders = (client.planning.orders || []).filter(
-            (o) => o.id !== btn.getAttribute('data-delete-work-order')
-          );
-          saveState(state);
-          render();
-        });
-      });
-
-      document.getElementById('form-add-research-page')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const title = String(fd.get('title') || '').trim();
-        const url = String(fd.get('url') || '').trim();
-        if (!title || !url) return;
-        state.researchPages.unshift({
-          id: `WEB-${Date.now().toString().slice(-4)}`,
-          title,
-          url,
-          category: String(fd.get('category') || 'Investigación').trim(),
-          notes: '',
-        });
-        saveState(state);
-        showToast('Página web guardada en Investigaciones.', 'success');
-        render();
-      });
-
-      document.querySelectorAll('[data-delete-research-page]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.researchPages = state.researchPages.filter((p) => p.id !== btn.getAttribute('data-delete-research-page'));
-          saveState(state);
-          render();
-        });
-      });
-
-      document.getElementById('btn-clear-ai-chat')?.addEventListener('click', () => {
-        state.aiAgent.messages = [
-          {
-            role: 'assistant',
-            text: `Historial limpio. Bienvenido ${state.auth.userName || 'Diego'}, ¿en qué trabajamos ahora?`,
-            imageDataUrl: null,
-            sectionTag: 'Agente IA',
-          },
-        ];
-        saveState(state);
-        render();
-      });
-
-      document.getElementById('ai-section-select')?.addEventListener('change', (e) => {
-        aiSectionHint = e.target.value;
-      });
-
-      document.getElementById('ai-image-input')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const r = new FileReader();
-        r.onload = () => {
-          aiPendingImage = { dataUrl: r.result, name: file.name };
-          render();
-        };
-        r.readAsDataURL(file);
-      });
-
-      document.getElementById('btn-remove-ai-image')?.addEventListener('click', () => {
-        aiPendingImage = null;
-        render();
-      });
-
-      const aiInp = document.getElementById('ai-prompt-input');
-      aiInp?.addEventListener('paste', (e) => {
-        const items = e.clipboardData?.items || [];
-        for (const item of items) {
-          if (item.type.startsWith('image/')) {
-            const f = item.getAsFile();
-            if (!f) continue;
-            const r = new FileReader();
-            r.onload = () => {
-              aiDraft = aiInp.value;
-              aiPendingImage = { dataUrl: r.result, name: `Captura_${Date.now().toString().slice(-4)}.png` };
-              render();
-            };
-            r.readAsDataURL(f);
-            break;
-          }
-        }
-      });
-
-      document.getElementById('form-ai-chat')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const prompt = String(document.getElementById('ai-prompt-input')?.value || '').trim();
-        if (!prompt) return;
-        const shot = aiPendingImage;
-        const secTag = aiSectionHint === 'auto' ? 'Auto' : aiSectionHint;
-
-        aiDraft = '';
-        aiPendingImage = null;
-        state.aiAgent.messages.push({
-          role: 'user',
-          text: prompt,
-          imageDataUrl: shot ? shot.dataUrl : null,
-          sectionTag: secTag,
-        });
-
-        const reply = processAiOrder(prompt, shot, aiSectionHint);
-        state.aiAgent.messages.push({
-          role: 'assistant',
-          text: reply,
-          imageDataUrl: null,
-          sectionTag: secTag,
-        });
-        saveState(state);
-        render();
-      });
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      state.auth.isAuthenticated = false;
-      render();
-    });
-  </script>
-</body>
-</html>
-
+      document.querySelector('[data-logo-interact="true"]')?.addEventListener('click', () => {
+        state.branding.logoPulseClicks += 1;
+        if (!state.systemReady) {
+          triggerSystemReadyConfirmation();
+        } else {
+          showToast('Núcleo Kryon activo y sincronizado.', 'info
+         
        
            
 
